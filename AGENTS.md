@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,9 +28,11 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Project rules (SUFISILK Business Hub)
+
 - Backend is the existing external Supabase project `pbgenliimnwzltvdzirt`; never enable Lovable Cloud or create another project. Why: one shared DB with the storefront.
 - Permissions are enforced in the DB (RLS + `has_permission()` + checked RPCs); `src/lib/permissions.ts` only mirrors it for UI. Keep both in sync. Why: hidden nav is not security.
 - Client writes go through security-definer RPCs that log to `audit_logs`; no direct insert/update policies. Why: audited, validated admin changes.
@@ -37,3 +40,11 @@ use the editor.
 - Future modules live only in `src/lib/nav.ts` without `to`; they render the "not yet available" page. Never fake functionality or data.
 - Design: neutral admin palette with plum/gold brand tokens (`brand-plum`, `brand-gold`) in src/styles.css; Inter + Cormorant Garamond wordmark.
 - Keep chat.md, roadmap.md and README.md current after each task.
+- Validate browser connection configuration before creating a client; configured never means verified. Why: prevent accidental wrong-project or privileged-key use.
+- Use visibleNav for both sidebar and global search, and AccessGate for sensitive presentation; retain DB enforcement. Why: discovery and direct-page access must be consistent.
+- Use DataTable for bounded staff/audit pages and CSV preview; remote business searches are debounced and paginated. Why: reusable controls must not load all records.
+- Keep CSV parsing/validation in import-export.ts using Papa Parse and neutralize spreadsheet formulas on every generated CSV. Why: faithful parsing and safe downloads.
+- Keep file-validation.ts as preflight only; storage must independently validate and authorize uploads. Why: browser checks are not a security boundary.
+- Use pageHead in every content route. Why: private page-specific metadata stays consistent.
+- Clear query caches on user changes and reject stale staff responses. Why: one session must never display another account's cached records.
+- Future schema work separates staff role assignments from editable profiles and uses controlled provisioning plus serialized last-owner protection. Why: the original draft is unapplied and unsafe to execute unchanged.

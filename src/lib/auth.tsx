@@ -1,6 +1,17 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import type { Session } from "@supabase/supabase-js";
 import { getSupabase, isSupabaseConfigured } from "./supabase";
+import { useQueryClient } from "@tanstack/react-query";
+import { resetDestination } from "./validation";
 import type { Role, StaffStatus } from "./permissions";
 
 export type StaffProfile = {
@@ -26,28 +37,44 @@ type AuthState = {
 const Ctx = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
+  const generation = useRef(0);
+  const currentUser = useRef<string | null>(null);
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [session, setSession] = useState<Session | null>(null);
   const [staff, setStaff] = useState<StaffProfile | null>(null);
   const [staffError, setStaffError] = useState<string | null>(null);
 
   const loadStaff = useCallback(async (s: Session | null) => {
+    if (s && s.user.id !== currentUser.current) return;
+    const request = ++generation.current;
     const sb = getSupabase();
     if (!sb || !s) {
       setStaff(null);
+      setStaffError(null);
+      setLoading(false);
       return;
     }
-    const { data, error } = await sb
-      .from("staff_members")
-      .select("user_id,email,full_name,role,status")
-      .eq("user_id", s.user.id)
-      .maybeSingle();
-    if (error) {
-      setStaffError("Your staff profile could not be loaded.");
-      setStaff(null);
-    } else {
-      setStaffError(null);
-      setStaff((data as StaffProfile | null) ?? null);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const { data, error } = await sb
+        .from("staff_members")
+        .select("user_id,email,full_name,role,status")
+        .eq("user_id", s.user.id)
+        .abortSignal(controller.signal)
+        .maybeSingle();
+      if (request !== generation.current) return;
+      setStaffError(error ? "Your staff profile could not be loaded." : null);
+      setStaff(error ? null : (data as StaffProfile | null));
+    } catch {
+      if (request === generation.current) {
+        setStaff(null);
+        setStaffError("Your staff profile could not be loaded.");
+      }
+    } finally {
+      clearTimeout(timer);
+      if (request === generation.current) setLoading(false);
     }
   }, []);
 
@@ -57,18 +84,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
       return;
     }
-    const { data: sub } = sb.auth.onAuthStateChange((_e, s) => {
+    let active = true;
+    const timers = new Set<ReturnType<typeof setTimeout>>();
+    const { data: sub } = sb.auth.onAuthStateChange((_event, s) => {
+      if (!active) return;
+      generation.current++;
+      if (currentUser.current !== (s?.user.id ?? null)) {
+        queryClient.clear();
+        setStaff(null);
+      }
+      currentUser.current = s?.user.id ?? null;
       setSession(s);
-      // Defer DB call out of the auth callback to avoid deadlocks.
-      setTimeout(() => void loadStaff(s), 0);
+      setLoading(Boolean(s));
+      const timer = setTimeout(() => {
+        timers.delete(timer);
+        if (active) void loadStaff(s);
+      }, 0);
+      timers.add(timer);
     });
-    void sb.auth.getSession().then(async ({ data }) => {
-      setSession(data.session);
-      await loadStaff(data.session);
-      setLoading(false);
-    });
-    return () => sub.subscription.unsubscribe();
-  }, [loadStaff]);
+    const refresh = () => {
+      if (active && document.visibilityState === "visible")
+        void sb.auth.getSession().then(({ data }) => {
+          if (active) void loadStaff(data.session);
+        });
+    };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      active = false;
+      generation.current++;
+      sub.subscription.unsubscribe();
+      timers.forEach(clearTimeout);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [loadStaff, queryClient]);
 
   const value = useMemo<AuthState>(
     () => ({
@@ -80,28 +130,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn: async (email, password) => {
         const sb = getSupabase();
         if (!sb) return "The database connection is not set up yet.";
-        const { error } = await sb.auth.signInWithPassword({ email, password });
-        return error ? "Incorrect email or password." : null;
+        try {
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          return error ? "Incorrect email or password." : null;
+        } catch {
+          return "Sign-in is unavailable. Try again shortly.";
+        }
       },
       signOut: async () => {
-        await getSupabase()?.auth.signOut();
+        const sb = getSupabase();
+        if (!sb) return;
+        const { error } = await sb.auth.signOut();
+        if (error) throw new Error("Sign-out did not complete. Try again.");
+        generation.current++;
+        currentUser.current = null;
+        setStaff(null);
+        setSession(null);
+        setStaffError(null);
+        queryClient.clear();
       },
       requestReset: async (email) => {
         const sb = getSupabase();
         if (!sb) return "The database connection is not set up yet.";
-        const { error } = await sb.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/reset-password`,
-        });
-        return error ? "We couldn't send the reset email. Try again shortly." : null;
+        const redirectTo = resetDestination(window.location.origin);
+        if (!redirectTo) return "Password recovery is not configured for this domain.";
+        try {
+          const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+          return error ? "We couldn't send the reset email. Try again shortly." : null;
+        } catch {
+          return "We couldn't send the reset email. Try again shortly.";
+        }
       },
       updatePassword: async (password) => {
         const sb = getSupabase();
         if (!sb) return "The database connection is not set up yet.";
-        const { error } = await sb.auth.updateUser({ password });
-        return error ? error.message : null;
+        try {
+          const { error } = await sb.auth.updateUser({ password });
+          return error ? "The password could not be changed. Sign in again and retry." : null;
+        } catch {
+          return "The password could not be changed. Try again shortly.";
+        }
       },
     }),
-    [loading, session, staff, staffError],
+    [loading, session, staff, staffError, queryClient],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -6,13 +6,26 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { NAV } from "@/lib/nav";
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import { NAV, visibleNav } from "@/lib/nav";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { ROLE_LABELS } from "@/lib/permissions";
+import { toast } from "sonner";
 
 function Crumbs() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -28,7 +41,13 @@ function Crumbs() {
       {crumbs.map((c, i) => (
         <span key={c} className="flex min-w-0 items-center gap-1.5">
           {i > 0 && <span className="text-muted-foreground/50">/</span>}
-          <span className={i === crumbs.length - 1 ? "truncate font-medium" : "truncate text-muted-foreground"}>{c}</span>
+          <span
+            className={
+              i === crumbs.length - 1 ? "truncate font-medium" : "truncate text-muted-foreground"
+            }
+          >
+            {c}
+          </span>
         </span>
       ))}
     </nav>
@@ -39,6 +58,7 @@ export function HubHeader() {
   const { theme, toggle } = useTheme();
   const { staff, session, signOut, configured } = useAuth();
   const [open, setOpen] = useState(false);
+  const groups = visibleNav(staff, configured);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -61,43 +81,94 @@ export function HubHeader() {
       <Separator orientation="vertical" className="h-5" />
       <Crumbs />
       <div className="ml-auto flex items-center gap-1">
-        <Button variant="outline" size="sm" className="h-8 w-9 justify-start gap-2 bg-transparent px-2 text-muted-foreground sm:w-56" onClick={() => setOpen(true)}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-8 w-9 justify-start gap-2 bg-transparent px-2 text-muted-foreground sm:w-56"
+          onClick={() => setOpen(true)}
+          aria-label="Search the Hub"
+        >
           <Search className="size-4" />
           <span className="hidden sm:inline">Search the Hub…</span>
           <kbd className="ml-auto hidden rounded border px-1 text-[10px] sm:inline">Ctrl K</kbd>
         </Button>
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon" className="size-8" aria-label="Notifications">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8"
+              aria-label="Notifications"
+              title="Notifications"
+            >
               <Bell className="size-4" />
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-80 p-0">
+          <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)] p-0">
             <div className="border-b px-4 py-2.5 text-sm font-medium">Notifications</div>
-            <p className="px-4 py-6 text-center text-sm text-muted-foreground">You're all caught up. No notifications yet.</p>
+            <p className="px-4 py-6 text-center text-sm text-muted-foreground">
+              Persistent notifications are not available yet.
+            </p>
           </PopoverContent>
         </Popover>
-        <Button variant="ghost" size="icon" className="size-8" onClick={toggle} aria-label="Toggle dark mode">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-8"
+          onClick={toggle}
+          aria-label="Toggle dark mode"
+          title="Toggle dark mode"
+        >
           {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="size-8 rounded-full" aria-label="Profile menu">
-              <span className="flex size-7 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">{initials ?? <User className="size-3.5" />}</span>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8 rounded-full"
+              aria-label="Profile menu"
+            >
+              <span className="flex size-7 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
+                {initials ?? <User className="size-3.5" />}
+              </span>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-60">
             <DropdownMenuLabel className="font-normal">
               <div className="truncate text-sm font-medium">{staff?.full_name ?? email}</div>
-              <div className="truncate text-xs text-muted-foreground">{staff?.role ? ROLE_LABELS[staff.role] : configured ? "No role assigned" : "Setup mode"}</div>
+              <div className="truncate text-xs text-muted-foreground">
+                {staff?.role
+                  ? ROLE_LABELS[staff.role]
+                  : configured
+                    ? "No role assigned"
+                    : "Setup mode"}
+              </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild><Link to="/settings"><User /> Preferences</Link></DropdownMenuItem>
-            <DropdownMenuItem asChild><Link to="/settings"><Settings /> System settings</Link></DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link to="/profile">
+                <User /> Your profile
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link to="/settings">
+                <Settings /> System settings
+              </Link>
+            </DropdownMenuItem>
             {session && (
               <>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={async () => { await signOut(); void navigate({ to: "/login" }); }}>
+                <DropdownMenuItem
+                  onClick={async () => {
+                    try {
+                      await signOut();
+                      void navigate({ to: "/login" });
+                    } catch {
+                      toast.error("Sign-out did not complete. Try again.");
+                    }
+                  }}
+                >
                   <LogOut /> Sign out
                 </DropdownMenuItem>
               </>
@@ -109,7 +180,7 @@ export function HubHeader() {
         <CommandInput placeholder="Search pages and modules…" />
         <CommandList>
           <CommandEmpty>No matching pages.</CommandEmpty>
-          {NAV.map((g) => (
+          {groups.map((g) => (
             <CommandGroup key={g.slug} heading={g.title}>
               {g.items.map((i) => (
                 <CommandItem
@@ -118,11 +189,17 @@ export function HubHeader() {
                   onSelect={() => {
                     setOpen(false);
                     if (i.to) void navigate({ to: i.to });
-                    else void navigate({ to: "/m/$section/$page", params: { section: g.slug, page: i.slug } });
+                    else
+                      void navigate({
+                        to: "/m/$section/$page",
+                        params: { section: g.slug, page: i.slug },
+                      });
                   }}
                 >
                   {i.title}
-                  {!i.to && <span className="ml-auto text-xs text-muted-foreground">{i.phase}</span>}
+                  {!i.to && (
+                    <span className="ml-auto text-xs text-muted-foreground">{i.phase}</span>
+                  )}
                 </CommandItem>
               ))}
             </CommandGroup>

@@ -17,8 +17,14 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as HubActivityRouteImport } from './routes/_hub/activity'
 import { Route as HubDashboardRouteImport } from './routes/_hub/dashboard'
 import { Route as HubNotificationsRouteImport } from './routes/_hub/notifications'
+import { Route as HubProfileRouteImport } from './routes/_hub/profile'
 import { Route as HubSettingsRouteImport } from './routes/_hub/settings'
+import { Route as HubAdminBackupRouteImport } from './routes/_hub/admin/backup'
+import { Route as HubAdminHealthRouteImport } from './routes/_hub/admin/health'
+import { Route as HubAdminImportsRouteImport } from './routes/_hub/admin/imports'
+import { Route as HubAdminIntegrationsRouteImport } from './routes/_hub/admin/integrations'
 import { Route as HubAdminRolesRouteImport } from './routes/_hub/admin/roles'
+import { Route as HubAdminSecurityRouteImport } from './routes/_hub/admin/security'
 import { Route as HubAdminStaffRouteImport } from './routes/_hub/admin/staff'
 import { Route as HubMSectionPageRouteImport } from './routes/_hub/m/$section/$page'
 
@@ -61,14 +67,44 @@ const HubNotificationsRoute = HubNotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => HubRoute,
 } as any)
+const HubProfileRoute = HubProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => HubRoute,
+} as any)
 const HubSettingsRoute = HubSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => HubRoute,
 } as any)
+const HubAdminBackupRoute = HubAdminBackupRouteImport.update({
+  id: '/admin/backup',
+  path: '/admin/backup',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubAdminHealthRoute = HubAdminHealthRouteImport.update({
+  id: '/admin/health',
+  path: '/admin/health',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubAdminImportsRoute = HubAdminImportsRouteImport.update({
+  id: '/admin/imports',
+  path: '/admin/imports',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubAdminIntegrationsRoute = HubAdminIntegrationsRouteImport.update({
+  id: '/admin/integrations',
+  path: '/admin/integrations',
+  getParentRoute: () => HubRoute,
+} as any)
 const HubAdminRolesRoute = HubAdminRolesRouteImport.update({
   id: '/admin/roles',
   path: '/admin/roles',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubAdminSecurityRoute = HubAdminSecurityRouteImport.update({
+  id: '/admin/security',
+  path: '/admin/security',
   getParentRoute: () => HubRoute,
 } as any)
 const HubAdminStaffRoute = HubAdminStaffRouteImport.update({
@@ -90,8 +126,14 @@ export interface FileRoutesByFullPath {
   '/activity': typeof HubActivityRoute
   '/dashboard': typeof HubDashboardRoute
   '/notifications': typeof HubNotificationsRoute
+  '/profile': typeof HubProfileRoute
   '/settings': typeof HubSettingsRoute
+  '/admin/backup': typeof HubAdminBackupRoute
+  '/admin/health': typeof HubAdminHealthRoute
+  '/admin/imports': typeof HubAdminImportsRoute
+  '/admin/integrations': typeof HubAdminIntegrationsRoute
   '/admin/roles': typeof HubAdminRolesRoute
+  '/admin/security': typeof HubAdminSecurityRoute
   '/admin/staff': typeof HubAdminStaffRoute
   '/m/$section/$page': typeof HubMSectionPageRoute
 }
@@ -103,8 +145,14 @@ export interface FileRoutesByTo {
   '/activity': typeof HubActivityRoute
   '/dashboard': typeof HubDashboardRoute
   '/notifications': typeof HubNotificationsRoute
+  '/profile': typeof HubProfileRoute
   '/settings': typeof HubSettingsRoute
+  '/admin/backup': typeof HubAdminBackupRoute
+  '/admin/health': typeof HubAdminHealthRoute
+  '/admin/imports': typeof HubAdminImportsRoute
+  '/admin/integrations': typeof HubAdminIntegrationsRoute
   '/admin/roles': typeof HubAdminRolesRoute
+  '/admin/security': typeof HubAdminSecurityRoute
   '/admin/staff': typeof HubAdminStaffRoute
   '/m/$section/$page': typeof HubMSectionPageRoute
 }
@@ -118,8 +166,14 @@ export interface FileRoutesById {
   '/_hub/activity': typeof HubActivityRoute
   '/_hub/dashboard': typeof HubDashboardRoute
   '/_hub/notifications': typeof HubNotificationsRoute
+  '/_hub/profile': typeof HubProfileRoute
   '/_hub/settings': typeof HubSettingsRoute
+  '/_hub/admin/backup': typeof HubAdminBackupRoute
+  '/_hub/admin/health': typeof HubAdminHealthRoute
+  '/_hub/admin/imports': typeof HubAdminImportsRoute
+  '/_hub/admin/integrations': typeof HubAdminIntegrationsRoute
   '/_hub/admin/roles': typeof HubAdminRolesRoute
+  '/_hub/admin/security': typeof HubAdminSecurityRoute
   '/_hub/admin/staff': typeof HubAdminStaffRoute
   '/_hub/m/$section/$page': typeof HubMSectionPageRoute
 }
@@ -133,8 +187,14 @@ export interface FileRouteTypes {
     | '/activity'
     | '/dashboard'
     | '/notifications'
+    | '/profile'
     | '/settings'
+    | '/admin/backup'
+    | '/admin/health'
+    | '/admin/imports'
+    | '/admin/integrations'
     | '/admin/roles'
+    | '/admin/security'
     | '/admin/staff'
     | '/m/$section/$page'
   fileRoutesByTo: FileRoutesByTo
@@ -146,8 +206,14 @@ export interface FileRouteTypes {
     | '/activity'
     | '/dashboard'
     | '/notifications'
+    | '/profile'
     | '/settings'
+    | '/admin/backup'
+    | '/admin/health'
+    | '/admin/imports'
+    | '/admin/integrations'
     | '/admin/roles'
+    | '/admin/security'
     | '/admin/staff'
     | '/m/$section/$page'
   id:
@@ -160,8 +226,14 @@ export interface FileRouteTypes {
     | '/_hub/activity'
     | '/_hub/dashboard'
     | '/_hub/notifications'
+    | '/_hub/profile'
     | '/_hub/settings'
+    | '/_hub/admin/backup'
+    | '/_hub/admin/health'
+    | '/_hub/admin/imports'
+    | '/_hub/admin/integrations'
     | '/_hub/admin/roles'
+    | '/_hub/admin/security'
     | '/_hub/admin/staff'
     | '/_hub/m/$section/$page'
   fileRoutesById: FileRoutesById
@@ -232,6 +304,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HubNotificationsRouteImport
       parentRoute: typeof HubRoute
     }
+    '/_hub/profile': {
+      id: '/_hub/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof HubProfileRouteImport
+      parentRoute: typeof HubRoute
+    }
     '/_hub/settings': {
       id: '/_hub/settings'
       path: '/settings'
@@ -239,11 +318,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HubSettingsRouteImport
       parentRoute: typeof HubRoute
     }
+    '/_hub/admin/backup': {
+      id: '/_hub/admin/backup'
+      path: '/admin/backup'
+      fullPath: '/admin/backup'
+      preLoaderRoute: typeof HubAdminBackupRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/admin/health': {
+      id: '/_hub/admin/health'
+      path: '/admin/health'
+      fullPath: '/admin/health'
+      preLoaderRoute: typeof HubAdminHealthRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/admin/imports': {
+      id: '/_hub/admin/imports'
+      path: '/admin/imports'
+      fullPath: '/admin/imports'
+      preLoaderRoute: typeof HubAdminImportsRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/admin/integrations': {
+      id: '/_hub/admin/integrations'
+      path: '/admin/integrations'
+      fullPath: '/admin/integrations'
+      preLoaderRoute: typeof HubAdminIntegrationsRouteImport
+      parentRoute: typeof HubRoute
+    }
     '/_hub/admin/roles': {
       id: '/_hub/admin/roles'
       path: '/admin/roles'
       fullPath: '/admin/roles'
       preLoaderRoute: typeof HubAdminRolesRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/admin/security': {
+      id: '/_hub/admin/security'
+      path: '/admin/security'
+      fullPath: '/admin/security'
+      preLoaderRoute: typeof HubAdminSecurityRouteImport
       parentRoute: typeof HubRoute
     }
     '/_hub/admin/staff': {
@@ -267,8 +381,14 @@ interface HubRouteChildren {
   HubActivityRoute: typeof HubActivityRoute
   HubDashboardRoute: typeof HubDashboardRoute
   HubNotificationsRoute: typeof HubNotificationsRoute
+  HubProfileRoute: typeof HubProfileRoute
   HubSettingsRoute: typeof HubSettingsRoute
+  HubAdminBackupRoute: typeof HubAdminBackupRoute
+  HubAdminHealthRoute: typeof HubAdminHealthRoute
+  HubAdminImportsRoute: typeof HubAdminImportsRoute
+  HubAdminIntegrationsRoute: typeof HubAdminIntegrationsRoute
   HubAdminRolesRoute: typeof HubAdminRolesRoute
+  HubAdminSecurityRoute: typeof HubAdminSecurityRoute
   HubAdminStaffRoute: typeof HubAdminStaffRoute
   HubMSectionPageRoute: typeof HubMSectionPageRoute
 }
@@ -277,8 +397,14 @@ const HubRouteChildren: HubRouteChildren = {
   HubActivityRoute: HubActivityRoute,
   HubDashboardRoute: HubDashboardRoute,
   HubNotificationsRoute: HubNotificationsRoute,
+  HubProfileRoute: HubProfileRoute,
   HubSettingsRoute: HubSettingsRoute,
+  HubAdminBackupRoute: HubAdminBackupRoute,
+  HubAdminHealthRoute: HubAdminHealthRoute,
+  HubAdminImportsRoute: HubAdminImportsRoute,
+  HubAdminIntegrationsRoute: HubAdminIntegrationsRoute,
   HubAdminRolesRoute: HubAdminRolesRoute,
+  HubAdminSecurityRoute: HubAdminSecurityRoute,
   HubAdminStaffRoute: HubAdminStaffRoute,
   HubMSectionPageRoute: HubMSectionPageRoute,
 }
