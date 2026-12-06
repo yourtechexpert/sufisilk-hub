@@ -10,33 +10,168 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as HubRouteImport } from './routes/_hub'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as HubActivityRouteImport } from './routes/_hub/activity'
+import { Route as HubDashboardRouteImport } from './routes/_hub/dashboard'
+import { Route as HubNotificationsRouteImport } from './routes/_hub/notifications'
+import { Route as HubSettingsRouteImport } from './routes/_hub/settings'
+import { Route as HubAdminRolesRouteImport } from './routes/_hub/admin/roles'
+import { Route as HubAdminStaffRouteImport } from './routes/_hub/admin/staff'
+import { Route as HubMSectionPageRouteImport } from './routes/_hub/m/$section/$page'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HubRoute = HubRouteImport.update({
+  id: '/_hub',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HubActivityRoute = HubActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubDashboardRoute = HubDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubNotificationsRoute = HubNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubSettingsRoute = HubSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubAdminRolesRoute = HubAdminRolesRouteImport.update({
+  id: '/admin/roles',
+  path: '/admin/roles',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubAdminStaffRoute = HubAdminStaffRouteImport.update({
+  id: '/admin/staff',
+  path: '/admin/staff',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubMSectionPageRoute = HubMSectionPageRouteImport.update({
+  id: '/m/$section/$page',
+  path: '/m/$section/$page',
+  getParentRoute: () => HubRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/activity': typeof HubActivityRoute
+  '/dashboard': typeof HubDashboardRoute
+  '/notifications': typeof HubNotificationsRoute
+  '/settings': typeof HubSettingsRoute
+  '/admin/roles': typeof HubAdminRolesRoute
+  '/admin/staff': typeof HubAdminStaffRoute
+  '/m/$section/$page': typeof HubMSectionPageRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/activity': typeof HubActivityRoute
+  '/dashboard': typeof HubDashboardRoute
+  '/notifications': typeof HubNotificationsRoute
+  '/settings': typeof HubSettingsRoute
+  '/admin/roles': typeof HubAdminRolesRoute
+  '/admin/staff': typeof HubAdminStaffRoute
+  '/m/$section/$page': typeof HubMSectionPageRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_hub': typeof HubRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_hub/activity': typeof HubActivityRoute
+  '/_hub/dashboard': typeof HubDashboardRoute
+  '/_hub/notifications': typeof HubNotificationsRoute
+  '/_hub/settings': typeof HubSettingsRoute
+  '/_hub/admin/roles': typeof HubAdminRolesRoute
+  '/_hub/admin/staff': typeof HubAdminStaffRoute
+  '/_hub/m/$section/$page': typeof HubMSectionPageRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/forgot-password'
+    | '/login'
+    | '/reset-password'
+    | '/activity'
+    | '/dashboard'
+    | '/notifications'
+    | '/settings'
+    | '/admin/roles'
+    | '/admin/staff'
+    | '/m/$section/$page'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/forgot-password'
+    | '/login'
+    | '/reset-password'
+    | '/activity'
+    | '/dashboard'
+    | '/notifications'
+    | '/settings'
+    | '/admin/roles'
+    | '/admin/staff'
+    | '/m/$section/$page'
+  id:
+    | '__root__'
+    | '/'
+    | '/_hub'
+    | '/forgot-password'
+    | '/login'
+    | '/reset-password'
+    | '/_hub/activity'
+    | '/_hub/dashboard'
+    | '/_hub/notifications'
+    | '/_hub/settings'
+    | '/_hub/admin/roles'
+    | '/_hub/admin/staff'
+    | '/_hub/m/$section/$page'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  HubRoute: typeof HubRouteWithChildren
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  LoginRoute: typeof LoginRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +183,114 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_hub': {
+      id: '/_hub'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof HubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_hub/activity': {
+      id: '/_hub/activity'
+      path: '/activity'
+      fullPath: '/activity'
+      preLoaderRoute: typeof HubActivityRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/dashboard': {
+      id: '/_hub/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof HubDashboardRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/notifications': {
+      id: '/_hub/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof HubNotificationsRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/settings': {
+      id: '/_hub/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof HubSettingsRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/admin/roles': {
+      id: '/_hub/admin/roles'
+      path: '/admin/roles'
+      fullPath: '/admin/roles'
+      preLoaderRoute: typeof HubAdminRolesRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/admin/staff': {
+      id: '/_hub/admin/staff'
+      path: '/admin/staff'
+      fullPath: '/admin/staff'
+      preLoaderRoute: typeof HubAdminStaffRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/m/$section/$page': {
+      id: '/_hub/m/$section/$page'
+      path: '/m/$section/$page'
+      fullPath: '/m/$section/$page'
+      preLoaderRoute: typeof HubMSectionPageRouteImport
+      parentRoute: typeof HubRoute
+    }
   }
 }
 
+interface HubRouteChildren {
+  HubActivityRoute: typeof HubActivityRoute
+  HubDashboardRoute: typeof HubDashboardRoute
+  HubNotificationsRoute: typeof HubNotificationsRoute
+  HubSettingsRoute: typeof HubSettingsRoute
+  HubAdminRolesRoute: typeof HubAdminRolesRoute
+  HubAdminStaffRoute: typeof HubAdminStaffRoute
+  HubMSectionPageRoute: typeof HubMSectionPageRoute
+}
+
+const HubRouteChildren: HubRouteChildren = {
+  HubActivityRoute: HubActivityRoute,
+  HubDashboardRoute: HubDashboardRoute,
+  HubNotificationsRoute: HubNotificationsRoute,
+  HubSettingsRoute: HubSettingsRoute,
+  HubAdminRolesRoute: HubAdminRolesRoute,
+  HubAdminStaffRoute: HubAdminStaffRoute,
+  HubMSectionPageRoute: HubMSectionPageRoute,
+}
+
+const HubRouteWithChildren = HubRoute._addFileChildren(HubRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  HubRoute: HubRouteWithChildren,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  LoginRoute: LoginRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules (SUFISILK Business Hub)
+- Backend is the existing external Supabase project `pbgenliimnwzltvdzirt`; never enable Lovable Cloud or create another project. Why: one shared DB with the storefront.
+- Permissions are enforced in the DB (RLS + `has_permission()` + checked RPCs); `src/lib/permissions.ts` only mirrors it for UI. Keep both in sync. Why: hidden nav is not security.
+- Client writes go through security-definer RPCs that log to `audit_logs`; no direct insert/update policies. Why: audited, validated admin changes.
+- SQL lives in `database/migrations/` until the external project is connected and inspected. Why: no migration may run before schema inspection.
+- Future modules live only in `src/lib/nav.ts` without `to`; they render the "not yet available" page. Never fake functionality or data.
+- Design: neutral admin palette with plum/gold brand tokens (`brand-plum`, `brand-gold`) in src/styles.css; Inter + Cormorant Garamond wordmark.
+- Keep chat.md, roadmap.md and README.md current after each task.
