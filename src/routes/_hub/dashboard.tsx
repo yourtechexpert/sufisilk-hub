@@ -52,8 +52,8 @@ function Dashboard() {
           />
           <StatusRow
             label="Staff authentication"
-            value={configured ? (session ? "Signed in" : "Ready") : "Unavailable"}
-            tone={configured ? "ok" : "off"}
+            value={configured ? (session ? "Signed in · staff access checked separately" : "Not verified") : "Unavailable"}
+            tone={session ? "ok" : "off"}
           />
           <StatusRow label="Foundation migration" value="Pending review" tone="warn" />
         </Section>

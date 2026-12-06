@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DataTable } from "@/components/hub/DataTable";
+import { UnsavedChangesDialog } from "@/components/hub/UnsavedChangesDialog";
 import {
   parseCsv,
   validateStaffPreview,
@@ -41,9 +42,19 @@ function Imports() {
   const [filename, setFilename] = useState("");
   const [page, setPage] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [validatedCount, setValidatedCount] = useState(0);
+  const mappingReady = Boolean(mapping.email && mapping.full_name && mapping.email !== mapping.full_name);
+  const validate = (onlySelected: boolean) => {
+    if (!preview) return;
+    const indexes = onlySelected ? selected.map((key) => Number(key) - 2) : undefined;
+    setIssues(validateStaffPreview(preview, mapping, indexes));
+    setValidatedCount(onlySelected ? selected.length : preview.rows.length);
+  };
   return (
     <AccessGate permission="staff.manage">
       <div className="space-y-5">
+        <UnsavedChangesDialog dirty={Boolean(preview) || busy} />
         <PageHeader
           title="Import validation"
           description="Staff CSV · dry run only · no accounts are created"
@@ -53,6 +64,9 @@ function Imports() {
             <Upload />
             {busy ? "Reading…" : "Choose CSV"}
           </Button>
+          {preview && <Button variant="ghost" onClick={() => {
+            setPreview(null); setIssues(null); setSelected([]); setFilename(""); setPage(0);
+          }}>Clear preview</Button>}
           <Button
             variant="outline"
             onClick={() =>
@@ -75,6 +89,7 @@ function Imports() {
             setError(null);
             setIssues(null);
             setPreview(null);
+            setSelected([]);
             setBusy(true);
             setPage(0);
             try {
@@ -139,8 +154,8 @@ function Imports() {
               ))}
             </div>
             <Button
-              disabled={!mapping.email || !mapping.full_name || mapping.email === mapping.full_name}
-              onClick={() => setIssues(validateStaffPreview(preview, mapping))}
+              disabled={!mappingReady}
+              onClick={() => validate(false)}
             >
               <FileCheck2 />
               Validate rows
@@ -150,7 +165,7 @@ function Imports() {
                 <p className={issues.length ? "text-sm text-destructive" : "text-sm text-success"}>
                   {issues.length
                     ? `${issues.length} validation issues`
-                    : `${preview.rows.length} rows passed file validation. Nothing was imported.`}
+                    : `${validatedCount} rows passed file validation. Nothing was imported.`}
                 </p>
                 {issues.length > 0 && (
                   <Button
@@ -186,11 +201,16 @@ function Imports() {
                 ),
               }))}
               rows={preview.rows.slice(page * 20, (page + 1) * 20)}
-              rowKey={(row) => String(preview.rows.indexOf(row))}
+              rowKey={(row) => String(preview.rows.indexOf(row) + 2)}
               page={page}
               pageSize={20}
               total={preview.rows.length}
               onPageChange={setPage}
+              selection={{
+                keys: selected,
+                onChange: (keys) => { setSelected(keys); setIssues(null); },
+                actions: <Button variant="outline" size="sm" disabled={!mappingReady} onClick={() => validate(true)}><FileCheck2 />Validate selected</Button>,
+              }}
             />
           </>
         )}

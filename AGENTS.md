@@ -48,3 +48,6 @@ use the editor.
 - Use pageHead in every content route. Why: private page-specific metadata stays consistent.
 - Clear query caches on user changes and reject stale staff responses. Why: one session must never display another account's cached records.
 - Future schema work separates staff role assignments from editable profiles and uses controlled provisioning plus serialized last-owner protection. Why: the original draft is unapplied and unsafe to execute unchanged.
+- Optional DataTable selection is controlled by the caller and page-bounded; CSV subset validation retains original row numbers and scans full-file duplicates. Why: bulk controls must not imply authorization or silently skip validation context.
+- Use UnsavedChangesDialog for volatile file workflows, with TanStack blocking and beforeunload; clearing the preview explicitly releases the guard. Why: navigation must not silently discard local work.
+- Monetary inputs preserve decimal text and convert through money.ts to safe integer minor units; never save floating-point rupee amounts. Why: future modules need exact paise arithmetic without speculative commercial operations.

@@ -19,6 +19,7 @@
 | Create_SUFISILK_Business_Hub_pasted.md (upload, 2026-12-06)                                                                  | Full brief: architecture, design, module list, Phase 5A scope, product rules, security, roadmap, execution instructions |
 | SUFISILK_Business_Hub_-_Phase_5A_Complete_pasted.md (upload, 2026-12-06; preserved verbatim in docs/phase5a-requirements.md) | Superseding 48-section Phase 5A brief; complete independent work without intermediate approval; stop before Phase 5B    |
 | roadmap.md                                                                                                                   | Phase list + 5A checklist                                                                                               |
+| docs/foundation-architecture.md                                                                                               | Implemented shared controls, complete missing-value audit and explicitly undeployed storage/job/security handoff |
 | README.md                                                                                                                    | Structure, DB architecture, migration strategy                                                                          |
 | database/migrations/20261206000000_phase5a_foundation.sql                                                                    | Draft foundation SQL (NOT applied)                                                                                      |
 
@@ -33,12 +34,14 @@
 
 ## Pending / next
 
-1. **WAITING ON OWNER:** connect the existing Supabase project (Lovable → Settings → General → External Supabase → Connect; workspace owner/admin must first link the Supabase organization).
+1. **WAITING ON OWNER:** External Supabase Connect is currently disabled in Project Settings; owner is configuring authorization at workspace level. Connect only the existing project once authorization permits it; no new project or Lovable Cloud.
 2. Then: inspect live schema, avoid duplicates, adapt + apply migration, point `src/lib/supabase.ts` at the connected client config, disable open sign-ups, verify owner login, run auth security checks.
 3. Owner reviews design/DB/auth. **Stop after Phase 5A** — do not start 5B until approved.
 
 ## Errors / bugs
 
+- Latest reported `src/main.tsx(7,6): string | undefined is not assignable to string`: this entry-point file does not exist in the current TanStack Start project; investigate current signals only, not a nonexistent file.
+- Continuation verified the client factory, validator and every database/auth caller guard missing configuration; added missing-URL regression. Current harness build OK; reported error not reproduced. Found and fixed actual 200% text overflow in shared controls/auth layout.
 - New reported `src/lib/utils.ts(5,23): number is not assignable to string`: not reproduced; helper already normalizes `ClassValue` through `clsx`. Regression passes and current harness build is OK. All 43 UI helper consumers share the safe normalization; no alternative class merger exists.
 - Reported `src/pages/Index.tsx(12,5): handleClose does not exist on type 'unknown'` — that file does not exist in this project (stale template error); latest build is OK.
 
@@ -69,6 +72,8 @@
 
 ## Change history
 
+- 2026-12-06: Independent continuation complete for local CSV bulk checks, selection across pages, unsaved-preview navigation protection and exact INR/paise reusable primitives. Updated shared table, buttons/header/banner/auth layout, import validator/page, dashboard auth status, added controls/helpers/tests and technical handoff; README, owner guide, acceptance report, roadmap and AGENTS updated. 37/37 tests pass, latest harness build OK, real local CSV browser flows pass, zero page errors, 36 width checks and 12 200% text checks without whole-page overflow. No DB/security/owner acceptance, performance score or full WCAG claim; no migration or storefront changes. Existing project authorization remains the blocker; Phase 5B not started.
+- 2026-12-06 07:14 UTC: Owner reports disabled External Connect while configuring workspace authorization. Continuing independent Phase 5A reusable controls and local validation; migration, connectivity, authentication and DB security remain pending and unverified.
 - 2026-12-06: Expanded brief implementation checkpoint: added Integration Center, manual System Health, Security Center, Backup/Recovery status, profile/device appearance, CSV mapping/validation and safe issue downloads; reusable table/upload preflight; bounded staff/audit queries and confirmations; shared navigation permission filter; safe auth redirects/cache/stale-response handling. Fixed whole-page table overflow and sidebar preference restoration. Root now opens login. Notifications/MFA/timeout states no longer imply implemented functionality. No DB changes, storefront changes or new Cloud project.
 - Verification: 27/27 tests (original 8 + 19 new), harness build OK, 108 page/width checks with zero horizontal overflow, eight browser flows and zero page errors. No known vulnerabilities in 54 production dependencies. Auth/database/storage/jobs and owner access remain unverified; no performance score/full accessibility claim. Details: docs/phase5a-acceptance.md; setup: docs/owner-guide.md.
 - Files changed: new shared validation/table/access/metadata/diagnostic modules, six new content pages, relevant auth/navigation/layout/route files, test foundation, dependency manifest/lockfile, environment example and docs; README, roadmap and AGENTS updated. Original SQL remains unapplied and unchanged; audit issues are documented. Actual GitHub connection is not verified; existing remotes preserved. Phase 5A remains incomplete, waiting on existing-project authorization and schema inspection; Phase 5B not started.

@@ -6,6 +6,20 @@ Date: 2026-12-06. **Phase 5A is not complete and is not approved for production.
 
 The original foundation was preserved. Independent administration tools and regressions were implemented without changing the storefront or creating another database. The existing external project is not connected, so persistent features and security acceptance remain blocked. No database migrations were run.
 
+## Independent continuation — 2026-12-06, after 07:14 UTC
+
+- Owner reports disabled External Connect while configuring workspace authorization. No live connection, authentication, DB security or migration completion is claimed.
+- Added controlled, page-bounded DataTable selection and working selected-row CSV validation; original CSV row numbers and full-file duplicate context are retained. No staff bulk writes or business exports added.
+- Added keep/discard navigation and unload protection for volatile CSV previews, with an explicit clear action.
+- Prepared tested exact INR integer-paise input/formatting components. They are reusable primitives, not live commerce or invoice features.
+- Browser text enlargement exposed actual clipping in the shared header, sign-in password row and button sizing. Wrapped controls, banner and authentication layout now fit the checked views. Dashboard no longer equates configured auth with readiness.
+- Latest automated run: **37/37 tests passing across five files**, preserving all original tests; ten added this continuation. Latest harness entry: **build OK**.
+- Browser: actual 26-row local CSV, selection spanning pages, selected validation with row 22 error, single-row success, keep/discard navigation, clear-preview navigation and Space-key selection all passed. **Zero page errors.** No live staff session was available.
+- Width checks: **4 pages × 9 specified widths = 36**, no whole-page overflow. Text enlargement: **6 pages × 2 widths (320, 1280) at 200% root text = 12**, no whole-page overflow after fixes. This is text enlargement, not browser zoom or full WCAG acceptance.
+- Existing reported `src/main.tsx(7,6)` diagnostic could not be reproduced: that file is absent. Connection factory and all callers were read; optional strings are guarded. Added key-present/URL-absent regression. Full location audit and technical handoff: `foundation-architecture.md`.
+- Production performance benchmarks, contrast measurement and real assistive-technology checks are not completed; dependency scan from the earlier checkpoint is not presented as a new scan.
+- Updated README, chat.md, roadmap, AGENTS, owner guide and this report; draft SQL and storefront unchanged. Saved checkpoint title: `Continue independent Phase 5A controls and preserve pending database verification`.
+
 ## Completed / locally verified
 
 - Root opens the sign-in page; explicit setup preview remains read-only and contains no business records.

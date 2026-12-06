@@ -76,11 +76,11 @@ export function HubHeader() {
   const initials = staff || session ? (staff?.full_name ?? email).slice(0, 2).toUpperCase() : null;
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur">
+    <header className="sticky top-0 z-20 flex min-h-14 flex-wrap items-center gap-2 border-b bg-background/95 px-3 py-2 backdrop-blur">
       <SidebarTrigger />
       <Separator orientation="vertical" className="h-5" />
       <Crumbs />
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-1">
         <Button
           variant="outline"
           size="sm"

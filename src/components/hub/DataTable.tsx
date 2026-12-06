@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Columns3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { togglePageSelection } from "@/lib/table-selection";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -25,6 +27,7 @@ export function DataTable<T>({
   pageSize,
   total,
   onPageChange,
+  selection,
 }: {
   columns: DataColumn<T>[];
   rows: T[];
@@ -33,13 +36,28 @@ export function DataTable<T>({
   pageSize: number;
   total: number;
   onPageChange: (page: number) => void;
+  selection?: {
+    keys: string[];
+    onChange: (keys: string[]) => void;
+    actions: ReactNode;
+  };
 }) {
   const [hidden, setHidden] = useState<string[]>([]);
   const visible = columns.filter((c) => !hidden.includes(c.key));
   const pages = Math.max(1, Math.ceil(total / pageSize));
+  const pageKeys = rows.map(rowKey);
+  const selectedKeys = new Set(selection?.keys);
+  const selectedOnPage = pageKeys.filter((key) => selectedKeys.has(key)).length;
   return (
     <div className="min-w-0 space-y-2">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {selection && selection.keys.length > 0 && (
+          <div className="mr-auto flex flex-wrap items-center gap-2" role="region" aria-label="Selected row actions">
+            <span className="text-sm" role="status">{selection.keys.length} selected</span>
+            {selection.actions}
+            <Button variant="ghost" size="sm" onClick={() => selection.onChange([])}>Clear selection</Button>
+          </div>
+        )}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm">
@@ -66,6 +84,11 @@ export function DataTable<T>({
         <Table>
           <TableHeader>
             <TableRow>
+              {selection && <TableHead className="w-12">
+                <Checkbox aria-label="Select rows on this page" disabled={!pageKeys.length}
+                  checked={selectedOnPage === 0 ? false : selectedOnPage === pageKeys.length ? true : "indeterminate"}
+                  onCheckedChange={(checked) => selection.onChange(togglePageSelection(selection.keys, pageKeys, checked === true))} />
+              </TableHead>}
               {visible.map((c) => (
                 <TableHead key={c.key}>{c.label}</TableHead>
               ))}
@@ -73,7 +96,11 @@ export function DataTable<T>({
           </TableHeader>
           <TableBody>
             {rows.map((row) => (
-              <TableRow key={rowKey(row)}>
+              <TableRow key={rowKey(row)} data-state={selectedKeys.has(rowKey(row)) ? "selected" : undefined}>
+                {selection && <TableCell className="w-12">
+                  <Checkbox aria-label={`Select row ${rowKey(row)}`} checked={selectedKeys.has(rowKey(row))}
+                    onCheckedChange={(checked) => selection.onChange(togglePageSelection(selection.keys, [rowKey(row)], checked === true))} />
+                </TableCell>}
                 {visible.map((c) => (
                   <TableCell key={c.key}>{c.render(row)}</TableCell>
                 ))}

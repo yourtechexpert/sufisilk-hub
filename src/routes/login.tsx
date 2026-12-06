@@ -50,7 +50,7 @@ function Login() {
           <Input id="email" name="email" type="email" autoComplete="email" disabled={!configured} />
         </div>
         <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <Label htmlFor="password">Password</Label>
             <Link
               to="/forgot-password"

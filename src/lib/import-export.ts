@@ -35,6 +35,7 @@ export function parseCsv(text: string): ImportPreview {
 export function validateStaffPreview(
   preview: ImportPreview,
   mapping: { full_name: string; email: string },
+  selectedRows?: readonly number[],
 ): ImportIssue[] {
   const issues = [...preview.issues];
   const emails = new Set<string>();
@@ -42,14 +43,17 @@ export function validateStaffPreview(
     if (!preview.columns.includes(mapping[field]))
       issues.push({ row: 1, field, message: "Map a source column." });
   }
+  const selected = selectedRows ? new Set(selectedRows) : null;
+  // Scan the whole file for duplicates, but retain original row numbers for a subset.
   preview.rows.forEach((row, index) => {
+    const include = !selected || selected.has(index);
     const name = row[mapping.full_name]?.trim() ?? "";
     const email = row[mapping.email]?.trim().toLowerCase() ?? "";
-    if (!name)
+    if (include && !name)
       issues.push({ row: index + 2, field: "full_name", message: "Full name is required." });
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    if (include && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
       issues.push({ row: index + 2, field: "email", message: "Valid email is required." });
-    if (email && emails.has(email))
+    if (include && email && emails.has(email))
       issues.push({ row: index + 2, field: "email", message: "Duplicate email in this file." });
     if (email) emails.add(email);
   });

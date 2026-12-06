@@ -7,7 +7,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
   const { configured } = useAuth();
   return (
     <div className="flex min-h-screen items-center justify-center bg-muted/40 px-4 py-10">
-      <div className="w-full max-w-sm">
+      <div className="min-w-0 w-full max-w-sm break-words">
         <div className="mb-6 flex flex-col items-center text-center">
           <LogoMark className="size-10" />
           <div className="mt-3 font-display text-xl font-semibold tracking-[0.18em]">SUFISILK</div>
