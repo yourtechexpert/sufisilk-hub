@@ -31,7 +31,8 @@ export type NavItem = {
     | "/admin/integrations"
     | "/admin/security"
     | "/admin/backup"
-    | "/admin/imports";
+    | "/admin/imports"
+    | "/inventory/printing";
   phase?: string;
   permission?: Permission;
 };
@@ -64,7 +65,7 @@ export const NAV: NavGroup[] = [
     icon: ShoppingBag,
     items: [
       f("Orders", "Phase 6"),
-      f("Customers", "Phase 7"),
+      f("Customers", "Phase 6"),
       f("Returns and refunds", "Phase 6"),
       f("Invoices", "Phase 6"),
     ],
@@ -96,7 +97,7 @@ export const NAV: NavGroup[] = [
       "Stock adjustments",
       "Batches",
       "Low-stock alerts",
-    ].map((t) => f(t, "Phase 5B")),
+    ].map((t) => f(t, "Phase 5B")).concat([{ title: "Barcode & printing", slug: "printing", to: "/inventory/printing", permission: "inventory.view" }]),
   },
   {
     title: "Manufacturing",
@@ -143,13 +144,13 @@ export const NAV: NavGroup[] = [
     slug: "marketing",
     icon: Megaphone,
     items: [
-      f("Promotions", "Phase 5B"),
-      f("Coupons", "Phase 5B"),
-      f("Gift offers", "Phase 7"),
-      f("Product recommendations", "Phase 7"),
-      f("Fragrance Finder", "Phase 7"),
-      f("Email campaigns", "Phase 7"),
-      f("Customer engagement", "Phase 7"),
+      f("Promotions", "Phase 6"),
+      f("Coupons", "Phase 6"),
+      f("Gift offers", "Phase 6"),
+      f("Product recommendations", "Phase 6"),
+      f("Fragrance Finder", "Phase 5B"),
+      f("Email campaigns", "Phase 6"),
+      f("Customer engagement", "Phase 6"),
     ],
   },
   {
@@ -157,13 +158,13 @@ export const NAV: NavGroup[] = [
     slug: "channels",
     icon: Store,
     items: [
-      f("SUFISILK Storefront", "Phase 5C"),
+      f("SUFISILK Storefront", "Phase 5B"),
       ...["Amazon India", "Flipkart", "Myntra", "Meesho", "AJIO", "Nykaa"].map((t) =>
-        f(t, "Phase 7B"),
+        f(t, "Phase 6"),
       ),
-      f("Product listings", "Phase 5D"),
-      f("Channel inventory", "Phase 5D"),
-      f("Synchronization logs", "Phase 5D"),
+      f("Product listings", "Phase 6"),
+      f("Channel inventory", "Phase 6"),
+      f("Synchronization logs", "Phase 6"),
     ],
   },
   {
@@ -174,7 +175,7 @@ export const NAV: NavGroup[] = [
       f("Revenue", "Phase 6"),
       f("Expenses", "Phase 6"),
       f("GST", "Phase 6"),
-      f("Marketplace settlements", "Phase 7B"),
+      f("Marketplace settlements", "Phase 6"),
       f("Profitability", "Phase 6"),
       f("Financial reports", "Phase 6"),
     ],
@@ -189,7 +190,7 @@ export const NAV: NavGroup[] = [
       "Inventory reports",
       "Customer reports",
       "Channel reports",
-    ].map((t) => f(t, "Phase 7")),
+    ].map((t) => f(t, "Phase 6")),
   },
   {
     title: "Administration",

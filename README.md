@@ -6,9 +6,9 @@ Stack: TanStack Start (React 19, TanStack Router/Query), Tailwind CSS v4, shadcn
 
 ## Status
 
-Phase 5A (foundation) — see `roadmap.md` and `chat.md`. The app runs in **setup mode** until the Supabase project is connected.
+Phase 5B independent preparation is underway; Phase 5A live acceptance remains incomplete — see `roadmap.md` and `chat.md`. The editor is connected to the approved external project; a configured browser requires staff sign-in. Setup mode remains available only when configuration is absent/invalid.
 **Not production-complete.** The expanded brief is preserved in `docs/phase5a-requirements.md`; verified results and limitations are in `docs/phase5a-acceptance.md`, and connection/owner instructions in `docs/owner-guide.md`.
-External Connect is currently disabled while the owner configures workspace authorization. All migrations remain pending; no new project or Lovable Cloud has been created. Technical boundaries and future storage/job handoff are in `docs/foundation-architecture.md`.
+Read-only inspection on 2026-12-07 found no public business tables, grants, policies or storage buckets. Owner confirmation of this empty shared database is pending before migrations. No new project or Lovable Cloud has been created. The complete latest brief is preserved in `docs/phase5b-requirements.md`; current audit/results/blockers are in `docs/phase5b-report.md`.
 
 ## Structure
 
@@ -19,6 +19,8 @@ External Connect is currently disabled while the owner configures workspace auth
 - `src/components/hub/DataTable.tsx` — shared bounded/paginated table with column visibility
 - `src/components/hub/UnsavedChangesDialog.tsx` — local file-work navigation and unload protection
 - `src/components/hub/CurrencyInput.tsx`, `src/lib/money.ts` — tested reusable exact INR/paise input and formatting, not commercial operations
+- `src/routes/_hub/inventory/printing.tsx`, `BarcodePrinting.tsx` — gated manual internal Code 128 SVG/print utility, no record assignment or database lookup
+- `src/lib/barcodes.ts`, `material-quantity.ts`, `storefront-contract.ts` — GTIN validation, exact material conversion/costing and explicit safe public-product projections; no deployed public endpoint
 - `src/lib/import-export.ts`, `file-validation.ts`, `connection-config.ts` — CSV preflight, upload preflight, approved-project validation
 - `src/routes/login|forgot-password|reset-password.tsx` — staff auth (no public registration)
 - `src/lib/nav.ts` — full module map; items without `to` are future modules
@@ -44,7 +46,7 @@ Owner: `sarfrazfarooqui777@gmail.com` requires a controlled administrative invit
 2. Inspect the live schema (the storefront already uses it). Reuse suitable existing tables; never duplicate.
 3. Adapt `database/migrations/20261206000000_phase5a_foundation.sql`, review, then apply. Every migration is additive and idempotent (`if not exists`, `on conflict do nothing`).
 4. Disable open email sign-ups in Supabase Auth; staff are invited.
-5. Storefront catalog is NOT imported in 5A (Phase 5C).
+5. Catalogue reconciliation/import preparation now belongs to consolidated Phase 5B. Preserve existing IDs/slugs/content; never import unapproved commercial records or cut over the storefront without authorization.
 
 ## Shared foundations and operational boundaries
 
@@ -57,7 +59,7 @@ No scheduler, worker, backups or PITR are claimed. Inspect the database plan and
 
 ## Checks
 
-37 automated tests pass (original eight preserved). The latest browser run passed CSV selection, pagination, keyboard validation, keep/discard navigation, and clear-preview workflows; 36 page/width checks plus 12 text-enlargement checks found no whole-page overflow, with zero page errors. Earlier 108 checks and the 54-dependency vulnerability scan are recorded in the acceptance report, not rerun claims. Live auth, database permission tests, storage, security advisors and owner access remain blocked. No performance scores or full WCAG compliance are claimed.
+50 automated tests pass, preserving all previous 37. New tests cover actual Code 128 generation/print invocation, stale-label invalidation, print bounds, GTIN checksums, density-dependent material conversions, integer costing and exclusion of private/unpublished catalogue data. The current browser check covers nine widths (320–1920px), sign-in redirects from dashboard/printing, no whole-page overflow and zero console/page errors. An independently rendered SVG decoded as the expected Code 128 identifier; physical print/scanner acceptance and the authenticated printing page remain unverified. Earlier CSV/width/accessibility checks and dependency scan remain historical, not rerun claims. Live auth, database permissions, storage and business operations are blocked; no performance scores or full WCAG claim.
 
 ## Scripts
 

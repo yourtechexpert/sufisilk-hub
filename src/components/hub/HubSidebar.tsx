@@ -94,7 +94,7 @@ export function HubSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="border-t px-4 py-3 text-[11px] text-muted-foreground group-data-[collapsible=icon]:hidden">
-        Phase 5A · Foundation
+        SUFISILK · Private workspace
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

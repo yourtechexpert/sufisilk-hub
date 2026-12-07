@@ -1,7 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Construction } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { pageHead } from "@/lib/page-head";
 import { AccessGate } from "@/components/hub/AccessGate";
 import { findNav, navPermission } from "@/lib/nav";
@@ -20,7 +19,7 @@ export const Route = createFileRoute("/_hub/m/$section/$page")({
   head: ({ loaderData }) =>
     pageHead(
       loaderData?.title ?? "Future module",
-      `SUFISILK ${loaderData?.title ?? "module"} availability and development phase.`,
+      `SUFISILK ${loaderData?.title ?? "module"} availability.`,
     ),
   component: FutureModule,
   notFoundComponent: () => (
@@ -30,17 +29,13 @@ export const Route = createFileRoute("/_hub/m/$section/$page")({
 });
 
 function FutureModule() {
-  const { group, title, phase, permission } = Route.useLoaderData();
+  const { group, title, permission } = Route.useLoaderData();
   const content = (
     <div className="flex flex-col items-center rounded-lg border border-dashed px-6 py-16 text-center">
       <Construction className="size-8 text-muted-foreground" />
-      <Badge variant="secondary" className="mt-4">
-        {phase}
-      </Badge>
       <h1 className="mt-3 text-xl font-semibold">{title}</h1>
       <p className="mt-1 max-w-md text-sm text-muted-foreground">
-        {group} › {title} is not yet available. It is part of the planned Business Hub structure and
-        will be built in {phase}.
+        {group} › {title} is not yet available.
       </p>
       <Button asChild variant="outline" className="mt-5">
         <Link to="/dashboard">Back to dashboard</Link>

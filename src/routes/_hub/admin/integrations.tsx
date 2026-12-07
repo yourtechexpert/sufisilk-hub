@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -21,13 +21,13 @@ const integrations = [
   {
     name: "Existing SUFISILK database",
     category: "Infrastructure",
-    status: connectionConfig.message,
+    status: "Connection not verified",
   },
   { name: "GitHub", category: "Infrastructure", status: "Connected repository not verified" },
   {
     name: "SUFISILK storefront",
     category: "Infrastructure",
-    status: "Phase 5C · not connected to Hub",
+    status: "Not connected to Hub",
   },
   { name: "Storage", category: "Infrastructure", status: "Buckets and policies not verified" },
   {
@@ -35,13 +35,13 @@ const integrations = [
     category: "Infrastructure",
     status: "Delivery configuration not verified",
   },
-  { name: "Razorpay", category: "Payments", status: "Phase 6 · disabled" },
-  { name: "Shiprocket", category: "Shipping", status: "Phase 6 · disabled" },
-  { name: "Direct couriers", category: "Shipping", status: "Phase 6 · disabled" },
+  { name: "Razorpay", category: "Payments", status: "Disabled" },
+  { name: "Shiprocket", category: "Shipping", status: "Disabled" },
+  { name: "Direct couriers", category: "Shipping", status: "Disabled" },
   ...["Amazon India", "Flipkart", "Myntra", "Meesho", "AJIO", "Nykaa"].map((name) => ({
     name,
     category: "Marketplaces",
-    status: "Phase 7B · disabled",
+    status: "Disabled",
   })),
   ...[
     "Google Analytics",
@@ -49,9 +49,10 @@ const integrations = [
     "Meta",
     "Google Merchant Center",
     "Email marketing",
-  ].map((name) => ({ name, category: "Marketing", status: "Later phase · disabled" })),
+  ].map((name) => ({ name, category: "Marketing", status: "Disabled" })),
 ];
 function Integrations() {
+  const hydrated = useHydrated();
   const [query, setQuery] = useState("");
   const rows = integrations.filter((i) =>
     `${i.name} ${i.category}`.toLowerCase().includes(query.toLowerCase()),
@@ -86,7 +87,7 @@ function Integrations() {
                 <p className="text-xs text-muted-foreground">{i.category}</p>
               </div>
               <Badge variant="secondary" className="max-w-full whitespace-normal text-right">
-                {i.status}
+                {i.name === "Existing SUFISILK database" && hydrated ? connectionConfig.message : i.status}
               </Badge>
             </div>
           ))}

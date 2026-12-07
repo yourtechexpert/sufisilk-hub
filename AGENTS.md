@@ -51,3 +51,6 @@ use the editor.
 - Optional DataTable selection is controlled by the caller and page-bounded; CSV subset validation retains original row numbers and scans full-file duplicates. Why: bulk controls must not imply authorization or silently skip validation context.
 - Use UnsavedChangesDialog for volatile file workflows, with TanStack blocking and beforeunload; clearing the preview explicitly releases the guard. Why: navigation must not silently discard local work.
 - Monetary inputs preserve decimal text and convert through money.ts to safe integer minor units; never save floating-point rupee amounts. Why: future modules need exact paise arithmetic without speculative commercial operations.
+- Render connection-dependent presentation only after hydration with a stable loading state. Why: browser configuration may differ from SSR configuration and must not cause mismatched first renders.
+- BarcodePrinting is an independent manual Code 128 tool; approved record lookups/assignments remain database-authorized work. Why: printing an identifier neither proves uniqueness nor grants business access.
+- Keep exact material conversions/costing and explicit public catalogue projections in client-safe pure modules. Why: domain tests can run before schema approval, while public responses never spread private fields.

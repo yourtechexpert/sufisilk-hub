@@ -19,6 +19,8 @@
 | Create_SUFISILK_Business_Hub_pasted.md (upload, 2026-12-06)                                                                  | Full brief: architecture, design, module list, Phase 5A scope, product rules, security, roadmap, execution instructions |
 | SUFISILK_Business_Hub_-_Phase_5A_Complete_pasted.md (upload, 2026-12-06; preserved verbatim in docs/phase5a-requirements.md) | Superseding 48-section Phase 5A brief; complete independent work without intermediate approval; stop before Phase 5B    |
 | roadmap.md                                                                                                                   | Phase list + 5A checklist                                                                                               |
+| docs/phase5b-requirements.md | Complete latest 1,428-line Phase 5B brief, preserved verbatim |
+| docs/phase5b-report.md | Current audit, verified independent tools, empty-schema findings and explicit live-work blockers |
 | docs/foundation-architecture.md                                                                                               | Implemented shared controls, complete missing-value audit and explicitly undeployed storage/job/security handoff |
 | README.md                                                                                                                    | Structure, DB architecture, migration strategy                                                                          |
 | database/migrations/20261206000000_phase5a_foundation.sql                                                                    | Draft foundation SQL (NOT applied)                                                                                      |
@@ -34,9 +36,17 @@
 
 ## Pending / next
 
-1. **WAITING ON OWNER:** External Supabase Connect is currently disabled in Project Settings; owner is configuring authorization at workspace level. Connect only the existing project once authorization permits it; no new project or Lovable Cloud.
+1. **WAITING ON OWNER CONFIRMATION:** External Supabase is now connected in the editor. Read-only inspection on 2026-12-07 returned zero public business tables, only `rls_auto_enable()`. Confirm this is the intended shared storefront database before migrations; browser connectivity, authentication and DB security remain unverified.
 2. Then: inspect live schema, avoid duplicates, adapt + apply migration, point `src/lib/supabase.ts` at the connected client config, disable open sign-ups, verify owner login, run auth security checks.
-3. Owner reviews design/DB/auth. **Stop after Phase 5A** — do not start 5B until approved.
+3. The latest Phase 5B brief authorizes maximum safe Phase 5B work now, superseding the previous stop-before-5B instruction; Phase 6 remains prohibited until Phase 5B review/acceptance.
+
+## Current request — 2026-12-07
+
+- Full 1,428-line Phase 5B brief: `SUFISILK_Business_Hub_-_Phase_5B_Complete_Core_pasted.md`; preserve verbatim in `docs/phase5b-requirements.md`.
+- Consolidated roadmap: Phase 5A foundations, Phase 5B complete core operations including catalogue migration, Phase 6 sales/fulfillment/marketplaces/business management, Phase 7 security/testing/launch. Previous 5C/5D/7B/8 references are historical.
+- Final intended commercial collection is 30 perfumes, 10 attars and gift sets/combos; 48 products/103 variations is a historical migration baseline, not the final catalogue. No invented names/prices or automatic deletions/publication.
+- Reported `src/pages/NotFound.tsx(9,8): clsx is possibly null`: that route does not exist; current build is OK, `clsx` is a direct typed package import. Investigate current signals without inventing that file.
+- Actual telemetry reports server/client configuration text hydration mismatch. Independent work targets stable first render, barcode/label tools and exact unit/cost/public projection contracts while database changes wait for confirmation.
 
 ## Errors / bugs
 
@@ -49,8 +59,8 @@
 
 - Do not create another storefront, another Supabase project, or enable Lovable Cloud.
 - Do not modify the existing storefront.
-- Do not import/recreate the 48 parent products / 103 configurations in 5A (Phase 5C).
-- Do not introduce fragrance comparison.
+- Do not fabricate or automatically publish/delete the historical 48 products / 103 configurations; latest consolidated Phase 5B authorizes safe catalogue reconciliation/import after approvals.
+- Do not introduce customer-facing fragrance comparison; the latest brief authorizes private supplier quotation price comparison only.
 - Do not fabricate orders, revenue, customers, charts or stats; no fake working modules.
 - Do not connect live marketplaces or publish externally in 5A.
 - Do not hardcode passwords; do not grant privileges to unverified users; never expose service-role keys/DB passwords; never commit secrets.
@@ -72,6 +82,7 @@
 
 ## Change history
 
+- 2026-12-07: Read/preserved the full Phase 5B brief and revised consolidated roadmap. External project configuration matches the approved ref and publishable-key format; read-only SQL succeeded, returning zero public tables/grants/policies and zero storage buckets. Owner confirmation of this empty shared database is pending; no migration/data/storage/auth configuration change, new backend, production storefront change or Phase 6 work occurred. Added manual Code 128 printing route/tool, SVG downloads, physical-size bounds and stale-preview invalidation; pure exact material-density/unit/cost helpers and public product allowlist. Removed obsolete in-app phase labels and fixed actual configuration-dependent hydration by stable loading/first render. The reported nonexistent NotFound/nullable-clsx diagnostic was not reproduced; null regression passes. All 50 tests pass (previous 37 retained); latest harness build OK. Browser checks at nine widths redirect dashboard/printing to sign-in, with no overflow or console/page errors. Independent generated SVG digitally decodes correctly. Staff-authenticated printing UI, physical printer/scanner, live authentication/permissions/storage and all mandatory business workflows remain unverified/blocked. Updated README, roadmap, AGENTS and this file; details and remaining tasks in docs/phase5b-report.md.
 - 2026-12-06: Independent continuation complete for local CSV bulk checks, selection across pages, unsaved-preview navigation protection and exact INR/paise reusable primitives. Updated shared table, buttons/header/banner/auth layout, import validator/page, dashboard auth status, added controls/helpers/tests and technical handoff; README, owner guide, acceptance report, roadmap and AGENTS updated. 37/37 tests pass, latest harness build OK, real local CSV browser flows pass, zero page errors, 36 width checks and 12 200% text checks without whole-page overflow. No DB/security/owner acceptance, performance score or full WCAG claim; no migration or storefront changes. Existing project authorization remains the blocker; Phase 5B not started.
 - 2026-12-06 07:14 UTC: Owner reports disabled External Connect while configuring workspace authorization. Continuing independent Phase 5A reusable controls and local validation; migration, connectivity, authentication and DB security remain pending and unverified.
 - 2026-12-06: Expanded brief implementation checkpoint: added Integration Center, manual System Health, Security Center, Backup/Recovery status, profile/device appearance, CSV mapping/validation and safe issue downloads; reusable table/upload preflight; bounded staff/audit queries and confirmations; shared navigation permission filter; safe auth redirects/cache/stale-response handling. Fixed whole-page table overflow and sidebar preference restoration. Root now opens login. Notifications/MFA/timeout states no longer imply implemented functionality. No DB changes, storefront changes or new Cloud project.

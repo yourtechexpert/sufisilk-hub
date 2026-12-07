@@ -30,7 +30,7 @@ function HubLayout() {
     if (configured && !loading && !session) void navigate({ to: "/login" });
   }, [configured, loading, session, navigate]);
 
-  if (configured && (loading || !session)) {
+  if (loading || (configured && !session)) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <Skeleton className="h-8 w-48" />

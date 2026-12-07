@@ -198,7 +198,7 @@ export function HubHeader() {
                 >
                   {i.title}
                   {!i.to && (
-                    <span className="ml-auto text-xs text-muted-foreground">{i.phase}</span>
+                    <span className="ml-auto text-xs text-muted-foreground">Not available</span>
                   )}
                 </CommandItem>
               ))}

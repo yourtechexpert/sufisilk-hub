@@ -1,7 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { DatabaseZap } from "lucide-react";
 import type { ReactNode } from "react";
-import { connectionConfig } from "@/lib/supabase";
 
 export function EmptyState({
   icon: Icon,
@@ -33,14 +32,11 @@ export function SetupBanner() {
       <div className="min-w-0 flex-1 basis-48">
         <p className="font-medium">
           Setup mode —{" "}
-          {connectionConfig.state === "invalid"
-            ? "connection configuration invalid"
-            : "database not connected"}
+          database access not verified
         </p>
         <p className="text-muted-foreground">
-          The Hub is waiting for authorization to connect the existing SUFISILK database. Sign-in,
-          staff data and settings become available once it is connected and the foundation migration
-          is reviewed and applied.
+          Staff access and business records are unavailable until the existing SUFISILK database
+          connection is verified and the foundation migration is reviewed and applied.
         </p>
       </div>
     </div>

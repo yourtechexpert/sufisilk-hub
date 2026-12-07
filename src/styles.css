@@ -67,6 +67,8 @@
   --color-brand-ivory: var(--brand-ivory);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-print-paper: var(--print-paper);
+  --color-print-ink: var(--print-ink);
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
   --color-sidebar: var(--sidebar);
@@ -80,6 +82,8 @@
 }
 
 :root {
+  --print-paper: oklch(1 0 0);
+  --print-ink: oklch(0 0 0);
   --radius: 0.5rem;
   --background: oklch(0.985 0.002 75);
   --foreground: oklch(0.2 0.012 50);
@@ -172,6 +176,54 @@
     font-family: var(--font-sans);
     font-feature-settings: "cv11", "ss01";
   }
+}
+
+.barcode-preview-sheet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  max-height: 550px;
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  background: var(--muted);
+}
+.barcode-print-label {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2mm;
+  padding: 2mm;
+  box-sizing: border-box;
+  background: var(--print-paper);
+  color: var(--print-ink);
+  overflow: hidden;
+}
+.barcode-print-label p {
+  font-size: 9pt;
+  line-height: 1.2;
+  margin: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.barcode-print-label img { width: 100%; height: auto; display: block; }
+@media print {
+  body:has([data-print-sheet]) * { visibility: hidden; }
+  [data-print-sheet], [data-print-sheet] * { visibility: visible; }
+  [data-print-sheet] {
+    position: absolute;
+    inset: 0 auto auto 0;
+    display: block;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    background: var(--print-paper);
+  }
+  .barcode-print-label { break-inside: avoid; break-after: page; }
+  .barcode-print-label:last-child { break-after: auto; }
 }
 
 @layer base {

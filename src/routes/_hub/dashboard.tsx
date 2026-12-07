@@ -40,7 +40,7 @@ function Dashboard() {
       <div className="grid gap-4 lg:grid-cols-3">
         <Section title="Sales overview" icon={ShoppingBag} className="lg:col-span-2">
           <EmptyState icon={ShoppingBag} title="No sales data yet">
-            Orders and revenue appear here once order management is connected in Phase 6.
+            No verified order connection is available.
           </EmptyState>
         </Section>
         <Section title="System status" icon={ServerCog}>
@@ -59,12 +59,12 @@ function Dashboard() {
         </Section>
         <Section title="Product overview" icon={Package}>
           <EmptyState icon={Package} title="Catalog not migrated">
-            The storefront catalog moves into the Hub in Phase 5C.
+            Existing storefront products have not been reconciled or imported.
           </EmptyState>
         </Section>
         <Section title="Inventory overview" icon={Boxes}>
           <EmptyState icon={Boxes} title="No inventory tracked">
-            Stock management arrives in Phase 5B.
+            No verified inventory ledger is available.
           </EmptyState>
         </Section>
         <Section title="Pending approvals" icon={ClipboardCheck}>

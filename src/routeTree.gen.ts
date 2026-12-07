@@ -26,6 +26,7 @@ import { Route as HubAdminIntegrationsRouteImport } from './routes/_hub/admin/in
 import { Route as HubAdminRolesRouteImport } from './routes/_hub/admin/roles'
 import { Route as HubAdminSecurityRouteImport } from './routes/_hub/admin/security'
 import { Route as HubAdminStaffRouteImport } from './routes/_hub/admin/staff'
+import { Route as HubInventoryPrintingRouteImport } from './routes/_hub/inventory/printing'
 import { Route as HubMSectionPageRouteImport } from './routes/_hub/m/$section/$page'
 
 const IndexRoute = IndexRouteImport.update({
@@ -112,6 +113,11 @@ const HubAdminStaffRoute = HubAdminStaffRouteImport.update({
   path: '/admin/staff',
   getParentRoute: () => HubRoute,
 } as any)
+const HubInventoryPrintingRoute = HubInventoryPrintingRouteImport.update({
+  id: '/inventory/printing',
+  path: '/inventory/printing',
+  getParentRoute: () => HubRoute,
+} as any)
 const HubMSectionPageRoute = HubMSectionPageRouteImport.update({
   id: '/m/$section/$page',
   path: '/m/$section/$page',
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/admin/roles': typeof HubAdminRolesRoute
   '/admin/security': typeof HubAdminSecurityRoute
   '/admin/staff': typeof HubAdminStaffRoute
+  '/inventory/printing': typeof HubInventoryPrintingRoute
   '/m/$section/$page': typeof HubMSectionPageRoute
 }
 export interface FileRoutesByTo {
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/admin/roles': typeof HubAdminRolesRoute
   '/admin/security': typeof HubAdminSecurityRoute
   '/admin/staff': typeof HubAdminStaffRoute
+  '/inventory/printing': typeof HubInventoryPrintingRoute
   '/m/$section/$page': typeof HubMSectionPageRoute
 }
 export interface FileRoutesById {
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/_hub/admin/roles': typeof HubAdminRolesRoute
   '/_hub/admin/security': typeof HubAdminSecurityRoute
   '/_hub/admin/staff': typeof HubAdminStaffRoute
+  '/_hub/inventory/printing': typeof HubInventoryPrintingRoute
   '/_hub/m/$section/$page': typeof HubMSectionPageRoute
 }
 export interface FileRouteTypes {
@@ -196,6 +205,7 @@ export interface FileRouteTypes {
     | '/admin/roles'
     | '/admin/security'
     | '/admin/staff'
+    | '/inventory/printing'
     | '/m/$section/$page'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -215,6 +225,7 @@ export interface FileRouteTypes {
     | '/admin/roles'
     | '/admin/security'
     | '/admin/staff'
+    | '/inventory/printing'
     | '/m/$section/$page'
   id:
     | '__root__'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/_hub/admin/roles'
     | '/_hub/admin/security'
     | '/_hub/admin/staff'
+    | '/_hub/inventory/printing'
     | '/_hub/m/$section/$page'
   fileRoutesById: FileRoutesById
 }
@@ -367,6 +379,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HubAdminStaffRouteImport
       parentRoute: typeof HubRoute
     }
+    '/_hub/inventory/printing': {
+      id: '/_hub/inventory/printing'
+      path: '/inventory/printing'
+      fullPath: '/inventory/printing'
+      preLoaderRoute: typeof HubInventoryPrintingRouteImport
+      parentRoute: typeof HubRoute
+    }
     '/_hub/m/$section/$page': {
       id: '/_hub/m/$section/$page'
       path: '/m/$section/$page'
@@ -390,6 +409,7 @@ interface HubRouteChildren {
   HubAdminRolesRoute: typeof HubAdminRolesRoute
   HubAdminSecurityRoute: typeof HubAdminSecurityRoute
   HubAdminStaffRoute: typeof HubAdminStaffRoute
+  HubInventoryPrintingRoute: typeof HubInventoryPrintingRoute
   HubMSectionPageRoute: typeof HubMSectionPageRoute
 }
 
@@ -406,6 +426,7 @@ const HubRouteChildren: HubRouteChildren = {
   HubAdminRolesRoute: HubAdminRolesRoute,
   HubAdminSecurityRoute: HubAdminSecurityRoute,
   HubAdminStaffRoute: HubAdminStaffRoute,
+  HubInventoryPrintingRoute: HubInventoryPrintingRoute,
   HubMSectionPageRoute: HubMSectionPageRoute,
 }
 

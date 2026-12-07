@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import type { Session } from "@supabase/supabase-js";
+import { useHydrated } from "@tanstack/react-router";
 import { getSupabase, isSupabaseConfigured } from "./supabase";
 import { useQueryClient } from "@tanstack/react-query";
 import { resetDestination } from "./validation";
@@ -37,10 +38,11 @@ type AuthState = {
 const Ctx = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const hydrated = useHydrated();
   const queryClient = useQueryClient();
   const generation = useRef(0);
   const currentUser = useRef<string | null>(null);
-  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [loading, setLoading] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
   const [staff, setStaff] = useState<StaffProfile | null>(null);
   const [staffError, setStaffError] = useState<string | null>(null);
@@ -122,8 +124,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AuthState>(
     () => ({
-      configured: isSupabaseConfigured,
-      loading,
+      configured: hydrated && isSupabaseConfigured,
+      loading: !hydrated || loading,
       session,
       staff,
       staffError,
@@ -172,7 +174,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       },
     }),
-    [loading, session, staff, staffError, queryClient],
+    [hydrated, loading, session, staff, staffError, queryClient],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
