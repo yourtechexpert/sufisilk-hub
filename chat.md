@@ -103,3 +103,8 @@
 - 2026-12-06 06:59 UTC: Read the full expanded Phase 5A brief. Beginning safe independent foundations; external database is still unavailable. No migrations run, no new backend created, storefront unchanged.
 - 2026-12-06: chat.md created.
 - 2026-12-06: Brief received; Phase 5A foundation built (UI, auth screens, permissions, draft migration, docs). Awaiting Supabase connection.
+
+## 2026-12-07 — Initial owner provisioned
+- Existing auth user sarfrazfarooqui777@gmail.com (email confirmed, no duplicate created) provisioned via controlled `provision_initial_owner` (service role): profile active, role super_admin (38 permissions), audit `owner.provisioned`.
+- Pending owner action: first sign-in, password reset and session/sign-out acceptance must be tested by the owner (password unknown to agent). Phase 5B remaining modules still pending.
+- `src/main.tsx` error: file does not exist in this TanStack Start project; stale template diagnostic.
