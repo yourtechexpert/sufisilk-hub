@@ -2,11 +2,13 @@ import fontAsset from "@/assets/document-font.ttf.asset.json";
 import { PDFDocument, rgb } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 export type DocumentSection = { title: string; lines: string[] };
+export const documentPaperSizes = { a4: [595.28,841.89], a5: [419.53,595.28], thermal: [288,432], receipt80: [226.77,841.89], receipt58: [164.41,841.89] } as const;
+export type DocumentPaper = keyof typeof documentPaperSizes;
 /** Shared Unicode-aware, line-wrapped PDF generation; text is never abbreviated. */
 export async function makeDocumentPdf(
   title: string,
   sections: DocumentSection[],
-  paper: "a4" | "thermal" = "a4",
+  paper: DocumentPaper = "a4",
   barcode?: string,
 ): Promise<Blob> {
   const response = await fetch(fontAsset.url);
@@ -22,9 +24,8 @@ export async function makeDocumentPdf(
         throw new Error(
           "The PDF font cannot represent some original text. Use the print preview to preserve it; no content has been shortened.",
         );
-  const width = paper === "thermal" ? 288 : 595.28,
-    height = paper === "thermal" ? 432 : 841.89,
-    margin = paper === "thermal" ? 18 : 36;
+  const [width,height] = documentPaperSizes[paper];
+  const margin = paper === "a4" || paper === "a5" ? 36 : 12;
   let page = doc.addPage([width, height]),
     y = height - margin;
   function next() {
@@ -37,8 +38,14 @@ export async function makeDocumentPdf(
       const output: string[] = [];
       for (const character of original) {
         if (font.widthOfTextAtSize(segment + character, size) > width - margin * 2 && segment) {
-          output.push(segment);
-          segment = "";
+          const boundary=segment.lastIndexOf(" ");
+          if(boundary>0){
+            output.push(segment.slice(0,boundary+1));
+            segment=segment.slice(boundary+1);
+          }else{
+            output.push(segment);
+            segment="";
+          }
         }
         segment += character;
       }

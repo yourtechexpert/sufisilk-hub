@@ -1,5 +1,5 @@
 import { pageHead } from "@/lib/page-head";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -79,7 +79,7 @@ function SettingsPage() {
     setForm((f) => ({ ...f, [k]: v }));
 
   return (
-    <form
+    <><form
       className="space-y-5"
       onSubmit={(e) => {
         e.preventDefault();
@@ -114,7 +114,7 @@ function SettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Business</CardTitle>
-            <CardDescription>Used across invoices, emails and reports.</CardDescription>
+            <CardDescription>General Hub identity and contact preferences. Official legal seller details are managed separately in the shared legal record.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <Field id="bn" label="Business name">
@@ -212,6 +212,6 @@ function SettingsPage() {
           </CardContent>
         </Card>
       </div>
-    </form>
+    </form><p className="mt-5"><Link to="/admin/business" search={{q:"",page:0}} className="text-primary underline">Manage official business, GST and private compliance documents</Link></p></>
   );
 }

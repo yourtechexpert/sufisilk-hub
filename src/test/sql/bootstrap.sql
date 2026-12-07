@@ -6,6 +6,10 @@ CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(
 CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS $$ SELECT current_setting('request.jwt.claim.role',true) $$;
 GRANT USAGE ON SCHEMA auth TO authenticated,service_role;
 CREATE SCHEMA storage;
-CREATE TABLE storage.objects(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),bucket_id text,name text);
+CREATE TABLE storage.objects(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),bucket_id text,name text,metadata jsonb);
 ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
 CREATE FUNCTION public.rls_auto_enable() RETURNS event_trigger LANGUAGE plpgsql SECURITY DEFINER AS $$ BEGIN END $$;
+
+-- Storage metadata stand-in for the already uploaded private certificate referenced by its migration.
+-- No binary upload or legal verification is simulated in these SQL tests.
+INSERT INTO storage.objects(bucket_id,name,metadata) VALUES('private-documents','compliance/8ca068f3-0abb-41d7-8175-2c1f69586f59/b0dbdea9-4572-49bf-a1d3-2d8305413323.pdf','{"size":114395,"mimetype":"application/pdf"}');

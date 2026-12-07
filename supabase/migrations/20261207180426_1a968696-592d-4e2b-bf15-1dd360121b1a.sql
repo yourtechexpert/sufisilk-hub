@@ -1,0 +1,5 @@
+DO $$ DECLARE v uuid;BEGIN
+IF NOT EXISTS(SELECT 1 FROM storage.objects WHERE bucket_id='private-documents' AND name='compliance/8ca068f3-0abb-41d7-8175-2c1f69586f59/b0dbdea9-4572-49bf-a1d3-2d8305413323.pdf' AND (metadata->>'size')::bigint=114395 AND metadata->>'mimetype'='application/pdf') THEN RAISE EXCEPTION 'Certificate upload not found or metadata mismatch';END IF;
+INSERT INTO public.compliance_documents(category,title,version,storage_path,original_name,mime_type,bytes,notes,uploaded_by) VALUES('gst','SUFISILK GST registration certificate',1,'compliance/8ca068f3-0abb-41d7-8175-2c1f69586f59/b0dbdea9-4572-49bf-a1d3-2d8305413323.pdf','GST_REGISTRATION.pdf','application/pdf',114395,'User-supplied amended Form GST REG-06 issued 30/11/2026. Registration starts 15/11/2026; validity end is Not Applicable. Upload does not establish current portal status or digital-signature validity.',NULL) RETURNING id INTO v;
+PERFORM public.hub_audit('compliance.certificate_imported','compliance_documents',v::text,jsonb_build_object('source','GST_REGISTRATION.pdf','verification_status','not_verified','execution_context','authorized_project_migration'));
+END $$;

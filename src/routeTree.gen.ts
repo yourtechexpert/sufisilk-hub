@@ -21,6 +21,7 @@ import { Route as HubNotificationsRouteImport } from './routes/_hub/notification
 import { Route as HubProfileRouteImport } from './routes/_hub/profile'
 import { Route as HubSettingsRouteImport } from './routes/_hub/settings'
 import { Route as HubAdminBackupRouteImport } from './routes/_hub/admin/backup'
+import { Route as HubAdminBusinessRouteImport } from './routes/_hub/admin/business'
 import { Route as HubAdminHealthRouteImport } from './routes/_hub/admin/health'
 import { Route as HubAdminImportsRouteImport } from './routes/_hub/admin/imports'
 import { Route as HubAdminIntegrationsRouteImport } from './routes/_hub/admin/integrations'
@@ -49,6 +50,7 @@ import { Route as HubPurchasingQuotationsRouteImport } from './routes/_hub/purch
 import { Route as HubPurchasingReconciliationRouteImport } from './routes/_hub/purchasing/reconciliation'
 import { Route as HubPurchasingRequestsRouteImport } from './routes/_hub/purchasing/requests'
 import { Route as HubPurchasingSuppliersRouteImport } from './routes/_hub/purchasing/suppliers'
+import { Route as HubReportsGstRouteImport } from './routes/_hub/reports/gst'
 import { Route as HubReportsOverviewRouteImport } from './routes/_hub/reports/overview'
 import { Route as HubSalesAftercareRouteImport } from './routes/_hub/sales/aftercare'
 import { Route as HubSalesCustomersRouteImport } from './routes/_hub/sales/customers'
@@ -117,6 +119,11 @@ const HubSettingsRoute = HubSettingsRouteImport.update({
 const HubAdminBackupRoute = HubAdminBackupRouteImport.update({
   id: '/admin/backup',
   path: '/admin/backup',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubAdminBusinessRoute = HubAdminBusinessRouteImport.update({
+  id: '/admin/business',
+  path: '/admin/business',
   getParentRoute: () => HubRoute,
 } as any)
 const HubAdminHealthRoute = HubAdminHealthRouteImport.update({
@@ -262,6 +269,11 @@ const HubPurchasingSuppliersRoute = HubPurchasingSuppliersRouteImport.update({
   path: '/purchasing/suppliers',
   getParentRoute: () => HubRoute,
 } as any)
+const HubReportsGstRoute = HubReportsGstRouteImport.update({
+  id: '/reports/gst',
+  path: '/reports/gst',
+  getParentRoute: () => HubRoute,
+} as any)
 const HubReportsOverviewRoute = HubReportsOverviewRouteImport.update({
   id: '/reports/overview',
   path: '/reports/overview',
@@ -325,6 +337,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof HubProfileRoute
   '/settings': typeof HubSettingsRoute
   '/admin/backup': typeof HubAdminBackupRoute
+  '/admin/business': typeof HubAdminBusinessRoute
   '/admin/health': typeof HubAdminHealthRoute
   '/admin/imports': typeof HubAdminImportsRoute
   '/admin/integrations': typeof HubAdminIntegrationsRoute
@@ -353,6 +366,7 @@ export interface FileRoutesByFullPath {
   '/purchasing/reconciliation': typeof HubPurchasingReconciliationRoute
   '/purchasing/requests': typeof HubPurchasingRequestsRoute
   '/purchasing/suppliers': typeof HubPurchasingSuppliersRoute
+  '/reports/gst': typeof HubReportsGstRoute
   '/reports/overview': typeof HubReportsOverviewRoute
   '/sales/aftercare': typeof HubSalesAftercareRoute
   '/sales/customers': typeof HubSalesCustomersRoute
@@ -376,6 +390,7 @@ export interface FileRoutesByTo {
   '/profile': typeof HubProfileRoute
   '/settings': typeof HubSettingsRoute
   '/admin/backup': typeof HubAdminBackupRoute
+  '/admin/business': typeof HubAdminBusinessRoute
   '/admin/health': typeof HubAdminHealthRoute
   '/admin/imports': typeof HubAdminImportsRoute
   '/admin/integrations': typeof HubAdminIntegrationsRoute
@@ -404,6 +419,7 @@ export interface FileRoutesByTo {
   '/purchasing/reconciliation': typeof HubPurchasingReconciliationRoute
   '/purchasing/requests': typeof HubPurchasingRequestsRoute
   '/purchasing/suppliers': typeof HubPurchasingSuppliersRoute
+  '/reports/gst': typeof HubReportsGstRoute
   '/reports/overview': typeof HubReportsOverviewRoute
   '/sales/aftercare': typeof HubSalesAftercareRoute
   '/sales/customers': typeof HubSalesCustomersRoute
@@ -429,6 +445,7 @@ export interface FileRoutesById {
   '/_hub/profile': typeof HubProfileRoute
   '/_hub/settings': typeof HubSettingsRoute
   '/_hub/admin/backup': typeof HubAdminBackupRoute
+  '/_hub/admin/business': typeof HubAdminBusinessRoute
   '/_hub/admin/health': typeof HubAdminHealthRoute
   '/_hub/admin/imports': typeof HubAdminImportsRoute
   '/_hub/admin/integrations': typeof HubAdminIntegrationsRoute
@@ -457,6 +474,7 @@ export interface FileRoutesById {
   '/_hub/purchasing/reconciliation': typeof HubPurchasingReconciliationRoute
   '/_hub/purchasing/requests': typeof HubPurchasingRequestsRoute
   '/_hub/purchasing/suppliers': typeof HubPurchasingSuppliersRoute
+  '/_hub/reports/gst': typeof HubReportsGstRoute
   '/_hub/reports/overview': typeof HubReportsOverviewRoute
   '/_hub/sales/aftercare': typeof HubSalesAftercareRoute
   '/_hub/sales/customers': typeof HubSalesCustomersRoute
@@ -482,6 +500,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/settings'
     | '/admin/backup'
+    | '/admin/business'
     | '/admin/health'
     | '/admin/imports'
     | '/admin/integrations'
@@ -510,6 +529,7 @@ export interface FileRouteTypes {
     | '/purchasing/reconciliation'
     | '/purchasing/requests'
     | '/purchasing/suppliers'
+    | '/reports/gst'
     | '/reports/overview'
     | '/sales/aftercare'
     | '/sales/customers'
@@ -533,6 +553,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/settings'
     | '/admin/backup'
+    | '/admin/business'
     | '/admin/health'
     | '/admin/imports'
     | '/admin/integrations'
@@ -561,6 +582,7 @@ export interface FileRouteTypes {
     | '/purchasing/reconciliation'
     | '/purchasing/requests'
     | '/purchasing/suppliers'
+    | '/reports/gst'
     | '/reports/overview'
     | '/sales/aftercare'
     | '/sales/customers'
@@ -585,6 +607,7 @@ export interface FileRouteTypes {
     | '/_hub/profile'
     | '/_hub/settings'
     | '/_hub/admin/backup'
+    | '/_hub/admin/business'
     | '/_hub/admin/health'
     | '/_hub/admin/imports'
     | '/_hub/admin/integrations'
@@ -613,6 +636,7 @@ export interface FileRouteTypes {
     | '/_hub/purchasing/reconciliation'
     | '/_hub/purchasing/requests'
     | '/_hub/purchasing/suppliers'
+    | '/_hub/reports/gst'
     | '/_hub/reports/overview'
     | '/_hub/sales/aftercare'
     | '/_hub/sales/customers'
@@ -720,6 +744,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/backup'
       fullPath: '/admin/backup'
       preLoaderRoute: typeof HubAdminBackupRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/admin/business': {
+      id: '/_hub/admin/business'
+      path: '/admin/business'
+      fullPath: '/admin/business'
+      preLoaderRoute: typeof HubAdminBusinessRouteImport
       parentRoute: typeof HubRoute
     }
     '/_hub/admin/health': {
@@ -918,6 +949,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HubPurchasingSuppliersRouteImport
       parentRoute: typeof HubRoute
     }
+    '/_hub/reports/gst': {
+      id: '/_hub/reports/gst'
+      path: '/reports/gst'
+      fullPath: '/reports/gst'
+      preLoaderRoute: typeof HubReportsGstRouteImport
+      parentRoute: typeof HubRoute
+    }
     '/_hub/reports/overview': {
       id: '/_hub/reports/overview'
       path: '/reports/overview'
@@ -998,6 +1036,7 @@ interface HubRouteChildren {
   HubProfileRoute: typeof HubProfileRoute
   HubSettingsRoute: typeof HubSettingsRoute
   HubAdminBackupRoute: typeof HubAdminBackupRoute
+  HubAdminBusinessRoute: typeof HubAdminBusinessRoute
   HubAdminHealthRoute: typeof HubAdminHealthRoute
   HubAdminImportsRoute: typeof HubAdminImportsRoute
   HubAdminIntegrationsRoute: typeof HubAdminIntegrationsRoute
@@ -1026,6 +1065,7 @@ interface HubRouteChildren {
   HubPurchasingReconciliationRoute: typeof HubPurchasingReconciliationRoute
   HubPurchasingRequestsRoute: typeof HubPurchasingRequestsRoute
   HubPurchasingSuppliersRoute: typeof HubPurchasingSuppliersRoute
+  HubReportsGstRoute: typeof HubReportsGstRoute
   HubReportsOverviewRoute: typeof HubReportsOverviewRoute
   HubSalesAftercareRoute: typeof HubSalesAftercareRoute
   HubSalesCustomersRoute: typeof HubSalesCustomersRoute
@@ -1043,6 +1083,7 @@ const HubRouteChildren: HubRouteChildren = {
   HubProfileRoute: HubProfileRoute,
   HubSettingsRoute: HubSettingsRoute,
   HubAdminBackupRoute: HubAdminBackupRoute,
+  HubAdminBusinessRoute: HubAdminBusinessRoute,
   HubAdminHealthRoute: HubAdminHealthRoute,
   HubAdminImportsRoute: HubAdminImportsRoute,
   HubAdminIntegrationsRoute: HubAdminIntegrationsRoute,
@@ -1071,6 +1112,7 @@ const HubRouteChildren: HubRouteChildren = {
   HubPurchasingReconciliationRoute: HubPurchasingReconciliationRoute,
   HubPurchasingRequestsRoute: HubPurchasingRequestsRoute,
   HubPurchasingSuppliersRoute: HubPurchasingSuppliersRoute,
+  HubReportsGstRoute: HubReportsGstRoute,
   HubReportsOverviewRoute: HubReportsOverviewRoute,
   HubSalesAftercareRoute: HubSalesAftercareRoute,
   HubSalesCustomersRoute: HubSalesCustomersRoute,

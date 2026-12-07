@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { minorMoney } from "./registers";
+import { gstinSchema } from "./gst";
 const id = z.uuid();
 export const legalSettings = z
   .object({
@@ -7,7 +8,7 @@ export const legalSettings = z
     revision: z.number().int().positive(),
     legal_name: z.string().min(1).max(160),
     address: z.string().min(1).max(2000),
-    gstin: z.string().regex(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][A-Z0-9]Z[A-Z0-9]$/),
+    gstin: gstinSchema,
     state_code: z.string().regex(/^[0-9]{2}$/),
     invoice_prefix: z.string().regex(/^[A-Z0-9]{1,3}$/),
     credit_prefix: z.string().regex(/^[A-Z0-9]{1,3}$/),
@@ -20,6 +21,7 @@ export const documentAction = z.discriminatedUnion("action", [
     action: z.literal("invoice"),
     operation_key: id,
     order_id: id,
+    ordinary_domestic: z.literal(true),
     recipient_state_code: z.string().regex(/^[0-9]{2}$/),
     recipient_state_name: z.string().min(1).max(160),
     delivery_address: z.string().min(1).max(2000),
@@ -39,6 +41,8 @@ export const documentList = z.object({
   page: z.number().int().min(0).max(10000).default(0),
 });
 export const sellerView = z.object({
+  trade_name: z.string().optional(),
+  signatory_designation: z.string().optional(),
   legal_name: z.string(),
   address: z.string(),
   gstin: z.string(),
@@ -68,6 +72,7 @@ export const invoiceSnapshot = z.object({
       subtotal_minor: minorMoney,
       cgst_minor: minorMoney,
       sgst_minor: minorMoney,
+      utgst_minor: minorMoney.optional(),
       igst_minor: minorMoney,
       tax_minor: minorMoney,
     }),

@@ -1,0 +1,7 @@
+DO $$ DECLARE def text;BEGIN
+SELECT pg_get_functiondef('hub_private.gst_rule_save(jsonb)'::regprocedure) INTO def;def:=replace(def,'IF old.status=''approved'' THEN','IF old.status=''retired'' THEN RAISE EXCEPTION ''Retired rule immutable; create a new version'';END IF;IF old.status=''approved'' THEN');EXECUTE def;
+SELECT pg_get_functiondef('hub_private.document_action(jsonb)'::regprocedure) INTO def;
+def:=replace(def,'details jsonb;line_values','details jsonb;approved_rule public.gst_tax_rules;line_values');
+def:=replace(def,'subtotal:=(line->>''quantity'')','SELECT * INTO approved_rule FROM public.gst_tax_rules WHERE status=''approved'' AND classification=''hsn'' AND code=hsn AND gst_bps=(line->>''tax_bps'')::int AND pricing_mode=''exclusive'' AND cess_bps=0 AND effective_from<=issued AND(effective_until IS NULL OR effective_until>=issued) ORDER BY effective_from DESC,id LIMIT 1;subtotal:=(line->>''quantity'')');
+def:=replace(def,'''name'',name,''hsn'',hsn,''uqc''','''tax_rule_id'',approved_rule.id,''tax_rule_revision'',approved_rule.revision,''pricing_mode'',approved_rule.pricing_mode,''name'',name,''hsn'',hsn,''uqc''');
+IF position('''tax_rule_id'',approved_rule.id' IN def)=0 THEN RAISE EXCEPTION 'Rule provenance snapshot not inserted';END IF;EXECUTE def;END $$;

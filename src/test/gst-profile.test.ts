@@ -1,0 +1,17 @@
+import {describe,it,expect} from "vitest";
+import {gstinValid,calculateGst,gstRule} from "@/lib/gst";
+import {businessProfileSave,complianceFileProblem} from "@/lib/business-profile";
+const base={name:"Isolated test tax",classification:"hsn" as const,code:"330300",gst_bps:1800,cess_bps:0,treatment:"taxable" as const,pricing_mode:"exclusive" as const,effective_from:"2026-11-15",effective_until:"",approval_reference:"Local accountant fixture",status:"approved" as const};
+describe("GST business rules",()=>{
+ it("accepts the supplied certificate GSTIN and rejects a mistyped checksum or state",()=>{expect(gstinValid("09AAQPF3523M2ZC")).toBe(true);expect(gstinValid("09AAQPF3523M2ZA")).toBe(false);expect(gstinValid("00AAQPF3523M2ZC")).toBe(false);});
+ it("uses CGST plus SGST for ordinary UP-to-UP supply",()=>expect(calculateGst(10000,0,base,true,"sgst")).toEqual({taxable_minor:10000,gst_minor:1800,cgst_minor:900,sgst_minor:900,utgst_minor:0,igst_minor:0,cess_minor:0,total_minor:11800}));
+ it("uses IGST for an ordinary interstate supply",()=>{const v=calculateGst(10000,0,base,false,"sgst");expect(v.igst_minor).toBe(1800);expect(v.cgst_minor+v.sgst_minor+v.utgst_minor).toBe(0);});
+ it("backs GST out of an inclusive price without changing its total",()=>{const v=calculateGst(11800,0,{...base,pricing_mode:"inclusive"},true,"sgst");expect(v.taxable_minor).toBe(10000);expect(v.total_minor).toBe(11800);});
+ it("supports an explicitly selected UTGST scheme and discounts before tax",()=>{const v=calculateGst(10000,1000,base,true,"utgst");expect(v.taxable_minor).toBe(9000);expect(v.utgst_minor).toBe(810);expect(v.sgst_minor).toBe(0);});
+ it("supports configured cess and preserves inclusive rounding even on one paise",()=>{const v=calculateGst(1,0,{...base,gst_bps:0,cess_bps:10000,pricing_mode:"inclusive"},false,"sgst");expect(v.total_minor).toBe(1);expect(v.gst_minor).toBeGreaterThanOrEqual(0);expect(calculateGst(10000,0,{...base,cess_bps:200},false,"sgst").cess_minor).toBe(200);});
+ it("allows approved nil/exempt rules only at zero tax",()=>{expect(gstRule.safeParse({...base,treatment:"exempt"}).success).toBe(false);expect(calculateGst(10000,0,{...base,treatment:"exempt",gst_bps:0},true,"sgst").total_minor).toBe(10000);});
+ it("requires effective-date ordering and an accountant approval reference",()=>{expect(gstRule.safeParse({...base,approval_reference:""}).success).toBe(false);expect(gstRule.safeParse({...base,effective_until:"2025-01-01"}).success).toBe(false);});
+ it("rejects discounts larger than the price",()=>expect(()=>calculateGst(100,101,base,true,"sgst")).toThrow("Discount exceeds"));
+ it("checks actual private upload types and sizes",()=>{expect(complianceFileProblem({type:"image/svg+xml",size:100})).not.toBeNull();expect(complianceFileProblem({type:"application/pdf",size:0})).not.toBeNull();expect(complianceFileProblem({type:"application/pdf",size:100})).toBeNull();});
+ it("requires the private PAN to agree with the supplied GSTIN",()=>{const p={action:"settings",revision:3,trade_name:"SUFISILK",legal_name:"SARFRAZ AHMAD FAROOQUI",signature_name:"SARFRAZ AHMAD FAROOQUI",signatory_designation:"Proprietor",address:"Full address",gstin:"09AAQPF3523M2ZC",state_code:"09",invoice_prefix:"INV",credit_prefix:"CN",profile:{pan:"AAQPF3523M",country:"India",currency:"INR",timezone:"Asia/Kolkata",financial_year_start:"04-01"}};expect(businessProfileSave.safeParse(p).success).toBe(true);expect(businessProfileSave.safeParse({...p,profile:{...p.profile,pan:"AAAAA0000A"}}).success).toBe(false);});
+});

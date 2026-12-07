@@ -1,0 +1,80 @@
+import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { FileText } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { can } from "@/lib/permissions";
+import { getSupabase } from "@/lib/supabase";
+import { businessProfileSave, profileFields, complianceCategories, complianceFileProblem } from "@/lib/business-profile";
+import { gstRule, gstPreviewInput } from "@/lib/gst";
+import { inrToMinorUnits, formatInr } from "@/lib/money";
+import { readBusinessProfile, saveBusinessProfile, listCompliance, registerCompliance, listGstRules, saveGstRule, previewGst } from "@/lib/business-profile.functions";
+import { PageHeader, EmptyState } from "./States";
+import { DataTable } from "./DataTable";
+import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+const primary = [["trade_name","Registered trade name"],["legal_name","Legal business name"],["address","Formatted invoice address"],["gstin","GSTIN"],["state_code","GST state code"],["signature_name","Authorized signatory"],["signatory_designation","Signatory designation"],["invoice_prefix","Invoice prefix"],["credit_prefix","Credit note prefix"]] as const;
+export function BusinessProfilePage({page,onPage}:{page:number;onPage:(p:number)=>void}) {
+  const {staff,configured}=useAuth();const qc=useQueryClient();const allowed=configured&&can(staff,"settings.view"), edit=configured&&can(staff,"settings.manage");
+  const read=useServerFn(readBusinessProfile), save=useServerFn(saveBusinessProfile), docsFn=useServerFn(listCompliance), register=useServerFn(registerCompliance), rulesFn=useServerFn(listGstRules), ruleSave=useServerFn(saveGstRule), preview=useServerFn(previewGst);
+  const profile=useQuery({queryKey:["official-business-profile",staff?.user_id],enabled:allowed,queryFn:()=>read()});
+  const docs=useQuery({queryKey:["compliance-documents",staff?.user_id,page],enabled:allowed,queryFn:()=>docsFn({data:{page}})});
+  const rules=useQuery({queryKey:["gst-rules",staff?.user_id,page],enabled:allowed,queryFn:()=>rulesFn({data:{page}})});
+  const [values,setValues]=useState<Record<string,string>>({}), [extras,setExtras]=useState<Record<string,string>>({}),[dirty,setDirty]=useState(false),[error,setError]=useState("");
+  const [file,setFile]=useState<File|null>(null),[category,setCategory]=useState<(typeof complianceCategories)[number]>("gst"),[docTitle,setDocTitle]=useState(""),[expiry,setExpiry]=useState(""),[notes,setNotes]=useState("");
+  const [rule,setRule]=useState<Record<string,string>>({name:"",classification:"hsn",code:"",gst_bps:"",cess_bps:"0",treatment:"taxable",pricing_mode:"exclusive",effective_from:"",effective_until:"",approval_reference:"",status:"draft"});
+  const [ruleId,setRuleId]=useState(""),[amount,setAmount]=useState(""),[discount,setDiscount]=useState("0"),[supply,setSupply]=useState(""),[date,setDate]=useState(""),[intra,setIntra]=useState<"sgst"|"utgst">("sgst");
+  useEffect(()=>{if(profile.data&&!dirty){setValues(Object.fromEntries(Object.entries(profile.data).filter(([,v])=>typeof v==="string").map(([k,v])=>[k,String(v)])));setExtras(profile.data.profile);}},[profile.data,dirty]);
+  const changed=()=>{for(const key of ["official-business-profile","document-settings","audit_logs","gst-rules","compliance-documents"])void qc.invalidateQueries({queryKey:[key]});};
+  const saveMutation=useMutation({mutationFn:save,onSuccess:()=>{setDirty(false);setError("");changed();toast.success("Authoritative business profile saved");},onError:e=>setError(e.message)});
+  const taxMutation=useMutation({mutationFn:ruleSave,onSuccess:()=>{changed();toast.success("Tax rule saved");},onError:e=>setError(e.message)});
+  const calculation=useMutation({mutationFn:preview,onError:e=>setError(e.message)});
+  const upload=useMutation({mutationFn:async()=>{
+    if(!file||!staff)throw new Error("Choose a private file");const problem=complianceFileProblem(file);if(problem)throw new Error(problem);
+    const sb=getSupabase();if(!sb)throw new Error("Not connected");
+    const extension=({"application/pdf":"pdf","image/png":"png","image/jpeg":"jpg","image/webp":"webp"} as Record<string,string>)[file.type];
+    const path=`compliance/${staff.user_id}/${crypto.randomUUID()}.${extension}`;
+    const {error}=await sb.storage.from("private-documents").upload(path,file,{contentType:file.type,upsert:false});if(error)throw new Error("Private upload failed");
+    await register({data:{category,title:docTitle,storage_path:path,original_name:file.name,mime_type:file.type as "application/pdf"|"image/png"|"image/jpeg"|"image/webp",bytes:file.size,expiry_date:expiry,notes}});
+  },onSuccess:()=>{setFile(null);changed();toast.success("Private document version recorded; legal verification is not implied");},onError:e=>setError(e.message)});
+  const openDocument=useMutation({mutationFn:async(path:string)=>{const sb=getSupabase();if(!sb)throw new Error("Not connected");const {data,error}=await sb.storage.from("private-documents").createSignedUrl(path,120);if(error||!data)throw new Error("Private document unavailable");return data.signedUrl;},onSuccess:url=>{window.location.assign(url);},onError:e=>setError(e.message)});
+  function input(key:string,label:string,isExtra=false){const src=isExtra?extras:values;return <div key={key} className="min-w-0 space-y-1"><Label htmlFor={`official-${key}`}>{label}</Label>{key.includes("address")||key.includes("notes")?<Textarea id={`official-${key}`} value={src[key]??""} disabled={!edit} onChange={e=>{(isExtra?setExtras:setValues)(v=>({...v,[key]:e.target.value}));setDirty(true);}}/>:<Input id={`official-${key}`} value={src[key]??""} disabled={!edit||["country","currency","timezone","financial_year_start","einvoice_status","eway_status"].includes(key)} onChange={e=>{(isExtra?setExtras:setValues)(v=>({...v,[key]:e.target.value}));setDirty(true);}}/>}</div>;}
+  function taxInput(key:string,label:string,options?:string[]){return <div className="space-y-1" key={key}><Label htmlFor={`gst-${key}`}>{label}</Label>{options?<select id={`gst-${key}`} className="h-9 w-full rounded-md border bg-background px-3" value={rule[key]} onChange={e=>setRule(v=>({...v,[key]:e.target.value}))}>{options.map(o=><option key={o}>{o}</option>)}</select>:<Input id={`gst-${key}`} value={rule[key]??""} onChange={e=>setRule(v=>({...v,[key]:e.target.value}))}/>}</div>;}
+  if(!allowed)return <EmptyState icon={FileText} title="Business settings access required"/>;
+  return <div className="space-y-6"><PageHeader title="Official business, GST and compliance" description="One authoritative legal seller record for future documents. Issued snapshots stay unchanged; private PAN, bank details and documents never enter public catalogue responses."/>
+    <UnsavedChangesDialog dirty={dirty||!!file} description="Unsaved official details or a selected private file will be lost."/>
+    {error&&<p role="alert" className="text-destructive">{error}</p>}
+    {profile.isPending?<Skeleton className="h-40"/>:profile.isError?<EmptyState icon={FileText} title="Business profile could not be loaded" action={<Button onClick={()=>void profile.refetch()}>Try again</Button>}/>:<form className="space-y-5 rounded-lg border bg-card p-5" onSubmit={e=>{e.preventDefault();try{saveMutation.mutate({data:businessProfileSave.parse({...values,action:"settings",revision:profile.data?.revision,profile:extras})});}catch(e){setError(e instanceof Error?e.message:"Check legal fields");}}}>
+      <h2 className="font-semibold">Authoritative seller and document settings</h2><div className="grid gap-4 sm:grid-cols-2">{primary.map(([k,l])=>input(k,l))}</div>
+      {profileFields.map(([key,title,fields])=><fieldset key={key} className="space-y-3"><legend className="font-semibold">{title}</legend><div className="grid gap-4 sm:grid-cols-2">{fields.map(([k,l])=>input(k,l,true))}</div></fieldset>)}
+      <p className="text-sm text-muted-foreground">Blank contact, bank and alternate-address fields mean not supplied. E-invoice/e-way bill integrations remain disabled. A signatory name is not a handwritten or digital signature.</p>
+      <Button disabled={!edit||!dirty||saveMutation.isPending}>{saveMutation.isPending?"Saving…":"Save authoritative business details"}</Button>
+    </form>}
+    <section className="space-y-4 rounded-lg border bg-card p-5"><h2 className="font-semibold">Private compliance documents</h2><p className="text-sm">Versioned GST certificates, real signature artwork, licences, supplier compliance and bank records. Uploads remain “not verified”; expiry dates are displayed, not an automated renewal service.</p>
+      <form className="grid gap-3 sm:grid-cols-2" onSubmit={e=>{e.preventDefault();upload.mutate();}}><div><Label htmlFor="compliance-category">Document category</Label><select id="compliance-category" className="h-9 w-full rounded-md border bg-background px-3" value={category} disabled={!edit} onChange={e=>setCategory(e.target.value as typeof category)}>{complianceCategories.map(c=><option key={c}>{c}</option>)}</select></div>
+        <div><Label htmlFor="compliance-title">Document title (same title creates a new version)</Label><Input id="compliance-title" value={docTitle} disabled={!edit} onChange={e=>setDocTitle(e.target.value)}/></div>
+        <div><Label htmlFor="compliance-file">Private certificate / actual signature file</Label><Input id="compliance-file" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" disabled={!edit||upload.isPending} onChange={e=>{setFile(e.target.files?.[0]??null);e.target.value="";}}/><p className="text-xs">{file?.name??"No file selected"} · maximum 20 MB</p></div>
+        <div><Label htmlFor="compliance-expiry">Expiry date (optional)</Label><Input id="compliance-expiry" type="date" value={expiry} onChange={e=>setExpiry(e.target.value)} disabled={!edit}/></div>
+        <div><Label htmlFor="compliance-notes">Document notes</Label><Textarea id="compliance-notes" value={notes} onChange={e=>setNotes(e.target.value)} disabled={!edit}/></div><Button disabled={!edit||!file||!docTitle||upload.isPending}>{upload.isPending?"Uploading…":"Upload private document version"}</Button>
+      </form>
+      {docs.data&&<DataTable rows={docs.data.rows} rowKey={r=>r.id} total={docs.data.total} page={page} pageSize={25} onPageChange={onPage} columns={[{key:"title",label:"Document",render:r=>`${r.title} · ${r.category} · v${r.version}`},{key:"verification",label:"Verification",render:r=>r.verification_status},{key:"expiry",label:"Expiry",render:r=>r.expiry_date??"Not supplied"},{key:"open",label:"Access",render:r=><Button variant="outline" type="button" disabled={openDocument.isPending} onClick={()=>openDocument.mutate(r.storage_path)}>Open private file {r.title}</Button>}]}/>}
+    </section>
+    <section className="space-y-4 rounded-lg border bg-card p-5"><h2 className="font-semibold">Effective-dated HSN / SAC tax rules</h2><p className="text-sm">No universal rate is assumed. Accountant evidence and finance permission are required for approval. Approved rules cannot be edited: retire them and create a new effective-dated version. New orders and invoices require matching effective approved exclusive/no-cess rules. Inclusive prices and cess are calculation-preview support until their commercial paths are integrated.</p>
+      <form onSubmit={e=>{e.preventDefault();try{taxMutation.mutate({data:gstRule.parse({...rule,gst_bps:rule["gst_bps"]?.trim()?Number(rule["gst_bps"]):NaN,cess_bps:rule["cess_bps"]?.trim()?Number(rule["cess_bps"]):NaN})});}catch(e){setError(e instanceof Error?e.message:"Check tax rule");}}} className="space-y-3"><fieldset disabled={!edit||taxMutation.isPending} className="grid gap-3 sm:grid-cols-2">{taxInput("name","Tax rule name")}{taxInput("classification","Classification",["hsn","sac"])}{taxInput("code","HSN / SAC code")}{taxInput("gst_bps","GST rate (basis points: 100 = 1%)")}{taxInput("cess_bps","Cess rate (basis points)")}{taxInput("treatment","Supply treatment",["taxable","nil","exempt"])}{taxInput("pricing_mode","Pricing mode",["inclusive","exclusive"])}{taxInput("effective_from","Effective from (YYYY-MM-DD)")}{taxInput("effective_until","Effective until (optional)")}{taxInput("approval_reference","Accountant approval reference")}{taxInput("status","Rule status",can(staff,"finance.manage")?["draft","approved"]:["draft"])}<Button>Save GST tax rule</Button></fieldset></form>
+      {rules.data&&<DataTable rows={rules.data.rows} rowKey={r=>r.id} total={rules.data.total} page={page} pageSize={25} onPageChange={onPage} columns={[{key:"name",label:"Rule",render:r=>`${r.name} · ${r.classification.toUpperCase()} ${r.code}`},{key:"rate",label:"Rates",render:r=>`${r.gst_bps/100}% GST + ${r.cess_bps/100}% cess · ${r.pricing_mode}`},{key:"valid",label:"Effective",render:r=>`${r.effective_from} → ${r.effective_until||"open"}`},{key:"status",label:"Status",render:r=>r.status},{key:"retire",label:"Action",render:r=><Button variant="outline" disabled={!edit||r.status!=="approved"||taxMutation.isPending} onClick={()=>taxMutation.mutate({data:gstRule.parse({...r,status:"retired"})})}>Retire {r.name}</Button>}]}/>}
+    </section>
+    <section className="space-y-3 rounded-lg border bg-card p-5"><h2 className="font-semibold">Ordinary domestic GST calculation preview</h2><p className="text-sm">Specify the legally applicable place of supply, not merely billing state. UP + UP uses CGST/SGST; interstate uses IGST. Statutory exceptions, automatic shipping-tax allocation and filing remain separate implementation work.</p>
+      <form className="grid gap-3 sm:grid-cols-2" onSubmit={e=>{e.preventDefault();try{calculation.mutate({data:gstPreviewInput.parse({date,place_of_supply:supply,intra_tax:intra,ordinary_domestic:true,lines:[{rule_id:ruleId,amount_minor:inrToMinorUnits(amount),discount_minor:inrToMinorUnits(discount)}]})});}catch(e){setError(e instanceof Error?e.message:"Check calculation");}}}>
+        <div><Label htmlFor="gst-preview-rule">Approved rule (current page)</Label><select id="gst-preview-rule" value={ruleId} className="h-9 w-full rounded-md border bg-background px-3" onChange={e=>setRuleId(e.target.value)}><option value="">Choose approved rule</option>{rules.data?.rows.filter(r=>r.status==="approved").map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></div>
+        {[["gst-preview-amount","Line price (INR)",amount,setAmount],["gst-preview-discount","Line discount (INR)",discount,setDiscount],["gst-preview-supply","Applicable place-of-supply state code",supply,setSupply],["gst-preview-date","Transaction date (YYYY-MM-DD)",date,setDate]].map(([id,label,value,set])=><div key={String(id)}><Label htmlFor={String(id)}>{String(label)}</Label><Input id={String(id)} value={String(value)} onChange={e=>(set as (v:string)=>void)(e.target.value)}/></div>)}
+        <div><Label htmlFor="gst-intra">Intrastate tax scheme</Label><select id="gst-intra" className="h-9 w-full rounded-md border bg-background px-3" value={intra} onChange={e=>setIntra(e.target.value as typeof intra)}><option value="sgst">CGST + SGST</option><option value="utgst">CGST + UTGST (applicable union territory only)</option></select></div><Button disabled={!can(staff,"finance.view")||calculation.isPending}>Calculate approved GST preview</Button>
+      </form>
+      {calculation.data&&<div role="status" className="space-y-2">{calculation.data.lines.map((l,i)=><p key={i}>{Object.entries(l).filter(([k])=>k.endsWith("_minor")).map(([k,v])=>`${k.replaceAll("_minor","").replaceAll("_"," ")}: ${formatInr(Number(v))}`).join(" · ")}</p>)}<p>{calculation.data.notice}</p></div>}
+    </section>
+  </div>;
+}

@@ -32,6 +32,8 @@ export type NavItem = {
     | "/admin/security"
     | "/admin/backup"
     | "/admin/imports"
+    | "/admin/business"
+    | "/reports/gst"
     | "/catalog/products"
     | "/purchasing/suppliers"
     | "/website/content"
@@ -184,7 +186,7 @@ export const NAV: NavGroup[] = [
     items: [
       f("Revenue", "Phase 6"),
       {title:"Expenses",slug:"expenses",to:"/finance/expenses",permission:"finance.view"},
-      f("GST", "Phase 6"),
+      {title:"GST preparation reports",slug:"gst",to:"/reports/gst",permission:"finance.view"},
       f("Marketplace settlements", "Phase 6"),
       f("Profitability", "Phase 6"),
       {title:"Recorded finance summary",slug:"financial-reports",to:"/finance/summary",permission:"finance.view"},
@@ -223,6 +225,7 @@ export const NAV: NavGroup[] = [
       },
       { title: "Activity logs", slug: "activity-logs", to: "/activity", permission: "audit.view" },
       { title: "System settings", slug: "settings", to: "/settings", permission: "settings.view" },
+      { title: "Official business and GST", slug: "official-business", to: "/admin/business", permission: "settings.view" },
       { title: "System health", slug: "health", to: "/admin/health", permission: "settings.view" },
       {
         title: "Security Center",

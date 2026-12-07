@@ -11,6 +11,8 @@ import { documentAction, type InvoiceSnapshot } from "@/lib/documents";
 import { listOrders } from "@/lib/sales.functions";
 import { formatInr, inrToMinorUnits, minorToInrText } from "@/lib/money";
 import { downloadDocument } from "@/lib/document-download";
+import type { DocumentPaper } from "@/lib/document-files";
+import { amountInWords } from "@/lib/document-words";
 import { PageHeader, EmptyState } from "./States";
 import { DataTable } from "./DataTable";
 import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
@@ -60,6 +62,7 @@ export function DocumentsPage({
   const [error, setError] = useState("");
   const [pdf, setPdf] = useState<{ blob: Blob; name: string } | null>(null);
   const [generating, setGenerating] = useState(false);
+  const [paper,setPaper] = useState<DocumentPaper>("a4");
   const [printDoc, setPrintDoc] = useState<DocRow | null>(null);
   const view = can(staff, "orders.view") || can(staff, "finance.view");
   const finance = can(staff, "finance.manage");
@@ -131,7 +134,7 @@ export function DocumentsPage({
         mode === "settings"
           ? { ...values, action: mode, revision: settings.data?.revision }
           : mode === "invoice"
-            ? { ...values, action: mode, operation_key: key }
+            ? { ...values, action: mode, operation_key: key,ordinary_domestic:values["ordinary_domestic"]==="true" }
             : {
                 ...values,
                 action: mode,
@@ -162,6 +165,7 @@ export function DocumentsPage({
         title: "Supplier",
         lines: [
           s.seller.legal_name,
+          ...(s.seller.trade_name ? [`Trade name: ${s.seller.trade_name}`] : []),
           s.seller.address,
           `GSTIN: ${s.seller.gstin}    State: ${s.seller.state_code}`,
         ],
@@ -181,15 +185,19 @@ export function DocumentsPage({
           `${l.name}    SKU: ${l.sku}    HSN: ${l.hsn}`,
           `${l.quantity} ${l.uqc} x ${amount(l.unit_price_minor)}    Taxable: ${amount(l.subtotal_minor)}`,
           `GST ${(l.tax_bps / 100).toFixed(2)}%    CGST ${amount(l.cgst_minor)}    SGST ${amount(l.sgst_minor)}    IGST ${amount(l.igst_minor)}`,
+          ...(l.utgst_minor ? [`UTGST ${amount(l.utgst_minor)}`] : []),
         ]),
       },
       {
         title: row.original_invoice ? "Credit record" : "Totals",
         lines: [
           `Document amount: ${amount(row.total)}`,
+          `Amount in words: ${amountInWords(row.total)}`,
           row.reason,
           `Reverse charge: ${s.reverse_charge ? "Yes" : "No"}`,
-          `Authorized signatory: ${s.seller.signature_name}`,
+          ...(s.seller.trade_name ? [`For ${s.seller.trade_name}`] : []),
+          s.seller.trade_name ? s.seller.signature_name : `Authorized signatory: ${s.seller.signature_name}`,
+          ...(s.seller.signatory_designation ? [`${s.seller.signatory_designation} / Authorized Signatory`] : []),
           "Digital signature / statutory e-invoice validation not supplied.",
         ],
       },
@@ -226,7 +234,7 @@ export function DocumentsPage({
                 title: "Items",
                 lines: s.lines.map((l) => `${l.sku} · ${l.name} · ${l.quantity} ${l.uqc}`),
               },
-              { title: "Sender", lines: [s.seller.legal_name, s.seller.address] },
+              { title: "Sender", lines: [s.seller.trade_name ?? s.seller.legal_name, s.seller.address] },
             ];
       if (variant === "shipping" && !row.awb)
         throw new Error("Assign a real AWB through dispatch before preparing a shipping label");
@@ -234,7 +242,7 @@ export function DocumentsPage({
         blob: await makeDocumentPdf(
           row.name,
           documentSections,
-          variant === "shipping" ? "thermal" : "a4",
+          variant === "shipping" ? "thermal" : paper,
           variant === "shipping" ? row.awb : variant === "packing" ? s.order_number : row.name,
         ),
         name: `${row.name.replaceAll("/", "-")}.pdf`,
@@ -353,6 +361,7 @@ export function DocumentsPage({
                 {field("recipient_state_code", "Recipient / place-of-supply state code")}
                 {field("recipient_state_name", "Recipient state name")}
                 {field("delivery_address", "Actual delivery address", true)}
+                <label className="flex items-start gap-2"><input type="checkbox" checked={values["ordinary_domestic"]==="true"} onChange={e=>setValues(v=>({...v,ordinary_domestic:String(e.target.checked)}))}/><span>I confirm this is an ordinary domestic supply and the applicable place of supply has been reviewed. Statutory exceptions, inclusive-price invoices and cess require separate handling.</span></label>
               </>
             ) : (
               <>
@@ -387,6 +396,7 @@ export function DocumentsPage({
           </Button>
         </div>
       )}
+      <div className="max-w-sm space-y-1"><Label htmlFor="document-paper">PDF paper size (shipping labels use 4 × 6 inches)</Label><select id="document-paper" className="h-9 w-full rounded-md border bg-background px-3" value={paper} onChange={e=>{setPaper(e.target.value as DocumentPaper);setPdf(null);}}><option value="a4">A4</option><option value="a5">A5</option><option value="receipt80">80 mm receipt</option><option value="receipt58">58 mm receipt</option><option value="thermal">4 × 6 inches</option></select></div>
       {printDoc && (
         <section className="space-y-4 rounded-lg border bg-card p-4">
           <h2 className="font-semibold">Print preview · {printDoc.name}</h2>

@@ -1,0 +1,15 @@
+CREATE FUNCTION hub_private.document_number(p_prefix text,p_fy text,p_sequence bigint,p_pattern text) RETURNS text LANGUAGE plpgsql IMMUTABLE SET search_path=public AS $$ DECLARE width int;result text;BEGIN
+IF p_pattern IS NULL OR p_pattern !~ '^[A-Z0-9/{}:_-]+$' OR p_pattern !~ '\{FY\}' OR p_pattern !~ '\{SEQ:[1-6]\}' OR length(p_pattern)>80 THEN RAISE EXCEPTION 'Invalid numbering pattern';END IF;
+width:=substring(p_pattern FROM '\{SEQ:([1-6])\}')::int;
+IF p_sequence<1 OR length(p_sequence::text)>width THEN RAISE EXCEPTION 'Document sequence width exhausted';END IF;
+result:=replace(replace(replace(p_pattern,'{PREFIX}',p_prefix),'{FY}',left(p_fy,2)||'-'||right(p_fy,2)),'{SEQ:'||width||'}',lpad(p_sequence::text,width,'0'));
+IF result ~ '[{}:]' OR result !~ '^[A-Z0-9/-]+$' OR length(result)>16 THEN RAISE EXCEPTION 'Document number exceeds statutory format or length';END IF;RETURN result;END $$;
+REVOKE ALL ON FUNCTION hub_private.document_number(text,text,bigint,text) FROM PUBLIC,anon;GRANT EXECUTE ON FUNCTION hub_private.document_number(text,text,bigint,text) TO authenticated,service_role;
+DO $$ BEGIN IF NOT EXISTS(SELECT 1 FROM public.sales_invoices) THEN UPDATE public.document_settings SET invoice_prefix='SS',credit_prefix='CN',profile=profile||jsonb_build_object('invoice_pattern','{PREFIX}/{FY}/{SEQ:5}','credit_pattern','SS/{PREFIX}/{FY}/{SEQ:3}'),revision=revision+1,updated_at=now() WHERE id=1;PERFORM public.hub_audit('documents.default_numbering_configured','document_settings','1',jsonb_build_object('commercial_documents_issued',false));END IF;END $$;
+DO $$ DECLARE def text;BEGIN
+SELECT pg_get_functiondef('hub_private.document_action(jsonb)'::regprocedure) INTO def;
+def:=replace(def,'number:=(CASE WHEN v_kind=''invoice'' THEN settings.invoice_prefix ELSE settings.credit_prefix END)||''/''||fy||''/''||lpad(seq::text,6,''0'');','number:=hub_private.document_number(CASE WHEN v_kind=''invoice'' THEN settings.invoice_prefix ELSE settings.credit_prefix END,fy,seq,CASE WHEN v_kind=''invoice'' THEN coalesce(settings.profile->>''invoice_pattern'',''{PREFIX}/{FY}/{SEQ:6}'') ELSE coalesce(settings.profile->>''credit_pattern'',''{PREFIX}/{FY}/{SEQ:6}'') END);');
+IF position('lpad(seq::text,6,''0'')' IN def)>0 THEN RAISE EXCEPTION 'Numbering replacement not applied';END IF;EXECUTE def;
+SELECT pg_get_functiondef('hub_private.business_profile_save(jsonb)'::regprocedure) INTO def;
+def:=replace(def,'PERFORM hub_private.document_action(p||','PERFORM hub_private.document_number(p->>''invoice_prefix'',''2627'',1,coalesce(pr->>''invoice_pattern'',''{PREFIX}/{FY}/{SEQ:6}''));PERFORM hub_private.document_number(p->>''credit_prefix'',''2627'',1,coalesce(pr->>''credit_pattern'',''{PREFIX}/{FY}/{SEQ:6}''));IF EXISTS(SELECT 1 FROM public.sales_invoices) AND (coalesce(d.profile->>''invoice_pattern'','''') IS DISTINCT FROM coalesce(pr->>''invoice_pattern'','''') OR coalesce(d.profile->>''credit_pattern'','''') IS DISTINCT FROM coalesce(pr->>''credit_pattern'','''')) THEN RAISE EXCEPTION ''Numbering patterns locked after first issue'';END IF;PERFORM hub_private.document_action(p||');EXECUTE def;
+END $$;

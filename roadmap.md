@@ -21,7 +21,7 @@
 - [x] Real legal-invoice settings, financial-year numbering, immutable GST invoice snapshots and bounded accounting credits; downloadable full-text PDFs, order/invoice barcodes, packing slips and real-AWB shipping labels
 - [x] Customer returns/RTO with barcode receipt, inspection-only restock and bounded manual refund entitlement; actual COD remittance/fee reconciliation
 - [x] Recorded finance/channel-value and invoice-tax summaries (explicitly not full profitability or statutory filing)
-- [x] 132 automated tests, ten disposable SQL lifecycle suites and concurrent reservation test; eight new signed-out page checks, supplier endpoint privacy/body checks, supplier response UI, actual PDF download and browser XLSX parsing
+- [x] 147 automated tests, eleven disposable SQL lifecycle suites and concurrent reservation test; eight new signed-out page checks, supplier endpoint privacy/body checks, supplier response UI, actual PDF download and browser XLSX parsing
 - [x] Production build passes; no deployment
 
 ### Unfinished independent implementation — resume here, not an external blocker
@@ -36,7 +36,12 @@
 - [ ] Administration expansion: custom roles, numbering/SKU/printing/email configuration, MFA and inactivity enforcement
 
 ### External/acceptance blockers
-- [ ] Actual GST certificate/legal seller/address/signatory details requested; legal settings remain blank, no invoices issued in production
+- [x] GST certificate received; exact official seller/address/GST fields imported, signatory confirmed in latest brief; no production invoices issued
+- [x] Centralized official legal/GST/address/signatory profile, private fields and revision history; existing GST certificate stored privately and unverified
+- [x] Effective-dated HSN/SAC rules, accountant approval references, GSTIN checksums, exact inclusive/exclusive/cess/nil/exempt/CGST/SGST/IGST/UTGST preview; new orders/invoices require approved exclusive/no-cess rules
+- [x] Suggested financial-year invoice/credit patterns with sequence and length guards, saved tax-rule provenance, amount-in-words, A4/A5/80mm/58mm/4×6 PDF output; immutable historical snapshots verified
+- [x] Bounded date/channel/warehouse GST preparation summaries by B2B/B2C, HSN and rate with audited CSV export; never filed-return claims
+- [ ] Full inclusive/cess/discount/shipping commercial integration, statutory exceptions/credits/debits, purchase ITC/GSTR-2B/TCS/TDS, e-invoice/e-way-bill records/adapters, branded/logo templates, bulk/email output, renewal automation and remaining compliance document workflows
 - [ ] Authenticated browser acceptance and personal recovery/sign-out: user-managed Supabase cannot mint a sandbox session; no credentials requested
 - [ ] Enable leaked-password protection in Supabase Auth and verify required recovery URLs; cannot change through available tools
 - [ ] Media Library permanent public images: workspace public-bucket restriction remains; public catalogue requires real permanent public image links

@@ -19,7 +19,7 @@ export const getDocumentSettings = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("document_settings")
-      .select("*")
+      .select("id,legal_name,address,gstin,state_code,invoice_prefix,credit_prefix,signature_name,revision,trade_name,signatory_designation")
       .eq("id", 1)
       .single();
     if (error) throw new Error("Document settings unavailable");

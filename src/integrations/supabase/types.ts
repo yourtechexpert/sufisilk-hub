@@ -82,6 +82,34 @@ export type Database = {
         }
         Relationships: []
       }
+      business_profile_revisions: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          id: string
+          revision: number
+          snapshot: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          revision: number
+          snapshot: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          revision?: number
+          snapshot?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
       business_settings: {
         Row: {
           brand_display_name: string
@@ -291,6 +319,58 @@ export type Database = {
           },
         ]
       }
+      compliance_documents: {
+        Row: {
+          bytes: number
+          category: string
+          created_at: string
+          expiry_date: string | null
+          id: string
+          mime_type: string
+          notes: string
+          original_name: string
+          storage_path: string
+          title: string
+          updated_at: string
+          uploaded_by: string | null
+          verification_status: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          bytes: number
+          category: string
+          created_at?: string
+          expiry_date?: string | null
+          id?: string
+          mime_type: string
+          notes?: string
+          original_name: string
+          storage_path: string
+          title: string
+          updated_at?: string
+          uploaded_by?: string | null
+          verification_status?: string
+          version: number
+        }
+        Update: {
+          bytes?: number
+          category?: string
+          created_at?: string
+          expiry_date?: string | null
+          id?: string
+          mime_type?: string
+          notes?: string
+          original_name?: string
+          storage_path?: string
+          title?: string
+          updated_at?: string
+          uploaded_by?: string | null
+          verification_status?: string
+          version?: number
+        }
+        Relationships: []
+      }
       customers: {
         Row: {
           active: boolean
@@ -343,9 +423,12 @@ export type Database = {
           id: number
           invoice_prefix: string
           legal_name: string
+          profile: NonNullable<Json>
           revision: number
+          signatory_designation: string
           signature_name: string
           state_code: string
+          trade_name: string
           updated_at: string
         }
         ComputedFields: never
@@ -357,9 +440,12 @@ export type Database = {
           id?: number
           invoice_prefix?: string
           legal_name?: string
+          profile?: NonNullable<Json>
           revision?: number
+          signatory_designation?: string
           signature_name?: string
           state_code?: string
+          trade_name?: string
           updated_at?: string
         }
         Update: {
@@ -370,9 +456,12 @@ export type Database = {
           id?: number
           invoice_prefix?: string
           legal_name?: string
+          profile?: NonNullable<Json>
           revision?: number
+          signatory_designation?: string
           signature_name?: string
           state_code?: string
+          trade_name?: string
           updated_at?: string
         }
         Relationships: []
@@ -559,6 +648,61 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      gst_tax_rules: {
+        Row: {
+          approval_reference: string
+          cess_bps: number
+          classification: string
+          code: string
+          created_at: string
+          effective_from: string
+          effective_until: string | null
+          gst_bps: number
+          id: string
+          name: string
+          pricing_mode: string
+          revision: number
+          status: string
+          treatment: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approval_reference?: string
+          cess_bps: number
+          classification: string
+          code: string
+          created_at?: string
+          effective_from: string
+          effective_until?: string | null
+          gst_bps: number
+          id?: string
+          name: string
+          pricing_mode: string
+          revision?: number
+          status?: string
+          treatment: string
+          updated_at?: string
+        }
+        Update: {
+          approval_reference?: string
+          cess_bps?: number
+          classification?: string
+          code?: string
+          created_at?: string
+          effective_from?: string
+          effective_until?: string | null
+          gst_bps?: number
+          id?: string
+          name?: string
+          pricing_mode?: string
+          revision?: number
+          status?: string
+          treatment?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       lot_balances: {
         Row: {
@@ -2318,6 +2462,8 @@ export type Database = {
         Args: { p_role?: string; p_status?: string; p_user_id: string }
         Returns: undefined
       }
+      business_profile_read: { Args: Record<PropertyKey, never>; Returns: Json }
+      business_profile_save: { Args: { p: Json }; Returns: undefined }
       business_summary: { Args: Record<PropertyKey, never>; Returns: Json }
       catalogue_batch: { Args: { p: Json }; Returns: Json }
       catalogue_bulk_details: { Args: { p: Json }; Returns: Json }
@@ -2327,6 +2473,7 @@ export type Database = {
         Args: { p_date: string; p_material: string; p_page?: number }
         Returns: Json
       }
+      compliance_record: { Args: { p: Json }; Returns: string }
       document_action: { Args: { p: Json }; Returns: string }
       finance_summary: { Args: { p_from: string; p_to: string }; Returns: Json }
       finished_stock_page: {
@@ -2334,6 +2481,11 @@ export type Database = {
         Returns: Json
       }
       get_my_staff: { Args: Record<PropertyKey, never>; Returns: Json }
+      gst_preparation_report: { Args: { p: Json }; Returns: Json }
+      gst_report_export: { Args: { p: Json }; Returns: Json }
+      gst_rule_save: { Args: { p: Json }; Returns: string }
+      gst_state_valid: { Args: { v: string }; Returns: boolean }
+      gstin_valid: { Args: { v: string }; Returns: boolean }
       has_permission: { Args: { p_permission: string }; Returns: boolean }
       has_role: { Args: { _role: string; _user_id: string }; Returns: boolean }
       hub_audit: {

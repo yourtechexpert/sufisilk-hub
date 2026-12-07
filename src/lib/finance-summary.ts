@@ -18,6 +18,7 @@ export const financeSummary = z.object({
   supplier_refund_due_minor: amount,
   cgst_minor: amount,
   sgst_minor: amount,
+  utgst_minor: amount.default("0"),
   igst_minor: amount,
   channels: z.array(
     z.object({ channel: z.string(), order_count: z.number().int(), dispatched_minor: amount }),

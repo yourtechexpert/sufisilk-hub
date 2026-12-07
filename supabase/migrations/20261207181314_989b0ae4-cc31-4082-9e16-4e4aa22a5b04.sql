@@ -1,0 +1,10 @@
+CREATE FUNCTION public.gst_state_valid(v text) RETURNS boolean LANGUAGE sql IMMUTABLE SET search_path=public AS $$ SELECT coalesce(v ~ '^[0-9]{2}$' AND v::int BETWEEN 1 AND 38,false) $$;
+REVOKE EXECUTE ON FUNCTION public.gst_state_valid(text) FROM PUBLIC,anon;GRANT EXECUTE ON FUNCTION public.gst_state_valid(text) TO authenticated,service_role;
+DO $$ DECLARE def text;BEGIN
+SELECT pg_get_functiondef('hub_private.document_action(jsonb)'::regprocedure) INTO def;
+def:=replace(def,'IF v_kind=''invoice'' THEN','IF v_kind=''invoice'' THEN IF p->>''ordinary_domestic'' IS DISTINCT FROM ''true'' THEN RAISE EXCEPTION ''Confirm applicable ordinary domestic place-of-supply rules; exceptions require separate handling'';END IF;');
+IF position('Confirm applicable ordinary domestic' IN def)=0 THEN RAISE EXCEPTION 'Domestic confirmation guard not inserted';END IF;
+def:=replace(def,'state:=p->>''recipient_state_code'';','state:=p->>''recipient_state_code'';IF NOT public.gst_state_valid(state) OR NOT public.gst_state_valid(settings.state_code) THEN RAISE EXCEPTION ''Invalid ordinary GST state code'';END IF;');
+def:=replace(def,'IF details->>''gst_bps'' IS NOT NULL AND','IF details->>''gst_bps'' IS NULL THEN RAISE EXCEPTION ''Approved product GST required'';END IF;IF NOT EXISTS(SELECT 1 FROM public.gst_tax_rules WHERE status=''approved'' AND classification=''hsn'' AND code=hsn AND gst_bps=(line->>''tax_bps'')::int AND pricing_mode=''exclusive'' AND cess_bps=0 AND effective_from<=issued AND(effective_until IS NULL OR effective_until>=issued)) THEN RAISE EXCEPTION ''Effective accountant-approved tax rule required; inclusive/cess invoice integration is pending'';END IF;IF details->>''gst_bps'' IS NOT NULL AND');
+def:=replace(def,'''sgst_minor'',sgst,''igst_minor'',igst','''sgst_minor'',CASE WHEN settings.state_code IN (''04'',''26'',''31'',''35'',''38'') THEN 0 ELSE sgst END,''utgst_minor'',CASE WHEN settings.state_code IN (''04'',''26'',''31'',''35'',''38'') THEN sgst ELSE 0 END,''igst_minor'',igst');EXECUTE def;
+END $$;

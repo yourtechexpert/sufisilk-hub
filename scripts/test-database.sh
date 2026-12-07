@@ -38,3 +38,4 @@ echo "PASS: two concurrent orders cannot reserve the same finished unit"
 "${PSQL[@]}" -f "$ROOT/src/test/sql/documents.sql"
 
 "${PSQL[@]}" -f "$ROOT/src/test/sql/sales-aftercare.sql"
+"${PSQL[@]}" -f "$ROOT/src/test/sql/business-gst.sql"
