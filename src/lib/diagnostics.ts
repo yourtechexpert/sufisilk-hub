@@ -120,8 +120,14 @@ export async function checkInfrastructure(): Promise<DiagnosticResult> {
     "",
     "",
   );
+  await run("Background jobs", async () => {
+    const { data, error } = await withTimeout(sb.from("automation_runs").select("status,finished_at").order("created_at", { ascending: false }).limit(5));
+    if (error) return ["blocked", "Automation history unavailable or restricted"];
+    if (data.some(r => r.status === "failed")) return ["blocked", "Recent automation failure; review Automation Centre"];
+    if (data.some(r => r.status === "succeeded")) return ["verified", "Recent successful database job recorded; see execution history"];
+    return ["unknown", "Queue reachable; successful execution not yet observed"];
+  }, "", "");
   checks.push(
-    { name: "Background jobs", status: "blocked", detail: "No worker or scheduler deployed" },
     { name: "Database backups", status: "unknown", detail: "Plan and retention are visible only in the Supabase dashboard" },
   );
   return { checkedAt: new Date().toISOString(), checks };

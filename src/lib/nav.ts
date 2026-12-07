@@ -32,8 +32,9 @@ export type NavItem = {
     | "/admin/security"
     | "/admin/backup"
     | "/admin/imports"
-    | "/admin/business"
+    | "/admin/business" | "/admin/automation"
     | "/reports/gst"
+    | "/sales/support" | "/catalog/artwork" | "/purchasing/catalogue" | "/purchasing/purchase-requests" | "/channels/mappings" | "/marketing/email"
     | "/catalog/products"
     | "/purchasing/suppliers"
     | "/website/content"
@@ -74,6 +75,7 @@ export const NAV: NavGroup[] = [
     items: [
       {title:"Orders",slug:"orders",to:"/sales/orders",permission:"orders.view"},
       {title:"Customers",slug:"customers",to:"/sales/customers",permission:"customers.view"},
+      {title:"Customer support",slug:"support",to:"/sales/support",permission:"customers.manage"},
       {title:"Returns, RTO and COD",slug:"returns-and-refunds",to:"/sales/aftercare",permission:"orders.view"},
       {title:"Invoices and documents",slug:"invoices",to:"/sales/documents",permission:"orders.view"},
     ],
@@ -83,6 +85,7 @@ export const NAV: NavGroup[] = [
     slug: "catalog",
     icon: Package,
     items: [
+      "Packaging and artwork",
       "All products",
       "Add product",
       "Variations",
@@ -94,7 +97,7 @@ export const NAV: NavGroup[] = [
       "Fragrance notes",
       "Attributes",
       "Bundles and gift sets",
-    ].map((t) => t === "Enrichment and bulk tools" ? {title:t,slug:"enrichment-and-bulk-tools",to:"/catalog/tools",permission:"catalog.view"} : t === "All products" ? { title: t, slug: "all-products", to: "/catalog/products", permission: "catalog.view" } : t === "Publication controls" ? {title:t,slug:"publication-controls",to:"/catalog/publication",permission:"catalog.view"} : t === "Variations" ? {title:t,slug:"variations",to:"/catalog/variations",permission:"catalog.view"} : f(t, "Phase 5B")),
+    ].map((t) => t === "Packaging and artwork" ? {title:t,slug:"packaging-and-artwork",to:"/catalog/artwork",permission:"catalog.edit"} : t === "Enrichment and bulk tools" ? {title:t,slug:"enrichment-and-bulk-tools",to:"/catalog/tools",permission:"catalog.view"} : t === "All products" ? { title: t, slug: "all-products", to: "/catalog/products", permission: "catalog.view" } : t === "Publication controls" ? {title:t,slug:"publication-controls",to:"/catalog/publication",permission:"catalog.view"} : t === "Variations" ? {title:t,slug:"variations",to:"/catalog/variations",permission:"catalog.view"} : f(t, "Phase 5B")),
   },
   {
     title: "Inventory",
@@ -128,8 +131,8 @@ export const NAV: NavGroup[] = [
     title: "Purchasing",
     slug: "purchasing",
     icon: Truck,
-    items: ["Suppliers", "Supplier quotations", "Quotation requests", "Supplier price history", "Supplier price comparison", "Purchase orders", "Purchasing reconciliation"].map((t) =>
-      t === "Supplier price history" ? {title:t,slug:"supplier-price-history",to:"/purchasing/history",permission:"suppliers.view"} : t === "Quotation requests" ? {title:t,slug:"quotation-requests",to:"/purchasing/requests",permission:"suppliers.view"} : t === "Purchasing reconciliation" ? {title:t,slug:"purchasing-reconciliation",to:"/purchasing/reconciliation",permission:"suppliers.view"} : t === "Suppliers" ? { title: t, slug: "suppliers", to: "/purchasing/suppliers", permission: "suppliers.view" } : t === "Supplier price comparison" ? {title:t,slug:"supplier-price-comparison",to:"/purchasing/comparison",permission:"suppliers.view"} : t === "Purchase orders" ? {title:t,slug:"purchase-orders",to:"/purchasing/orders",permission:"suppliers.view"} : t === "Supplier quotations" ? {title:t,slug:"supplier-quotations",to:"/purchasing/quotations",permission:"suppliers.view"} : f(t, "Phase 5B"),
+    items: ["Supplier catalogue", "Purchase requests", "Suppliers", "Supplier quotations", "Quotation requests", "Supplier price history", "Supplier price comparison", "Purchase orders", "Purchasing reconciliation"].map((t) =>
+      t === "Supplier catalogue" ? {title:t,slug:"supplier-catalogue",to:"/purchasing/catalogue",permission:"suppliers.manage"} : t === "Purchase requests" ? {title:t,slug:"purchase-requests",to:"/purchasing/purchase-requests",permission:"suppliers.manage"} : t === "Supplier price history" ? {title:t,slug:"supplier-price-history",to:"/purchasing/history",permission:"suppliers.view"} : t === "Quotation requests" ? {title:t,slug:"quotation-requests",to:"/purchasing/requests",permission:"suppliers.view"} : t === "Purchasing reconciliation" ? {title:t,slug:"purchasing-reconciliation",to:"/purchasing/reconciliation",permission:"suppliers.view"} : t === "Suppliers" ? { title: t, slug: "suppliers", to: "/purchasing/suppliers", permission: "suppliers.view" } : t === "Supplier price comparison" ? {title:t,slug:"supplier-price-comparison",to:"/purchasing/comparison",permission:"suppliers.view"} : t === "Purchase orders" ? {title:t,slug:"purchase-orders",to:"/purchasing/orders",permission:"suppliers.view"} : t === "Supplier quotations" ? {title:t,slug:"supplier-quotations",to:"/purchasing/quotations",permission:"suppliers.view"} : f(t, "Phase 5B"),
     ),
   },
   {
@@ -161,6 +164,7 @@ export const NAV: NavGroup[] = [
       f("Gift offers", "Phase 6"),
       f("Product recommendations", "Phase 6"),
       f("Fragrance Finder", "Phase 5B"),
+      {title:"Email Studio",slug:"email-studio",to:"/marketing/email",permission:"marketing.manage"},
       f("Email campaigns", "Phase 6"),
       f("Customer engagement", "Phase 6"),
     ],
@@ -174,6 +178,7 @@ export const NAV: NavGroup[] = [
       ...["Amazon India", "Flipkart", "Myntra", "Meesho", "AJIO", "Nykaa"].map((t) =>
         f(t, "Phase 6"),
       ),
+      {title:"Channel mapping drafts",slug:"channel-mappings",to:"/channels/mappings",permission:"channels.manage"},
       f("Product listings", "Phase 6"),
       f("Channel inventory", "Phase 6"),
       f("Synchronization logs", "Phase 6"),
@@ -226,6 +231,7 @@ export const NAV: NavGroup[] = [
       { title: "Activity logs", slug: "activity-logs", to: "/activity", permission: "audit.view" },
       { title: "System settings", slug: "settings", to: "/settings", permission: "settings.view" },
       { title: "Official business and GST", slug: "official-business", to: "/admin/business", permission: "settings.view" },
+      { title: "Automation Centre", slug: "automation", to: "/admin/automation", permission: "settings.view" },
       { title: "System health", slug: "health", to: "/admin/health", permission: "settings.view" },
       {
         title: "Security Center",

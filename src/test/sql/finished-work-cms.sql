@@ -1,0 +1,80 @@
+SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',false);
+SET ROLE authenticated;
+DO $$ DECLARE p uuid; v uuid; w uuid; d uuid; count_id uuid; payload jsonb; ticket uuid; cms uuid; s uuid; m uuid; item uuid; req uuid; art uuid; mapping uuid; template uuid; BEGIN
+p:=public.save_product_draft('{"name":"Isolated finished count","slug":"isolated-finished-count","product_type":"perfume","description":"Full text","short_description":""}');
+v:=public.variation_action(jsonb_build_object('action','save','product_id',p,'sku','COUNT-00001','barcode','COUNT00001','size','50 ML','selling_price_minor',100,'mrp_minor',100,'weight_g',1));
+SELECT id INTO w FROM public.warehouses WHERE code='A'; SELECT id INTO d FROM public.warehouses WHERE code='B';
+payload:=jsonb_build_object('action','adjust','variation_id',v,'warehouse_id',w,'quantity',10,'reason','Isolated opening count','operation_key',gen_random_uuid()); PERFORM public.finished_stock_action(payload); PERFORM public.finished_stock_action(payload);
+IF (SELECT quantity FROM public.finished_balances WHERE variation_id=v AND warehouse_id=w)<>10 THEN RAISE EXCEPTION 'TEST FAILED: adjustment retry'; END IF;
+BEGIN PERFORM public.finished_stock_action(jsonb_set(payload,'{quantity}','11')); RAISE EXCEPTION 'TEST FAILED: changed retry'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+BEGIN PERFORM public.finished_stock_action(jsonb_build_object('action','adjust','variation_id',v,'warehouse_id',w,'quantity','1.5','reason','Fraction','operation_key',gen_random_uuid())); RAISE EXCEPTION 'TEST FAILED: fractional finished units'; EXCEPTION WHEN invalid_text_representation OR raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+PERFORM public.finished_stock_action(jsonb_build_object('action','transfer','variation_id',v,'warehouse_id',w,'destination_id',d,'quantity',3,'reason','Move shelves','operation_key',gen_random_uuid()));
+IF (SELECT sum(quantity) FROM public.finished_balances WHERE variation_id=v)<>10 OR (SELECT sum(quantity) FROM public.finished_movements WHERE variation_id=v)<>10 THEN RAISE EXCEPTION 'TEST FAILED: transfer conservation'; END IF;
+count_id:=public.finished_stock_action(jsonb_build_object('action','create_count','variation_id',v,'warehouse_id',w,'quantity',6,'reason','Physical count','operation_key',gen_random_uuid()));
+PERFORM public.finished_stock_action(jsonb_build_object('action','adjust','variation_id',v,'warehouse_id',w,'quantity',1,'reason','Intervening movement','operation_key',gen_random_uuid()));
+BEGIN PERFORM public.finished_stock_action(jsonb_build_object('action','post_count','id',count_id,'revision',1,'operation_key',gen_random_uuid())); RAISE EXCEPTION 'TEST FAILED: stale count posted'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+PERFORM public.finished_stock_action(jsonb_build_object('action','cancel_count','id',count_id,'revision',1,'operation_key',gen_random_uuid()));
+count_id:=public.finished_stock_action(jsonb_build_object('action','create_count','variation_id',v,'warehouse_id',w,'quantity',6,'reason','Fresh count','operation_key',gen_random_uuid()));
+payload:=jsonb_build_object('action','post_count','id',count_id,'revision',1,'operation_key',gen_random_uuid()); PERFORM public.finished_stock_action(payload); PERFORM public.finished_stock_action(payload);
+IF (SELECT quantity FROM public.finished_balances WHERE variation_id=v AND warehouse_id=w)<>6 OR (SELECT status FROM public.finished_stock_counts WHERE id=count_id)<>'posted' THEN RAISE EXCEPTION 'TEST FAILED: count result'; END IF;
+ticket:=public.save_work_record('{"kind":"support","name":"Leak report","status":"open","details":{"priority":"high","category":"leaking_bottle","description":"Every original line\nSecond line","resolution":""}}');
+BEGIN PERFORM public.save_work_record(jsonb_build_object('kind','support','id',ticket,'revision',99,'name','Changed','status','open','details',jsonb_build_object('priority','normal','category','enquiry','description','x'))); RAISE EXCEPTION 'TEST FAILED: stale ticket'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+BEGIN PERFORM public.save_work_record(jsonb_build_object('kind','support','id',ticket,'revision',1,'name','Leak report','status','closed','details',jsonb_build_object('priority','high','category','leaking_bottle','description','Every original line','resolution',''))); RAISE EXCEPTION 'TEST FAILED: closed without resolution'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+PERFORM public.save_work_record(jsonb_build_object('kind','support','id',ticket,'revision',1,'name','Leak report','status','closed','details',jsonb_build_object('priority','high','category','leaking_bottle','description',E'Every original line\nSecond line','resolution','Resolved separately')));
+BEGIN PERFORM public.save_work_record(jsonb_build_object('kind','support','id',ticket,'revision',2,'name','Alter closed record','status','open','details',jsonb_build_object('priority','normal','category','enquiry','description','changed'))); RAISE EXCEPTION 'TEST FAILED: closed ticket edited'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+IF (SELECT snapshot->'details'->>'description' FROM public.work_record_revisions WHERE record_id=ticket AND revision=1)<>E'Every original line\nSecond line' THEN RAISE EXCEPTION 'TEST FAILED: truncated history'; END IF;
+SELECT id INTO s FROM public.suppliers LIMIT 1; SELECT id INTO m FROM public.materials WHERE name='Test oil';
+item:=public.save_work_record(jsonb_build_object('kind','supplier_item','name','Private supplier item','status','draft','details',jsonb_build_object('supplier_id',s,'material_id',m,'supplier_sku','000001','minimum_quantity','1','lead_days',3,'price_minor',100)));
+req:=public.save_work_record(jsonb_build_object('kind','purchase_request','name','Material requirement','status','approved','details',jsonb_build_object('material_id',m,'warehouse_id',w,'quantity','2.5','required_date','2027-01-01','reason','Demand','review_reference','Owner review')));
+BEGIN PERFORM public.save_work_record('{"kind":"artwork","name":"Missing dimensions","status":"draft","details":{"category":"box","cost_minor":1}}'); RAISE EXCEPTION 'TEST FAILED: missing dimensions'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+art:=public.save_work_record('{"kind":"artwork","name":"Original label reference","status":"approved","details":{"category":"uv_sticker","width_mm":35,"height_mm":50,"cost_minor":100,"file_reference":"Private original file","review_reference":"Owner approval"}}');
+BEGIN PERFORM public.save_work_record(jsonb_build_object('id',art,'revision',1,'kind','artwork','name','Changed approved artwork','status','approved','details',jsonb_build_object('category','uv_sticker','width_mm',35,'height_mm',50,'cost_minor',100,'file_reference','Private original file','review_reference','Owner approval'))); RAISE EXCEPTION 'TEST FAILED: approved artwork silently rewritten'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+mapping:=public.save_work_record(jsonb_build_object('kind','channel_mapping','name','Exact seller mapping','status','draft','details',jsonb_build_object('variation_id',v,'channel','amazon','external_sku','0000123','price_minor',200)));
+template:=public.save_work_record('{"kind":"email_template","name":"Full email","status":"draft","details":{"purpose":"transactional","subject":"Order update","body":"Original full template\n{{customer_name}}"}}');
+IF (SELECT details->>'external_sku' FROM public.work_records WHERE id=mapping)<>'0000123' THEN RAISE EXCEPTION 'TEST FAILED: exact SKU'; END IF;
+cms:=public.save_cms_draft('{"title":"Original full CMS","content_key":"isolated.home","body":"Full original text\nSecond line"}');
+PERFORM public.cms_action(jsonb_build_object('action','configure','id',cms,'revision',1,'content_type','homepage','visible',true,'sort_order',2));
+PERFORM public.cms_action(jsonb_build_object('action','submit','id',cms,'revision',2));
+BEGIN PERFORM public.cms_action(jsonb_build_object('action','approve','id',cms,'revision',3,'approval_reference','')); RAISE EXCEPTION 'TEST FAILED: empty review'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+PERFORM public.cms_action(jsonb_build_object('action','approve','id',cms,'revision',3,'approval_reference','Owner review'));
+PERFORM public.cms_action(jsonb_build_object('action','publish','id',cms,'revision',4));
+BEGIN PERFORM public.save_cms_draft(jsonb_build_object('id',cms,'revision',5,'title','Changed','content_key','isolated.home','body','changed')); RAISE EXCEPTION 'TEST FAILED: published content edited'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+PERFORM public.cms_action(jsonb_build_object('action','withdraw','id',cms,'revision',5));PERFORM public.cms_action(jsonb_build_object('action','draft','id',cms,'revision',6));
+PERFORM public.save_cms_draft(jsonb_build_object('id',cms,'revision',7,'title','Changed','content_key','isolated.home','body','changed'));
+PERFORM public.cms_action(jsonb_build_object('action','restore','id',cms,'revision',8,'source_revision',1));
+IF (SELECT body FROM public.cms_entries WHERE id=cms)<>E'Full original text\nSecond line' OR (SELECT status FROM public.cms_entries WHERE id=cms)<>'draft' THEN RAISE EXCEPTION 'TEST FAILED: full-text draft recovery'; END IF;
+END $$;
+RESET ROLE;
+-- Isolated reservation state exercises all removal paths, without creating production orders.
+UPDATE public.finished_balances SET reserved=5 WHERE variation_id=(SELECT id FROM public.product_variations WHERE sku='COUNT-00001') AND warehouse_id=(SELECT id FROM public.warehouses WHERE code='A');
+SET ROLE authenticated;
+DO $$ DECLARE v uuid; w uuid; d uuid; c uuid; BEGIN
+SELECT id INTO v FROM public.product_variations WHERE sku='COUNT-00001';SELECT id INTO w FROM public.warehouses WHERE code='A';SELECT id INTO d FROM public.warehouses WHERE code='B';
+BEGIN PERFORM public.finished_stock_action(jsonb_build_object('action','transfer','variation_id',v,'warehouse_id',w,'destination_id',d,'quantity',2,'reason','Cannot move reserved','operation_key',gen_random_uuid())); RAISE EXCEPTION 'TEST FAILED: reserved transfer'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+BEGIN PERFORM public.finished_stock_action(jsonb_build_object('action','adjust','variation_id',v,'warehouse_id',w,'quantity',-2,'reason','Cannot remove reserved','operation_key',gen_random_uuid())); RAISE EXCEPTION 'TEST FAILED: reserved adjustment'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+c:=public.finished_stock_action(jsonb_build_object('action','create_count','variation_id',v,'warehouse_id',w,'quantity',4,'reason','Count below reservations','operation_key',gen_random_uuid()));
+BEGIN PERFORM public.finished_stock_action(jsonb_build_object('action','post_count','id',c,'revision',1,'operation_key',gen_random_uuid())); RAISE EXCEPTION 'TEST FAILED: reserved count'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+END $$;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',false);
+DO $$ BEGIN
+IF (SELECT count(*) FROM public.work_records)<>0 OR (SELECT count(*) FROM public.work_record_revisions)<>0 OR (SELECT count(*) FROM public.finished_stock_counts)<>0 THEN RAISE EXCEPTION 'TEST FAILED: private records exposed'; END IF;
+BEGIN PERFORM public.finished_stock_action('{"action":"adjust","quantity":1,"operation_key":"00000000-0000-4000-8000-000000000099"}'); RAISE EXCEPTION 'TEST FAILED: unauthorized stock write'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+BEGIN PERFORM public.save_work_record('{"kind":"support","name":"Unauthorized","status":"open","details":{}}'); RAISE EXCEPTION 'TEST FAILED: unauthorized ticket'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+END $$;
+RESET ROLE;
+SELECT 'PASS: finished stock conservation/retries/reservation gates/stale counts; six private work kinds/history/closed-ticket guard; reviewed CMS lifecycle and full-text recovery' AS result;
+
+-- Check the separate inventory read path without catalogue read permissions, locally only.
+BEGIN;
+INSERT INTO auth.users VALUES('00000000-0000-4000-8000-000000000088','isolated-inventory@example.invalid',now(),now());
+INSERT INTO public.profiles(user_id,email,status) VALUES('00000000-0000-4000-8000-000000000088','isolated-inventory@example.invalid','active');
+INSERT INTO public.user_roles(user_id,role) VALUES('00000000-0000-4000-8000-000000000088','inventory_manager');
+DELETE FROM public.role_permissions WHERE role='inventory_manager' AND permission='catalog.view';
+SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000088',true);
+SET LOCAL ROLE authenticated;
+DO $$ DECLARE r jsonb; kind text; BEGIN
+IF (SELECT count(*) FROM public.product_variations)<>0 THEN RAISE EXCEPTION 'TEST FAILED: isolated inventory role has unrelated catalogue read'; END IF;
+FOREACH kind IN ARRAY ARRAY['balances','counts','movements'] LOOP r:=public.finished_inventory_page(kind,'COUNT-00001',0); IF (r->>'total')::integer<1 OR jsonb_array_length(r->'rows')<1 OR (r->'rows'->0 ? 'cost_minor') THEN RAISE EXCEPTION 'TEST FAILED: inventory-only read projection for %',kind; END IF; END LOOP;
+END $$;
+ROLLBACK;
+SELECT 'PASS: inventory-only staff can read safe finished SKUs/counts/movements without unrelated catalogue permission' AS result;

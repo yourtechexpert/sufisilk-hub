@@ -21,6 +21,7 @@ export const listCoreRecords = createServerFn({ method: "GET" })
       const parsed = data.kind === "products" ? productDraftSchema.parse(row) : data.kind === "suppliers" ? supplierSchema.parse(row) : data.kind === "materials" ? materialSchema.parse(row) : data.kind === "cms_entries" ? cmsDraftSchema.parse(row) : data.kind === "customers" ? { ...registerSchemas.customers.omit({gstin:true}).parse(row), gstin: "gstin" in row ? String(row.gstin) : "" } : registerSchemas[data.kind].parse({ ...row, ...("minimum_quantity" in row ? { minimum_quantity: String(row.minimum_quantity) } : {}) });
       const values: Record<string, string> = {};
       for (const [key, value] of Object.entries(parsed)) if (typeof value === "string" && key !== "id") values[key] = value; else if (typeof value === "number" && key.endsWith("_minor")) values[key] = minorToInrText(value);
+      if (data.kind === "cms_entries" && "content_type" in row) { values["content_type"] = row.content_type; values["visible"] = String(row.visible); values["sort_order"] = String(row.sort_order); }
       return { id: row.id, name: "title" in row ? row.title : row.name, revision: row.revision, status: "status" in row ? row.status : row.active ? "Active" : "Inactive", values };
     });
     return { rows: mapped, total: count ?? 0 };

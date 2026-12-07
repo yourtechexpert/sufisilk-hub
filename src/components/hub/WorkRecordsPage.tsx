@@ -1,0 +1,48 @@
+import { useState } from "react";
+import { useQuery,useMutation,useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { ClipboardList } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import { workConfig,workPermissions,workInput,previewEmail,workStatusForEdit,type WorkKind,type WorkRow } from "@/lib/work-records";
+import { listWorkRecords,saveWorkRecord,workHistory } from "@/lib/work-records.functions";
+import { useAuth } from "@/lib/auth";
+import { can } from "@/lib/permissions";
+import { inrToMinorUnits,minorToInrText } from "@/lib/money";
+import { useDebounced } from "@/hooks/use-debounced";
+import { PageHeader,EmptyState } from "./States";
+import { DataTable } from "./DataTable";
+import { ReferenceSelect } from "./ReferenceSelect";
+import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
+export function WorkRecordsPage({kind,q,status,page,onSearch}:{kind:WorkKind;q:string;status:string;page:number;onSearch:(q:string,status:string,page:number)=>void}){
+ const {staff,configured}=useAuth();const allowed=configured&&can(staff,workPermissions[kind]);const config=workConfig[kind];const qc=useQueryClient();const fn=useServerFn(listWorkRecords);const saveFn=useServerFn(saveWorkRecord);const historyFn=useServerFn(workHistory);const term=useDebounced(q.slice(0,100));
+ const [editing,setEditing]=useState<WorkRow|"new"|null>(null);const [values,setValues]=useState<Record<string,string>>({});const [name,setName]=useState("");const [state,setState]=useState(kind==="support"?"open":"draft");const [baseline,setBaseline]=useState("");const [error,setError]=useState("");const [historyId,setHistoryId]=useState("");const [historyPage,setHistoryPage]=useState(0);
+ const statuses=kind==="support"?["open","in_progress","resolved","closed"]:["draft","under_review","approved","archived"];
+ const current=JSON.stringify({name,state,values});const dirty=editing!==null&&current!==baseline;
+ const list=useQuery({queryKey:["work-records",staff?.user_id,kind,term,status,page],enabled:allowed,queryFn:()=>fn({data:{kind,q:term,status:statuses.includes(status)?status:"",page}})});
+ const history=useQuery({queryKey:["work-history",staff?.user_id,historyId,historyPage],enabled:allowed&&!!historyId,queryFn:()=>historyFn({data:{id:historyId,page:historyPage}})});
+ const save=useMutation({mutationFn:saveFn,onSuccess:()=>{setEditing(null);setError("");toast.success("Record saved");void qc.invalidateQueries({queryKey:["work-records"]});void qc.invalidateQueries({queryKey:["work-history"]});void qc.invalidateQueries({queryKey:["audit_logs"]});},onError:e=>setError(e.message)});
+ function open(row:WorkRow|"new"){
+  const v=Object.fromEntries(config.fields.map(f=>{const raw=row==="new"?(f.choices?.[0]??(f.key.endsWith("_minor")?"0.00":"")):row.details[f.key]??"";return [f.key,row!=="new"&&f.key.endsWith("_minor")&&typeof raw==="number"?minorToInrText(raw):String(raw)];}));
+  const n=row==="new"?"":row.name;const originalState=row==="new"?(kind==="support"?"open":"draft"):row.status;const originalValues={...v};const s=workStatusForEdit(originalState);if(originalState==="approved")v["review_reference"]="";setValues(v);setName(n);setState(s);setBaseline(JSON.stringify({name:n,state:originalState,values:originalValues}));setEditing(row);setError("");
+ }
+ return <>
+ <PageHeader title={config.title} description={config.description} actions={<Button disabled={!allowed||editing!==null} onClick={()=>open("new")}>Add record</Button>}/>
+ <UnsavedChangesDialog dirty={dirty}/>
+ {editing!==null&&<form className="space-y-4 rounded-lg border bg-card p-4" onSubmit={e=>{e.preventDefault();try{const details=Object.fromEntries(Object.entries(values).map(([k,v])=>[k,k.endsWith("_minor")?inrToMinorUnits(v):v]));const parsed=workInput.safeParse({kind,name,status:state,details,...(editing==="new"?{}:{id:editing.id,revision:editing.revision})});if(!parsed.success){setError(parsed.error.issues[0]?.message??"Check required fields");return;}save.mutate({data:parsed.data});}catch(e){setError(e instanceof Error?e.message:"Check amounts");}}}>
+ <h2 className="font-semibold">{editing==="new"?"New record":"Edit record"}</h2><div className="grid gap-4 sm:grid-cols-2">
+ <div className="space-y-1.5"><Label htmlFor="work-name">Record title</Label><Input id="work-name" value={name} disabled={save.isPending} onChange={e=>setName(e.target.value)}/></div>
+ <div className="space-y-1.5"><Label htmlFor="work-state">Status</Label><select id="work-state" className="h-9 w-full rounded-md border bg-background px-3 text-sm" disabled={save.isPending} value={state} onChange={e=>setState(e.target.value)}>{statuses.map(s=><option key={s} value={s} disabled={s==="approved"&&kind==="artwork"&&!can(staff,"catalog.publish")}>{s.replaceAll("_"," ")}</option>)}</select></div>
+ {config.fields.map(f=><div key={f.key} className={`space-y-1.5 ${f.type==="textarea"?"sm:col-span-2":""}`}><Label htmlFor={`work-${f.key}`}>{f.label}</Label>{f.reference?<ReferenceSelect id={`work-${f.key}`} kind={f.reference} value={values[f.key]??""} disabled={save.isPending} onChange={v=>setValues(prev=>({...prev,[f.key]:v}))}/>:f.choices?<select id={`work-${f.key}`} className="h-9 w-full rounded-md border bg-background px-3 text-sm" disabled={save.isPending} value={values[f.key]??""} onChange={e=>setValues(v=>({...v,[f.key]:e.target.value}))}>{f.choices.map(c=><option value={c} key={c}>{c.replaceAll("_"," ")}</option>)}</select>:f.type==="textarea"?<Textarea id={`work-${f.key}`} disabled={save.isPending} value={values[f.key]??""} onChange={e=>setValues(v=>({...v,[f.key]:e.target.value}))}/>:<Input id={`work-${f.key}`} type={f.type==="date"?"date":"text"} disabled={save.isPending} value={values[f.key]??""} onChange={e=>setValues(v=>({...v,[f.key]:e.target.value}))}/>}</div>)}
+ </div>{kind==="email_template"&&<div className="rounded-md border bg-muted/30 p-3"><h3 className="text-sm font-semibold">Plain-text preview — unsent</h3><p className="mt-2 text-sm">{values["subject"]}</p><pre className="mt-2 whitespace-pre-wrap break-words text-sm">{previewEmail(values["body"]??"",{})}</pre><p className="mt-2 text-xs text-muted-foreground">Variables such as {'{{customer_name}}'} remain visible until actual message data is supplied.</p></div>}
+ {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}<div className="flex flex-wrap gap-2"><Button disabled={save.isPending||!dirty}>{save.isPending?"Saving…":"Save record"}</Button><Button type="button" variant="outline" disabled={save.isPending} onClick={()=>{if(!dirty||window.confirm("Discard unsaved record changes?"))setEditing(null);}}>Cancel</Button></div>
+ </form>}
+ <div className="flex flex-wrap gap-3"><Input aria-label={`Search ${config.title.toLowerCase()}`} className="min-w-0 flex-1" value={q} onChange={e=>onSearch(e.target.value,status,0)} placeholder="Search record titles"/><select aria-label="Filter record status" className="h-9 rounded-md border bg-background px-3 text-sm" value={statuses.includes(status)?status:""} onChange={e=>onSearch(q,e.target.value,0)}><option value="">All statuses</option>{statuses.map(s=><option key={s} value={s}>{s.replaceAll("_"," ")}</option>)}</select></div>
+ {!allowed?<EmptyState icon={ClipboardList} title="Authorized staff access required"/>:list.isPending?<Skeleton className="h-32"/>:list.isError?<EmptyState icon={ClipboardList} title="Records could not be loaded" action={<Button onClick={()=>void list.refetch()}>Try again</Button>}/>:<DataTable rows={list.data.rows} total={list.data.total} page={page} pageSize={25} rowKey={r=>r.id} onPageChange={p=>onSearch(q,status,p)} columns={[{key:"name",label:"Title",render:r=>r.name},{key:"status",label:"Status",render:r=>r.status.replaceAll("_"," ")},{key:"revision",label:"Version",render:r=>r.revision},{key:"date",label:"Last updated",render:r=>new Date(r.updated_at).toLocaleDateString("en-IN")},{key:"actions",label:"Actions",render:r=><div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" disabled={editing!==null||r.status==="closed"} onClick={()=>open(r)}>Edit {r.name}</Button><Button variant="outline" size="sm" onClick={()=>{setHistoryId(r.id);setHistoryPage(0);}}>History {r.name}</Button></div>} ]}/>}
+ {historyId&&<section className="space-y-3 rounded-lg border bg-card p-4"><div className="flex items-center justify-between gap-2"><h2 className="font-semibold">Saved version history</h2><Button variant="outline" onClick={()=>setHistoryId("")}>Close history</Button></div>{history.isPending?<Skeleton className="h-20"/>:history.isError?<p role="alert">History could not be loaded.</p>:<DataTable rows={history.data?.rows??[]} total={history.data?.total??0} page={historyPage} pageSize={25} onPageChange={setHistoryPage} rowKey={r=>r.id} columns={[{key:"revision",label:"Version",render:r=>r.revision},{key:"title",label:"Previous title",render:r=>r.snapshot.name},{key:"status",label:"Previous status",render:r=>r.snapshot.status},{key:"content",label:"Saved details",render:r=><details><summary className="cursor-pointer">View saved details</summary><dl className="max-w-lg space-y-2 py-2">{Object.entries(r.snapshot.details).map(([k,v])=><div key={k}><dt className="text-xs text-muted-foreground">{k.replaceAll("_"," ")}</dt><dd className="whitespace-pre-wrap break-words text-sm">{String(v)}</dd></div>)}</dl></details>} ]}/>}</section>}
+ </>;
+}

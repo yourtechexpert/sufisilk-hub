@@ -24,15 +24,29 @@
 - [x] 147 automated tests, eleven disposable SQL lifecycle suites and concurrent reservation test; eight new signed-out page checks, supplier endpoint privacy/body checks, supplier response UI, actual PDF download and browser XLSX parsing
 - [x] Production build passes; no deployment
 
+### Complete-application continuation from 0c8235c
+- [x] Master brief retained verbatim; twelve navigation groups and shared backend preserved
+- [x] Finished-stock transfers, reasoned adjustments, revision-snapshot counts and immutable movement history; reserved-stock protection and whole-unit/retry checks
+- [x] Private, typed supplier catalogue, purchase-request, customer-support, artwork, channel-mapping and email-template registers with bounded history; these are workflow slices, not complete modules
+- [x] Approved work revisions reopen as drafts; closed tickets are immutable; active supplier/channel SKU mappings reject duplicates
+- [x] Real date-filtered dashboard activity, current approval/shipment/stock/expiry queues, authorized shortcuts, channel counts and recent orders; no fabricated revenue/profit
+- [x] Existing CMS review, approval, visibility/order/type settings, Hub-only publication, scheduling, withdrawal, complete-text version recovery and private preview
+- [x] Durable hourly dispatcher and queue for five internal jobs: low stock, lot expiry, quality reminders, compliance expiry and reviewed CMS publication; pause/resume/manual queue/retry, bounded attempts, real counts and sanitized retained failures
+- [x] Real cron ran at 19:00 UTC; four jobs succeeded initially, low-stock text/numeric comparison failed, both low-stock paths corrected and that actual failed job retried successfully. Zero affected production business records; historical failure retained
+- [x] 175 automated tests / thirteen isolated SQL suites plus concurrent protection pass; thirty signed-out browser boundaries and three real 404 checks pass
+- [x] Current compiler and latest platform build check pass (build OK); Hostinger runtime output remains untested
+- [ ] Live signed-in acceptance and deployment-target verification
+- [ ] Full remaining module acceptance and production readiness; see requirement classifications below
+
 ### Unfinished independent implementation — resume here, not an external blocker
-- [ ] Full supplier catalogues/grade/sample/lead-time/payment-term/document fields, purchase requests and receipt-quality approval workflows
-- [ ] Historical-stock lot onboarding, warehouse/bin locations, finished transfers/adjustments/counts, explicit wastage reasons and complete end-to-end valuation reports
+- [ ] Complete supplier catalogue/quotation/PO linkage and receipt-quality approval workflows (catalogue fields and purchase-request review registers now implemented)
+- [ ] Historical-stock lot onboarding, warehouse/bin locations, batch-traced finished operations, wastage classifications and complete end-to-end valuation (untracked finished transfers/adjustments/counts now implemented)
 - [ ] Dedicated taxonomy management, channel prices, gift-set composition, Media Library assignment, variation/bundle bulk import/export and original-storefront source import execution
 - [ ] Statutory GST credit-note tax allocations, place-of-supply/reverse-charge edge cases, digital signature/e-invoice integration, handover manifests and printer-specific physical acceptance
 - [ ] Channel-specific costs/profitability, marketplace settlements, input GST/credit-adjusted filing reports, historical cash-flow and complete analytical exports
-- [ ] CMS/homepage/navigation/journal/SEO/artwork and storefront consumer integration
-- [ ] Coupons, promotions, segmentation, loyalty, carts and email campaign management
-- [ ] Marketplace mappings/synchronization/imports/reconciliation and courier adapter interfaces
+- [ ] Complete structured CMS/homepage/navigation/journal/SEO, artwork file assignment/compliance and storefront consumer integration (typed CMS lifecycle and artwork version register now implemented)
+- [ ] Coupons, promotions, segmentation, loyalty, carts and email campaign/delivery management (private plain-text Email Studio drafts now implemented)
+- [ ] Marketplace synchronization/imports/reconciliation and courier adapter interfaces (internal SKU mapping drafts now implemented)
 - [ ] Administration expansion: custom roles, numbering/SKU/printing/email configuration, MFA and inactivity enforcement
 
 ### External/acceptance blockers
@@ -86,3 +100,39 @@ Security, testing and production launch. Security remains mandatory in every ear
 ## Later pre-launch stages
 
 Final products, photography, packaging, pricing, branding, legal content and commercial launch.
+
+## Master requirement classification — current continuation
+
+All modules below remain **partially implemented**, unless explicitly marked otherwise. Verified slices do not mean full-module acceptance. Prior isolated lifecycle checks are rerun by the consolidated harness; live staff acceptance remains separate.
+
+| Master area | Classification | Outstanding independent implementation |
+| --- | --- | --- |
+| Overview / business intelligence | Partially implemented | Matched revenue/profitability, repeat customers, calendar, category/product/slow-stock analytics and record-filter deep links |
+| Sales / multichannel orders | Partially implemented | Draft editing, guest/address management, shipping/discount/coupon integration, partial fulfillment/cancellations, attachments, exchanges/replacements |
+| Customers | Partially implemented | Multiple addresses, B2B/groups/tags/consent, histories/lifetime value, privacy/retention workflows |
+| Customer support | Partially implemented | Communication/response-time reports, uploads and linked-record pickers for order/batch/staff; live signed-in acceptance |
+| POS / cash registers | Not implemented | Shared-order POS, cash opening/closing, mixed tenders and daily reconciliation |
+| Wholesale / distributors | Partially implemented | Price lists/MOQs/quotes, credit limits/terms, territories/reps/commissions; public portal deferred until approval |
+| Catalogue / taxonomy / bundles | Partially implemented | Dedicated taxonomies, bundle component stock/costs, samples/testers, scheduled prices/publication, variation imports, reviewed source execution |
+| Bottle authentication | Deferred with reason | Optional secure serial/QR/scan/recall architecture; activation requires approval; never claim scan proves authenticity |
+| Inventory / warehouses / traceability | Partially implemented | Bins/zones, finished batch provenance and valuation, FIFO/FEFO allocations, transit/damage classifications, historical lot onboarding |
+| Manufacturing / QC / recall | Partially implemented | Formula approval/version lifecycle, planning/reservations/maturation dates, actual yield/rework/wastage, expanded inspections/calculators and recalls |
+| Purchasing / suppliers | Partially implemented | Supplier catalogue → quotation/request → PO linkage, amendments, three-way matching, advances/due dates/reminders and full incoming quality workflow |
+| CMS / media / SEO / branding | Partially implemented | Structured sections/menus/article metadata/SEO projections, media metadata/usage/deletion protection/optimization, consumer contracts; exact approved artwork untouched |
+| Packaging / artwork | Partially implemented | Actual private uploads/previews, approval dates, declarative compliance checklists, quantities/cost linkage and physical print acceptance |
+| Shipping / fulfillment | Partially implemented | Courier masters/rates/serviceability/eligibility, packages/partial shipments/handover manifests/NDR/claims and courier-invoice matching |
+| Barcode / printing | Partially implemented | Record-linked scans across inventory, camera scanning, bulk output/template/history/settings and printer/scanner hardware verification |
+| Finance / GST / accounting | Partially implemented | Full inclusive/cess/discount/shipping commerce, statutory credits/debits/exceptions, purchase ITC/GSTR-2B, ledgers/accounts/reconciliation/period locks and actual cost/profitability |
+| Marketing / loyalty / campaigns | Not implemented beyond template drafts | Coupons/promotions/stacking, loyalty/gift-card ledgers, affiliates/influencers, segmentation and consent-aware retention |
+| Email Studio | Partially implemented | Provider/senders/attachments/variables/delivery/retry integration and branded HTML; no emails sent |
+| Sales channels / integrations | Partially implemented | Account configuration, manual import/export adapters, order/event/settlement reconciliation, stock/price allocation and actual authorized provider sync |
+| Reports / BI | Partially implemented | Complete dimension filters, saved filters, analytical Excel/PDF exports and matched financial/marketing reports |
+| Automation | Partially implemented | Five internal database tasks operational; supplier/customer payment reminders, maturation, messaging/promotions/marketplace/backup tasks remain unimplemented |
+| Compliance Centre | Partially implemented | Expanded categories/relations/issue/renewal records, professional product compliance checks and verification workflows; certificate remains private and unverified |
+| Administration / staff | Partially implemented | Custom roles, warehouse-scoped permissions, MFA/inactivity policies, operational preference/printing/email configuration and personal auth acceptance |
+| Security / backup / recovery | Partially implemented | Live staff/browser acceptance, upload/content validation expansion, provider/webhook security, actual backup/restore evidence and recovery rehearsal |
+| UX / search / performance | Partially implemented | Cross-record global search, reusable saved filters/bulk flows, full-page signed-in mobile/accessibility/performance acceptance |
+| Storefront readiness | Partially implemented | Approved public catalogue exists; CMS/customer/cart/checkout/payment/order/returns/review/enquiry contracts and authorized cutover remain incomplete |
+| Hosting / deployment | External authorization required | Current output targets Workers; Hostinger runtime adapter/build-output verification, secrets, callbacks/headers/caches and migration/rollback rehearsal before deployment |
+
+Genuine external inputs remain accountant approvals, real bank/contact/signature information, public-media configuration, authorized providers/seller/courier accounts, personal staff acceptance, hardware testing and backup-restore evidence. They do not block the independent implementation listed above. No production deployment or storefront modification is authorized.

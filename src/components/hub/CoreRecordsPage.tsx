@@ -17,6 +17,7 @@ import { recordInput, MATERIAL_CATEGORIES, MATERIAL_UNITS, type RecordKind, type
 import { listCoreRecords, saveCoreRecord } from "@/lib/core-records.functions";
 import { registerFields, registerPermissions, registerTitles, moneyFormValues } from "@/lib/registers";
 import { ReferenceSelect } from "./ReferenceSelect";
+import { CmsLifecyclePanel } from "./CmsLifecyclePanel";
 import { useDebounced } from "@/hooks/use-debounced";
 
 const fields = {
@@ -61,7 +62,7 @@ export function CoreRecordsPage({ kind, q, page, onSearch }: { kind: RecordKind;
   const title = kind in registerTitles ? registerTitles[kind as keyof typeof registerTitles] : kind === "products" ? "Products" : kind === "suppliers" ? "Suppliers" : kind === "materials" ? "Raw materials" : "Website content";
   const Icon = kind === "products" ? Package : Users;
   return <>
-    <PageHeader title={title} description={kind in registerTitles ? kind === "supplier_quotations" ? "Private quotations in the material’s recorded stock unit. Keep supplier fragrance names separate from commercial names. Compare like-for-like units; supplier links are not enabled." : "Private business register. Every save checks your permission and the latest revision." : kind === "products" ? "Private catalogue drafts. Variation approval and public catalogue publication are separate reviewed actions. Published records must be withdrawn before editing." : kind === "suppliers" ? "Private supplier records. Quotations and purchase orders are available separately." : kind === "materials" ? "Raw material and packaging register. Stock movements and warehouse balances are available separately; batches are not enabled yet." : "Private content drafts with revision history. Storefront publication is not enabled."} actions={<Button disabled={!configured || !create || editing !== null} onClick={() => open("new")}>{kind in registerTitles ? "Add record" : kind === "products" ? "Add product draft" : kind === "suppliers" ? "Add supplier" : kind === "materials" ? "Add material" : "Add content draft"}</Button>} />
+    <PageHeader title={title} description={kind in registerTitles ? kind === "supplier_quotations" ? "Private quotations in the material’s recorded stock unit. Keep supplier fragrance names separate from commercial names. Compare like-for-like units; supplier links are not enabled." : "Private business register. Every save checks your permission and the latest revision." : kind === "products" ? "Private catalogue drafts. Variation approval and public catalogue publication are separate reviewed actions. Published records must be withdrawn before editing." : kind === "suppliers" ? "Private supplier records. Quotations and purchase orders are available separately." : kind === "materials" ? "Raw material and packaging register. Stock movements and warehouse balances are available separately; batches are not enabled yet." : "Private content drafts, review, scheduling and full version recovery. Production storefront integration remains disabled."} actions={<Button disabled={!configured || !create || editing !== null} onClick={() => open("new")}>{kind in registerTitles ? "Add record" : kind === "products" ? "Add product draft" : kind === "suppliers" ? "Add supplier" : kind === "materials" ? "Add material" : "Add content draft"}</Button>} />
     <UnsavedChangesDialog dirty={dirty} description="Your unsaved record changes will be lost. Saved records will not be affected." />
     {editing !== null && <form className="space-y-4 rounded-lg border bg-card p-4" onSubmit={(e) => {
       e.preventDefault();
@@ -84,7 +85,8 @@ export function CoreRecordsPage({ kind, q, page, onSearch }: { kind: RecordKind;
       ...(kind === "expenses" ? [{key:"amount",label:"Amount (INR)",render:(row:CoreRow)=>`₹${row.values["amount_minor"]??""}`},{key:"date",label:"Expense date",render:(row:CoreRow)=>row.values["expense_date"]??""}] : kind === "warehouses" ? [{key:"code",label:"Code",render:(row:CoreRow)=>row.values["code"]??""}] : kind === "customers" ? [{key:"contact",label:"Contact",render:(row:CoreRow)=>`${row.values["email"]??""} ${row.values["phone"]??""}`}] : kind === "supplier_quotations" ? [{key:"price",label:"Price per stock unit (INR)",render:(row:CoreRow)=>`₹${row.values["unit_price_minor"]??""}`},{key:"original",label:"Original supplier name",render:(row:CoreRow)=>row.values["supplier_fragrance_name"]??""}] : []),
       { key: "status", label: "Status", render: (row) => row.status },
       { key: "revision", label: "Revision", render: (row) => row.revision },
-      { key: "actions", label: "Actions", render: (row) => <Button variant="outline" size="sm" disabled={!edit || editing !== null || row.status === "archived"} onClick={() => open(row)}>Edit {row.name}</Button> },
+      { key: "actions", label: "Actions", render: (row) => <Button variant="outline" size="sm" disabled={!edit || editing !== null || row.status === "archived" || (kind === "cms_entries" && row.status !== "draft")} onClick={() => open(row)}>Edit {row.name}</Button> },
     ]} />}
+    {kind === "cms_entries" && view && <CmsLifecyclePanel rows={list.data?.rows ?? []} />}
   </>;
 }

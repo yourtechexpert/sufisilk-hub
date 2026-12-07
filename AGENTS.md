@@ -71,3 +71,7 @@ use the editor.
 - Issued invoice snapshots and financial-year sequences are immutable; legal details must be supplied, and accounting credits do not alter payments. Why: traceable documents without invented compliance.
 - PDFs preserve text, reject unsupported glyphs and separate preparation from download clicks. Why: no truncation or lost browser activation.
 - Return receipt and QC precede sellable restock/refund entitlement; COD entries reconcile gross, fees and bank net. Why: avoid uninspected stock and simulated settlements.
+
+- WorkRecordsPage uses typed per-kind schemas mirrored by checked SQL guards and immutable prior versions; approval changes require a draft. Why: reusable private workflows must not bypass review or leak other domains.
+- Finished count posting compares balance revision, quantity and reservations; all finished list projections are inventory-authorized RPCs. Why: no stale overwrite or unrelated catalogue permission dependency.
+- Internal automation uses an hourly pg_cron dispatcher and durable transaction-locked queue with dedupe keys, bounded retries and sanitized retained failures. Why: jobs survive closed browsers without invented provider outcomes.

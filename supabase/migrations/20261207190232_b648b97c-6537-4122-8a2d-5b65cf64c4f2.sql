@@ -1,0 +1,17 @@
+CREATE FUNCTION hub_private.finished_inventory_page(p_kind text,p_q text,p_page integer) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE rows jsonb; total bigint; BEGIN
+IF NOT public.has_permission('inventory.view') THEN RAISE EXCEPTION 'Not authorized'; END IF;
+IF p_page IS NULL OR p_page NOT BETWEEN 0 AND 10000 OR p_kind NOT IN ('balances','counts','movements') OR length(coalesce(p_q,''))>100 THEN RAISE EXCEPTION 'Invalid page'; END IF;
+IF p_kind='balances' THEN
+SELECT count(*) INTO total FROM public.finished_balances b JOIN public.product_variations v ON v.id=b.variation_id WHERE v.sku ILIKE '%'||coalesce(p_q,'')||'%';
+SELECT coalesce(jsonb_agg(to_jsonb(t)),'[]') INTO rows FROM (SELECT b.id,b.variation_id,b.warehouse_id,v.sku,v.size,w.name AS warehouse,b.quantity,b.reserved,b.revision,''::text AS status,''::text AS reason,NULL::integer AS expected,b.created_at AS date FROM public.finished_balances b JOIN public.product_variations v ON v.id=b.variation_id JOIN public.warehouses w ON w.id=b.warehouse_id WHERE v.sku ILIKE '%'||coalesce(p_q,'')||'%' ORDER BY b.created_at DESC,b.id LIMIT 25 OFFSET p_page*25) t;
+ELSIF p_kind='counts' THEN
+SELECT count(*) INTO total FROM public.finished_stock_counts b JOIN public.product_variations v ON v.id=b.variation_id WHERE v.sku ILIKE '%'||coalesce(p_q,'')||'%';
+SELECT coalesce(jsonb_agg(to_jsonb(t)),'[]') INTO rows FROM (SELECT b.id,b.variation_id,b.warehouse_id,v.sku,v.size,w.name AS warehouse,b.counted_quantity AS quantity,b.expected_reserved AS reserved,b.revision,b.status,b.reason,b.expected_quantity AS expected,b.created_at AS date FROM public.finished_stock_counts b JOIN public.product_variations v ON v.id=b.variation_id JOIN public.warehouses w ON w.id=b.warehouse_id WHERE v.sku ILIKE '%'||coalesce(p_q,'')||'%' ORDER BY b.created_at DESC,b.id LIMIT 25 OFFSET p_page*25) t;
+ELSE
+SELECT count(*) INTO total FROM public.finished_movements b JOIN public.product_variations v ON v.id=b.variation_id WHERE v.sku ILIKE '%'||coalesce(p_q,'')||'%';
+SELECT coalesce(jsonb_agg(to_jsonb(t)),'[]') INTO rows FROM (SELECT b.id,b.variation_id,b.warehouse_id,v.sku,v.size,w.name AS warehouse,b.quantity,0::integer AS reserved,0::integer AS revision,''::text AS status,b.reason,NULL::integer AS expected,b.created_at AS date FROM public.finished_movements b JOIN public.product_variations v ON v.id=b.variation_id JOIN public.warehouses w ON w.id=b.warehouse_id WHERE v.sku ILIKE '%'||coalesce(p_q,'')||'%' ORDER BY b.created_at DESC,b.id LIMIT 25 OFFSET p_page*25) t;
+END IF;
+RETURN jsonb_build_object('rows',rows,'total',total); END $$;
+REVOKE ALL ON FUNCTION hub_private.finished_inventory_page(text,text,integer) FROM PUBLIC,anon; GRANT EXECUTE ON FUNCTION hub_private.finished_inventory_page(text,text,integer) TO authenticated;
+CREATE FUNCTION public.finished_inventory_page(p_kind text,p_q text,p_page integer) RETURNS jsonb LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT hub_private.finished_inventory_page(p_kind,p_q,p_page) $$;
+REVOKE ALL ON FUNCTION public.finished_inventory_page(text,text,integer) FROM PUBLIC,anon; GRANT EXECUTE ON FUNCTION public.finished_inventory_page(text,text,integer) TO authenticated;

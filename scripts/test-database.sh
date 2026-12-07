@@ -10,7 +10,13 @@ trap cleanup EXIT
 "${RUN[@]}" pg_ctl -D "$TEMP/data" -l "$TEMP/server.log" -o "-h '' -k $TEMP -p 55439" -w start >/dev/null
 PSQL=(psql -X -v ON_ERROR_STOP=1 -h "$TEMP" -p 55439 -U postgres)
 "${PSQL[@]}" -f "$ROOT/src/test/sql/bootstrap.sql" >/dev/null
-for f in "$ROOT"/supabase/migrations/*.sql; do "${PSQL[@]}" -f "$f" >/dev/null; done
+for f in "$ROOT"/supabase/migrations/*.sql; do
+  # Local PostgreSQL has no managed pg_cron module; bootstrap supplies its SQL API contract.
+  # Preserve authoritative migrations unchanged; omit only the extension-install line locally.
+  if rg -q '^CREATE EXTENSION IF NOT EXISTS pg_cron;$' "$f"; then
+    rg -v '^CREATE EXTENSION IF NOT EXISTS pg_cron;$' "$f" | "${PSQL[@]}" >/dev/null
+  else "${PSQL[@]}" -f "$f" >/dev/null; fi
+done
 "${PSQL[@]}" -f "$ROOT/src/test/sql/operations.sql"
 
 "${PSQL[@]}" -f "$ROOT/src/test/sql/manufacturing.sql"
@@ -39,3 +45,6 @@ echo "PASS: two concurrent orders cannot reserve the same finished unit"
 
 "${PSQL[@]}" -f "$ROOT/src/test/sql/sales-aftercare.sql"
 "${PSQL[@]}" -f "$ROOT/src/test/sql/business-gst.sql"
+
+"${PSQL[@]}" -f "$ROOT/src/test/sql/finished-work-cms.sql"
+"${PSQL[@]}" -f "$ROOT/src/test/sql/dashboard-automation.sql"

@@ -51,12 +51,95 @@ export type Database = {
         }
         Relationships: []
       }
+      automation_jobs: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      automation_runs: {
+        Row: {
+          affected_records: number
+          attempts: number
+          created_at: string
+          dedupe_key: string
+          duration_ms: number | null
+          error_code: string
+          error_history: NonNullable<Json>
+          finished_at: string | null
+          id: string
+          job_id: string
+          started_at: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          affected_records?: number
+          attempts?: number
+          created_at?: string
+          dedupe_key: string
+          duration_ms?: number | null
+          error_code?: string
+          error_history?: NonNullable<Json>
+          finished_at?: string | null
+          id?: string
+          job_id: string
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          affected_records?: number
+          attempts?: number
+          created_at?: string
+          dedupe_key?: string
+          duration_ms?: number | null
+          error_code?: string
+          error_history?: NonNullable<Json>
+          finished_at?: string | null
+          id?: string
+          job_id?: string
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_runs_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "automation_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_notifications: {
         Row: {
           audience_permission: string
           created_at: string
           entity: string
           entity_id: string
+          event_key: string | null
           id: string
           title: string
           updated_at: string
@@ -67,6 +150,7 @@ export type Database = {
           created_at?: string
           entity: string
           entity_id: string
+          event_key?: string | null
           id?: string
           title: string
           updated_at?: string
@@ -76,6 +160,7 @@ export type Database = {
           created_at?: string
           entity?: string
           entity_id?: string
+          event_key?: string | null
           id?: string
           title?: string
           updated_at?: string
@@ -203,38 +288,53 @@ export type Database = {
       }
       cms_entries: {
         Row: {
+          approval_reference: string
           body: string
           content_key: string
+          content_type: string
           created_at: string
           id: string
+          publish_at: string | null
           revision: number
+          sort_order: number
           source_content: NonNullable<Json>
           status: string
           title: string
           updated_at: string
+          visible: boolean
         }
         ComputedFields: never
         Insert: {
+          approval_reference?: string
           body?: string
           content_key: string
+          content_type?: string
           created_at?: string
           id?: string
+          publish_at?: string | null
           revision?: number
+          sort_order?: number
           source_content?: NonNullable<Json>
           status?: string
           title: string
           updated_at?: string
+          visible?: boolean
         }
         Update: {
+          approval_reference?: string
           body?: string
           content_key?: string
+          content_type?: string
           created_at?: string
           id?: string
+          publish_at?: string | null
           revision?: number
+          sort_order?: number
           source_content?: NonNullable<Json>
           status?: string
           title?: string
           updated_at?: string
+          visible?: boolean
         }
         Relationships: []
       }
@@ -515,6 +615,7 @@ export type Database = {
           id: string
           quantity: number
           reserved: number
+          revision: number
           updated_at: string
           variation_id: string
           warehouse_id: string
@@ -525,6 +626,7 @@ export type Database = {
           id?: string
           quantity?: number
           reserved?: number
+          revision?: number
           updated_at?: string
           variation_id: string
           warehouse_id: string
@@ -534,6 +636,7 @@ export type Database = {
           id?: string
           quantity?: number
           reserved?: number
+          revision?: number
           updated_at?: string
           variation_id?: string
           warehouse_id?: string
@@ -600,6 +703,67 @@ export type Database = {
           },
           {
             foreignKeyName: "finished_movements_warehouse_id_fkey"
+            columns: ["warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finished_stock_counts: {
+        Row: {
+          counted_quantity: number
+          created_at: string
+          expected_quantity: number
+          expected_reserved: number
+          expected_revision: number
+          id: string
+          reason: string
+          revision: number
+          status: string
+          updated_at: string
+          variation_id: string
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          counted_quantity: number
+          created_at?: string
+          expected_quantity: number
+          expected_reserved: number
+          expected_revision: number
+          id?: string
+          reason: string
+          revision?: number
+          status?: string
+          updated_at?: string
+          variation_id: string
+          warehouse_id: string
+        }
+        Update: {
+          counted_quantity?: number
+          created_at?: string
+          expected_quantity?: number
+          expected_reserved?: number
+          expected_revision?: number
+          id?: string
+          reason?: string
+          revision?: number
+          status?: string
+          updated_at?: string
+          variation_id?: string
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finished_stock_counts_variation_id_fkey"
+            columns: ["variation_id"]
+            isOneToOne: false
+            referencedRelation: "product_variations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "finished_stock_counts_warehouse_id_fkey"
             columns: ["warehouse_id"]
             isOneToOne: false
             referencedRelation: "warehouses"
@@ -2429,6 +2593,82 @@ export type Database = {
         }
         Relationships: []
       }
+      work_record_revisions: {
+        Row: {
+          actor_id: string
+          created_at: string
+          id: string
+          record_id: string
+          revision: number
+          snapshot: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          created_at?: string
+          id?: string
+          record_id: string
+          revision: number
+          snapshot: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          id?: string
+          record_id?: string
+          revision?: number
+          snapshot?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_record_revisions_record_id_fkey"
+            columns: ["record_id"]
+            isOneToOne: false
+            referencedRelation: "work_records"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      work_records: {
+        Row: {
+          actor_id: string
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+          kind: string
+          name: string
+          revision: number
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          created_at?: string
+          details: NonNullable<Json>
+          id?: string
+          kind: string
+          name: string
+          revision?: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          kind?: string
+          name?: string
+          revision?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       staff_members: {
@@ -2462,6 +2702,7 @@ export type Database = {
         Args: { p_role?: string; p_status?: string; p_user_id: string }
         Returns: undefined
       }
+      automation_action: { Args: { p: Json }; Returns: string }
       business_profile_read: { Args: Record<PropertyKey, never>; Returns: Json }
       business_profile_save: { Args: { p: Json }; Returns: undefined }
       business_summary: { Args: Record<PropertyKey, never>; Returns: Json }
@@ -2469,13 +2710,23 @@ export type Database = {
       catalogue_bulk_details: { Args: { p: Json }; Returns: Json }
       catalogue_export_audit: { Args: { p_ids: string[] }; Returns: undefined }
       catalogue_lifecycle: { Args: { p: Json }; Returns: string }
+      cms_action: { Args: { p: Json }; Returns: string }
       compare_supplier_quotes: {
         Args: { p_date: string; p_material: string; p_page?: number }
         Returns: Json
       }
       compliance_record: { Args: { p: Json }; Returns: string }
+      dashboard_activity: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
       document_action: { Args: { p: Json }; Returns: string }
       finance_summary: { Args: { p_from: string; p_to: string }; Returns: Json }
+      finished_inventory_page: {
+        Args: { p_kind: string; p_page: number; p_q: string }
+        Returns: Json
+      }
+      finished_stock_action: { Args: { p: Json }; Returns: string }
       finished_stock_page: {
         Args: { p_page?: number; p_q?: string }
         Returns: Json
@@ -2497,6 +2748,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      hub_finished_input_guard: { Args: { p: Json }; Returns: boolean }
       inventory_trace_action: { Args: { p: Json }; Returns: string }
       is_active_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       mark_notification_read: { Args: { p_id: string }; Returns: undefined }
@@ -2531,6 +2783,7 @@ export type Database = {
       save_product_draft: { Args: { p: Json }; Returns: string }
       save_register: { Args: { k: string; p: Json }; Returns: string }
       save_supplier: { Args: { p: Json }; Returns: string }
+      save_work_record: { Args: { p: Json }; Returns: string }
       stage_catalogue: {
         Args: { p_commit: string; p_rows: Json }
         Returns: number
@@ -2546,6 +2799,7 @@ export type Database = {
       }
       update_business_settings: { Args: { p: Json }; Returns: undefined }
       variation_action: { Args: { p: Json }; Returns: string }
+      work_permission: { Args: { k: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never
