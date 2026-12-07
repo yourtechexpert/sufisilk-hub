@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/hub/States";
 import { AccessGate } from "@/components/hub/AccessGate";
 import { pageHead } from "@/lib/page-head";
-import { connectionConfig } from "@/lib/supabase";
+import { useQuery } from "@tanstack/react-query";
+import { checkInfrastructure } from "@/lib/diagnostics";
+import { useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/_hub/admin/integrations")({
   head: () =>
@@ -52,7 +54,20 @@ const integrations = [
   ].map((name) => ({ name, category: "Marketing", status: "Disabled" })),
 ];
 function Integrations() {
-  const hydrated = useHydrated();
+  const { configured, session } = useAuth();
+  const health = useQuery({
+    queryKey: ["system-status", session?.user.id ?? null],
+    queryFn: checkInfrastructure,
+    enabled: configured,
+    staleTime: 60_000,
+  });
+  const live = (name: string) => {
+    const c = health.data?.checks.find((x) => x.name === name);
+    if (!configured) return "Unavailable";
+    if (health.isPending) return "Checking…";
+    if (!c) return "Check could not run";
+    return `${c.status === "verified" ? "Verified" : c.status === "blocked" ? "Unavailable" : "Not verified"} · ${c.detail}`;
+  };
   const [query, setQuery] = useState("");
   const rows = integrations.filter((i) =>
     `${i.name} ${i.category}`.toLowerCase().includes(query.toLowerCase()),
@@ -87,7 +102,11 @@ function Integrations() {
                 <p className="text-xs text-muted-foreground">{i.category}</p>
               </div>
               <Badge variant="secondary" className="max-w-full whitespace-normal text-right">
-                {i.name === "Existing SUFISILK database" && hydrated ? connectionConfig.message : i.status}
+                {i.name === "Existing SUFISILK database"
+                  ? live("Database connection")
+                  : i.name === "Storage"
+                    ? live("Storage access")
+                    : i.status}
               </Badge>
             </div>
           ))}

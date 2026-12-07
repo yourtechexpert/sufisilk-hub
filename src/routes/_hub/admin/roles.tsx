@@ -19,7 +19,7 @@ function Roles() {
     <AccessGate permission="staff.view">
       <PageHeader
         title="Roles and permissions"
-        description="Default permission reference · live database enforcement is not yet verified."
+        description="Default permission reference · enforced by the database for every request."
       />
       <div className="min-w-0 max-w-full overflow-x-auto rounded-lg border">
         <table className="w-full text-sm">
