@@ -110,3 +110,13 @@
 - `src/main.tsx` error: file does not exist in this TanStack Start project; stale template diagnostic.
 
 - 2026-12-07 continue-and-complete brief received (preserved in docs/phase5b-continue-requirements.md; full scope sections 1–12+ remain applicable). Reported `src/pages/NotFound.tsx(11,12)` TS2531 not applicable: no src/pages folder exists in this TanStack Start project. Replaced hardcoded dashboard status rows with live checks (auth getUser, DB query, 11 foundation tables reachable, get_my_staff, has_permission, RLS-gated audit read, storage buckets); System health uses the same checks. Previous health check queried a nonexistent `staff_members` table — fixed. Pending: owner sign-in/reset/2FA manual tests; auth redirect URLs (hub.sufisilk.com, preview, published) must be set in the Supabase dashboard Auth URL configuration; remaining modules (admin config pages, full catalogue, suppliers/quotations, purchasing, materials, manufacturing, costing, inventory, printing config) not yet built.
+
+## Update 2026-12-07 — Complete Operational Phase 5B brief
+- Brief preserved in `docs/phase5b-operational-requirements.md` (authoritative alongside earlier Phase 5B briefs).
+- Recurring `src/main.tsx` / `src/pages/*` diagnostics come from the editor's "fix this error" message template, not this TanStack Start project; no such files or imports exist. No suppression files created.
+- Added `materials` table + audited `save_material` RPC (inventory.view read, inventory.manage write, revision-checked); Raw materials page at /manufacturing/materials.
+- Storage: buckets `media` (private, images ≤10 MB, content.manage) and `private-documents` (private, PDF/images ≤20 MB, suppliers.manage). Workspace blocks public buckets, so storefront images will need signed URLs or the workspace setting changed.
+- Media Library at /website/media: upload (multi), search, preview via temporary links, delete with confirmation.
+- Tests: 69 passing (added material validation + live health check tests).
+- Supabase Auth URLs to add: Site URL https://hub.sufisilk.com; Redirect URLs https://hub.sufisilk.com/reset-password, https://context-keepsake-collective.lovable.app/reset-password, https://id-preview--daee8cd6-380a-4f50-a006-1991e9a4538d.lovable.app/reset-password, http://localhost:8080/reset-password.
+- Still pending: owner's personal sign-in/reset/sign-out tests; quotations, purchasing, stock ledger, formulations, production, costing, artwork, SEO, storefront integration.

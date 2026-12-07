@@ -35,7 +35,9 @@ export type NavItem = {
     | "/catalog/products"
     | "/purchasing/suppliers"
     | "/website/content"
-    | "/inventory/printing";
+    | "/inventory/printing"
+    | "/manufacturing/materials"
+    | "/website/media";
   phase?: string;
   permission?: Permission;
 };
@@ -113,7 +115,7 @@ export const NAV: NavGroup[] = [
       "Product formulations",
       "Production batches",
       "Manufacturing costs",
-    ].map((t) => f(t, "Phase 5B")),
+    ].map((t) => t === "Raw materials" ? { title: t, slug: "raw-materials", to: "/manufacturing/materials", permission: "inventory.view" } : f(t, "Phase 5B")),
   },
   {
     title: "Purchasing",
@@ -140,7 +142,7 @@ export const NAV: NavGroup[] = [
       "Media Library",
       "Branding",
       "SEO",
-    ].map((t) => t === "Pages" ? { title: t, slug: "pages", to: "/website/content", permission: "content.manage" } : f(t, "Phase 5B")),
+    ].map((t) => t === "Pages" ? { title: t, slug: "pages", to: "/website/content", permission: "content.manage" } : t === "Media Library" ? { title: t, slug: "media-library", to: "/website/media", permission: "content.manage" } : f(t, "Phase 5B")),
   },
   {
     title: "Marketing",

@@ -13,7 +13,7 @@ import { EmptyState, PageHeader } from "./States";
 import { UnsavedChangesDialog } from "./UnsavedChangesDialog";
 import { useAuth } from "@/lib/auth";
 import { can } from "@/lib/permissions";
-import { recordInput, type RecordKind, type CoreRow } from "@/lib/core-records";
+import { recordInput, MATERIAL_CATEGORIES, MATERIAL_UNITS, type RecordKind, type CoreRow } from "@/lib/core-records";
 import { listCoreRecords, saveCoreRecord } from "@/lib/core-records.functions";
 import { useDebounced } from "@/hooks/use-debounced";
 
@@ -21,7 +21,15 @@ const fields = {
   products: [["name", "Product name"], ["slug", "Product slug"], ["product_type", "Product type"], ["short_description", "Short description"], ["description", "Full description"]],
   suppliers: [["name", "Supplier name"], ["business_name", "Business name"], ["contact_person", "Contact person"], ["email", "Email"], ["phone", "Phone"], ["category", "Supplier category"], ["notes", "Internal notes"]],
   cms_entries: [["title", "Content title"], ["content_key", "Content key"], ["body", "Full content"]],
+  materials: [["name", "Material name"], ["category", "Material category"], ["unit", "Stock unit"], ["reorder_level", "Reorder level (in stock unit)"], ["notes", "Internal notes"]],
 } as const;
+const perms = {
+  products: ["catalog.view", "catalog.create", "catalog.edit"],
+  suppliers: ["suppliers.view", "suppliers.create", "suppliers.edit"],
+  cms_entries: ["content.manage", "content.manage", "content.manage"],
+  materials: ["inventory.view", "inventory.manage", "inventory.manage"],
+} as const;
+const choices: Record<string, readonly string[]> = { category: MATERIAL_CATEGORIES, unit: MATERIAL_UNITS };
 
 export function CoreRecordsPage({ kind, q, page, onSearch }: { kind: RecordKind; q: string; page: number; onSearch: (q: string, page: number) => void }) {
   const { staff, configured } = useAuth();
@@ -34,22 +42,22 @@ export function CoreRecordsPage({ kind, q, page, onSearch }: { kind: RecordKind;
   const [baseline, setBaseline] = useState("");
   const [error, setError] = useState<string | null>(null);
   const dirty = editing !== null && JSON.stringify(values) !== baseline;
-  const view = can(staff, kind === "products" ? "catalog.view" : kind === "suppliers" ? "suppliers.view" : "content.manage");
-  const create = can(staff, kind === "products" ? "catalog.create" : kind === "suppliers" ? "suppliers.create" : "content.manage");
-  const edit = can(staff, kind === "products" ? "catalog.edit" : kind === "suppliers" ? "suppliers.edit" : "content.manage");
+  const view = can(staff, perms[kind][0]);
+  const create = can(staff, perms[kind][1]);
+  const edit = can(staff, perms[kind][2]);
   const list = useQuery({ queryKey: ["core", kind, staff?.user_id, term, page], enabled: configured && view, queryFn: () => listFn({ data: { kind, q: term, page } }) });
   const save = useMutation({ mutationFn: saveFn, onSuccess: () => {
-    setEditing(null); setError(null); toast.success(kind === "products" ? "Product draft saved" : kind === "suppliers" ? "Supplier saved" : "Content draft saved");
+    setEditing(null); setError(null); toast.success(kind === "products" ? "Product draft saved" : kind === "suppliers" ? "Supplier saved" : kind === "materials" ? "Material saved" : "Content draft saved");
     void qc.invalidateQueries({ queryKey: ["core", kind] }); void qc.invalidateQueries({ queryKey: ["audit_logs"] });
   }, onError: (e) => setError(e.message) });
   function open(row: CoreRow | "new") {
-    const initial = row === "new" ? Object.fromEntries(fields[kind].map(([key]) => [key, key === "product_type" ? "perfume" : ""])) : row.values;
+    const initial = row === "new" ? Object.fromEntries(fields[kind].map(([key]) => [key, key === "product_type" ? "perfume" : key === "category" && kind === "materials" ? "fragrance_oil" : key === "unit" ? "g" : ""])) : row.values;
     setValues(initial); setBaseline(JSON.stringify(initial)); setEditing(row); setError(null);
   }
-  const title = kind === "products" ? "Products" : kind === "suppliers" ? "Suppliers" : "Website content";
+  const title = kind === "products" ? "Products" : kind === "suppliers" ? "Suppliers" : kind === "materials" ? "Raw materials" : "Website content";
   const Icon = kind === "products" ? Package : Users;
   return <>
-    <PageHeader title={title} description={kind === "products" ? "Private catalogue drafts. Publishing and commercial approvals are not enabled." : kind === "suppliers" ? "Private supplier records. Quotations and purchasing are not enabled yet." : "Private content drafts with revision history. Storefront publication is not enabled."} actions={<Button disabled={!configured || !create || editing !== null} onClick={() => open("new")}>{kind === "products" ? "Add product draft" : kind === "suppliers" ? "Add supplier" : "Add content draft"}</Button>} />
+    <PageHeader title={title} description={kind === "products" ? "Private catalogue drafts. Publishing and commercial approvals are not enabled." : kind === "suppliers" ? "Private supplier records. Quotations and purchasing are not enabled yet." : kind === "materials" ? "Raw material and packaging register. Stock quantities, batches and supplier prices are not enabled yet." : "Private content drafts with revision history. Storefront publication is not enabled."} actions={<Button disabled={!configured || !create || editing !== null} onClick={() => open("new")}>{kind === "products" ? "Add product draft" : kind === "suppliers" ? "Add supplier" : kind === "materials" ? "Add material" : "Add content draft"}</Button>} />
     <UnsavedChangesDialog dirty={dirty} description="Your unsaved record changes will be lost. Saved records will not be affected." />
     {editing !== null && <form className="space-y-4 rounded-lg border bg-card p-4" onSubmit={(e) => {
       e.preventDefault();
@@ -58,10 +66,10 @@ export function CoreRecordsPage({ kind, q, page, onSearch }: { kind: RecordKind;
       if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Check your details"); return; }
       setError(null); save.mutate({ data: parsed.data });
     }}>
-      <h2 className="font-semibold">{editing === "new" ? `New ${kind === "products" ? "product draft" : kind === "suppliers" ? "supplier" : "content draft"}` : "Edit record"}</h2>
+      <h2 className="font-semibold">{editing === "new" ? `New ${kind === "products" ? "product draft" : kind === "suppliers" ? "supplier" : kind === "materials" ? "material" : "content draft"}` : "Edit record"}</h2>
       <div className="grid gap-4 sm:grid-cols-2">{fields[kind].map(([key, label]) => <div key={key} className={key === "description" || key === "notes" || key === "body" ? "space-y-1.5 sm:col-span-2" : "space-y-1.5"}>
         <Label htmlFor={`record-${key}`}>{label}</Label>
-        {key === "description" || key === "notes" || key === "body" ? <Textarea id={`record-${key}`} value={values[key] ?? ""} disabled={save.isPending} onChange={(e) => setValues((v) => ({ ...v, [key]: e.target.value }))} /> : <Input id={`record-${key}`} value={values[key] ?? ""} disabled={save.isPending} onChange={(e) => setValues((v) => ({ ...v, [key]: e.target.value }))} />}
+        {key === "description" || key === "notes" || key === "body" ? <Textarea id={`record-${key}`} value={values[key] ?? ""} disabled={save.isPending} onChange={(e) => setValues((v) => ({ ...v, [key]: e.target.value }))} /> : (kind === "materials" && choices[key]) ? <select id={`record-${key}`} className="h-9 w-full rounded-md border bg-background px-3 text-sm" value={values[key] ?? ""} disabled={save.isPending} onChange={(e) => setValues((v) => ({ ...v, [key]: e.target.value }))}>{choices[key]?.map((c) => <option key={c} value={c}>{c.replace(/_/g, " ")}</option>)}</select> : <Input id={`record-${key}`} value={values[key] ?? ""} disabled={save.isPending} onChange={(e) => setValues((v) => ({ ...v, [key]: e.target.value }))} />}
       </div>)}</div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="flex flex-wrap gap-2"><Button disabled={save.isPending || !dirty}>{save.isPending ? "Saving…" : "Save record"}</Button><Button type="button" variant="outline" disabled={save.isPending} onClick={() => { if (!dirty || window.confirm("Discard unsaved record changes?")) setEditing(null); }}>Cancel</Button></div>

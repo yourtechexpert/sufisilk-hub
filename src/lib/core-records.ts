@@ -12,14 +12,22 @@ export const supplierSchema = z.object({
   category: z.string().max(100), notes: z.string().max(10000),
 });
 export const cmsDraftSchema = z.object({ id: z.uuid().optional(), revision: z.number().int().positive().optional(), title: z.string().min(1).max(160), content_key: z.string().regex(/^[a-z0-9][a-z0-9._/-]{0,179}$/), body: z.string().max(100000) });
+export const MATERIAL_CATEGORIES = ["fragrance_oil","perfume_base","alcohol","carrier_oil","bottle","cap","sprayer","roll_on","uv_sticker","non_uv_sticker","box","seal","shipping","consumable"] as const;
+export const MATERIAL_UNITS = ["kg","g","l","ml","pcs","pack","box"] as const;
+/** Units stay as recorded: weight and volume are never converted into each other here. */
+export const materialSchema = z.object({
+  ...base, category: z.enum(MATERIAL_CATEGORIES, { message: "Choose a listed category" }), unit: z.enum(MATERIAL_UNITS, { message: "Unit must be kg, g, l, ml, pcs, pack or box" }),
+  reorder_level: z.string().regex(/^([0-9]{1,9}(\.[0-9]{1,3})?)?$/, "Reorder level must be a number with up to 3 decimals"), notes: z.string().max(10000),
+});
 export const recordInput = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("products"), record: productDraftSchema }),
   z.object({ kind: z.literal("suppliers"), record: supplierSchema }),
   z.object({ kind: z.literal("cms_entries"), record: cmsDraftSchema }),
+  z.object({ kind: z.literal("materials"), record: materialSchema }),
 ]);
-export type RecordKind = "products" | "suppliers" | "cms_entries";
+export type RecordKind = "products" | "suppliers" | "cms_entries" | "materials";
 export type CoreRow = { id: string; name: string; revision: number; status: string; values: Record<string, string> };
-export const listInput = z.object({ kind: z.enum(["products", "suppliers", "cms_entries"]), q: z.string().max(100).default(""), page: z.number().int().min(0).max(10000).default(0) });
+export const listInput = z.object({ kind: z.enum(["products", "suppliers", "cms_entries", "materials"]), q: z.string().max(100).default(""), page: z.number().int().min(0).max(10000).default(0) });
 export function recordSearch(s: Record<string, unknown>) {
   return { q: typeof s["q"] === "string" ? s["q"] : "", page: typeof s["page"] === "number" && Number.isFinite(s["page"]) ? Math.max(0, Math.min(10000, Math.floor(s["page"]))) : 0 };
 }
