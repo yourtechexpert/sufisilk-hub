@@ -35,8 +35,8 @@ use the editor.
 
 - Backend is the existing external Supabase project `pbgenliimnwzltvdzirt`; never enable Lovable Cloud or create another project. Why: one shared DB with the storefront.
 - Permissions are enforced in the DB (RLS + `has_permission()` + checked RPCs); `src/lib/permissions.ts` only mirrors it for UI. Keep both in sync. Why: hidden nav is not security.
-- Client writes go through security-definer RPCs that log to `audit_logs`; no direct insert/update policies. Why: audited, validated admin changes.
-- SQL lives in `database/migrations/` until the external project is connected and inspected. Why: no migration may run before schema inspection.
+- Public invoker RPCs delegate to checked private-schema definer implementations and log to `audit_logs`; no direct client write policies. Why: authorized audited writes without exposed elevated implementations.
+- Applied SQL history lives only in tool-managed `supabase/migrations/`; `database/migrations/` is an unapplied historical draft. Why: one authoritative shared migration history.
 - Future modules live only in `src/lib/nav.ts` without `to`; they render the "not yet available" page. Never fake functionality or data.
 - Design: neutral admin palette with plum/gold brand tokens (`brand-plum`, `brand-gold`) in src/styles.css; Inter + Cormorant Garamond wordmark.
 - Keep chat.md, roadmap.md and README.md current after each task.
@@ -54,3 +54,7 @@ use the editor.
 - Render connection-dependent presentation only after hydration with a stable loading state. Why: browser configuration may differ from SSR configuration and must not cause mismatched first renders.
 - BarcodePrinting is an independent manual Code 128 tool; approved record lookups/assignments remain database-authorized work. Why: printing an identifier neither proves uniqueness nor grants business access.
 - Keep exact material conversions/costing and explicit public catalogue projections in client-safe pure modules. Why: domain tests can run before schema approval, while public responses never spread private fields.
+
+- Use the generated Supabase browser client for both UI sessions and server-function bearer attachment. Why: one session prevents authenticated RPC mismatch.
+- Core draft modules share CoreRecordsPage and typed schemas/functions, with bounded reads and expected-revision writes. Why: consistent forms and no silent overwrites.
+- Keep storefront source snapshots under docs/migration, never imported into runtime; reconciliation preserves source identifiers/text but never approves source prices or generated stock. Why: safe reviewed migration, not a second authoritative catalogue.

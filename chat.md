@@ -36,17 +36,27 @@
 
 ## Pending / next
 
-1. **WAITING ON OWNER CONFIRMATION:** External Supabase is now connected in the editor. Read-only inspection on 2026-12-07 returned zero public business tables, only `rls_auto_enable()`. Confirm this is the intended shared storefront database before migrations; browser connectivity, authentication and DB security remain unverified.
-2. Then: inspect live schema, avoid duplicates, adapt + apply migration, point `src/lib/supabase.ts` at the connected client config, disable open sign-ups, verify owner login, run auth security checks.
+1. **ARCHITECTURE VERIFIED (2026-12-07):** GitHub HEAD and the storefront snapshot match `6b2bc2fbcbf70d0b539c5f7394db6a3261519e6d`. Storefront catalogue/CMS use static files, shopping state uses browser storage, and no other business database is implemented. The already connected `pbgenliimnwzltvdzirt` is now the centralized database; additive foundation/catalogue staging migrations applied. Full authenticated security acceptance remains pending.
+2. **OWNER ACCESS PENDING:** Read-only check found no verified intended-owner account and no owner role. Owner must invite/verify their account before controlled provisioning and live workflow checks. Public signup settings, recovery/email configuration and isolated acceptance environment remain unverified. No password or automatic owner grant was created.
 3. The latest Phase 5B brief authorizes maximum safe Phase 5B work now, superseding the previous stop-before-5B instruction; Phase 6 remains prohibited until Phase 5B review/acceptance.
 
-## Current request — 2026-12-07
+## Earlier request — 2026-12-07
 
 - Full 1,428-line Phase 5B brief: `SUFISILK_Business_Hub_-_Phase_5B_Complete_Core_pasted.md`; preserve verbatim in `docs/phase5b-requirements.md`.
 - Consolidated roadmap: Phase 5A foundations, Phase 5B complete core operations including catalogue migration, Phase 6 sales/fulfillment/marketplaces/business management, Phase 7 security/testing/launch. Previous 5C/5D/7B/8 references are historical.
 - Final intended commercial collection is 30 perfumes, 10 attars and gift sets/combos; 48 products/103 variations is a historical migration baseline, not the final catalogue. No invented names/prices or automatic deletions/publication.
 - Reported `src/pages/NotFound.tsx(9,8): clsx is possibly null`: that route does not exist; current build is OK, `clsx` is a direct typed package import. Investigate current signals without inventing that file.
 - Actual telemetry reports server/client configuration text hydration mismatch. Independent work targets stable first render, barcode/label tools and exact unit/cost/public projection contracts while database changes wait for confirmation.
+
+## Current request — 2026-12-07, centralized architecture
+
+- User authorizes the existing connected project as the single Hub/storefront database if storefront inspection finds no other business database. Stop/report if another exists; never create a replacement backend.
+- Verified the actual GitHub storefront HEAD matches the accessible snapshot. No other implemented database was found; storefront remains unchanged.
+- Applied separate staff roles/permissions, controlled provisioning, audited RPCs, private products/variations/suppliers/CMS and source staging. Shared generated browser client and server-function authorization attachment; 14 required roles plus legacy Content Manager.
+- Draft product/supplier/CMS screens and staff invitation flow added; authenticated execution is not verified without an authorized account. No email invitation sent by this turn.
+- Preserved full storefront source in docs/migration/storefront-source.json: 48 products, 103 variations, 17 collection configs, 4 registered assets, 10 CMS groups, 63 full source files. Reconciliation forbids publication/price approval/stock import. Zero business records imported.
+- Reported React.variant in src/pages/Index.tsx: path absent, no such type used. Current button/badge/toggle/sidebar variant types use component-specific VariantProps; current compilation is clean.
+- Detailed architecture/security/source/recovery evidence: docs/migration/architecture-verification.md. Complete Phase 5B remains incomplete; full procurement/manufacturing/inventory/media/publication/notifications/API integration still needs implementation and acceptance.
 
 ## Errors / bugs
 
@@ -81,6 +91,8 @@
 - Never shorten customer-provided content.
 
 ## Change history
+
+- 2026-12-07 centralized checkpoint: verified GitHub/snapshot provenance and static storefront data architecture; applied shared foundation and private draft/staging migrations with RLS/grants. No other backend or storefront edit. Added typed product/supplier/CMS draft forms, shared authenticated client and guarded invitation code; invitations/owner login not exercised. Preserved full source/reconciliation, imported zero business records. All 63 tests and 22 live anonymous boundary checks pass; latest compilation OK; signed-out browser boundaries pass without page errors. No verified intended-owner account/owner role; all 32 full business workflow steps remain unverified and full operational modules remain incomplete. chat.md, roadmap, README, architecture/rules and reports updated. Two pre-existing RLS-trigger warnings remain; new function-exposure warnings resolved.
 
 - 2026-12-07: Read/preserved the full Phase 5B brief and revised consolidated roadmap. External project configuration matches the approved ref and publishable-key format; read-only SQL succeeded, returning zero public tables/grants/policies and zero storage buckets. Owner confirmation of this empty shared database is pending; no migration/data/storage/auth configuration change, new backend, production storefront change or Phase 6 work occurred. Added manual Code 128 printing route/tool, SVG downloads, physical-size bounds and stale-preview invalidation; pure exact material-density/unit/cost helpers and public product allowlist. Removed obsolete in-app phase labels and fixed actual configuration-dependent hydration by stable loading/first render. The reported nonexistent NotFound/nullable-clsx diagnostic was not reproduced; null regression passes. All 50 tests pass (previous 37 retained); latest harness build OK. Browser checks at nine widths redirect dashboard/printing to sign-in, with no overflow or console/page errors. Independent generated SVG digitally decodes correctly. Staff-authenticated printing UI, physical printer/scanner, live authentication/permissions/storage and all mandatory business workflows remain unverified/blocked. Updated README, roadmap, AGENTS and this file; details and remaining tasks in docs/phase5b-report.md.
 - 2026-12-06: Independent continuation complete for local CSV bulk checks, selection across pages, unsaved-preview navigation protection and exact INR/paise reusable primitives. Updated shared table, buttons/header/banner/auth layout, import validator/page, dashboard auth status, added controls/helpers/tests and technical handoff; README, owner guide, acceptance report, roadmap and AGENTS updated. 37/37 tests pass, latest harness build OK, real local CSV browser flows pass, zero page errors, 36 width checks and 12 200% text checks without whole-page overflow. No DB/security/owner acceptance, performance score or full WCAG claim; no migration or storefront changes. Existing project authorization remains the blocker; Phase 5B not started.

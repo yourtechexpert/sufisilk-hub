@@ -1,6 +1,7 @@
 import { pageHead } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { Users } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -31,6 +32,9 @@ import { useAuth, type StaffProfile } from "@/lib/auth";
 import { can, ROLE_LABELS, ROLES, type Role, type StaffStatus } from "@/lib/permissions";
 import { useDebounced } from "@/hooks/use-debounced";
 import { searchTerm } from "@/lib/query-filters";
+import { inviteStaff } from "@/lib/staff-invitations.functions";
+import { invitationSchema } from "@/lib/staff-invitations";
+import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/_hub/admin/staff")({
   head: () => pageHead("Staff", "Private SUFISILK staff account and role administration."),
@@ -51,6 +55,16 @@ function Staff() {
   const [pending, setPending] = useState<Change | null>(null);
   const allowed = can(me, "staff.view");
   const manage = can(me, "staff.manage");
+  const manageRoles = can(me, "roles.manage");
+  const [showInvite, setShowInvite] = useState(false);
+  const [inviteError, setInviteError] = useState<string | null>(null);
+  const invitationFn = useServerFn(inviteStaff);
+  const invitation = useMutation({ mutationFn: invitationFn, onSuccess: (result) => {
+    if (!result.registered) { setInviteError(result.message); return; }
+    toast.success(result.message); setShowInvite(false); setInviteError(null);
+    void qc.invalidateQueries({ queryKey: ["staff_members"] });
+    void qc.invalidateQueries({ queryKey: ["audit_logs"] });
+  }, onError: (error) => setInviteError(error.message) });
   const list = useQuery({
     queryKey: ["staff_members", me?.user_id, term, roleFilter, statusFilter, sort, page],
     enabled: configured && allowed,
@@ -103,7 +117,24 @@ function Staff() {
   };
   return (
     <>
-      <PageHeader title="Staff" description="Staff accounts, roles and account status" />
+      <PageHeader title="Staff" description="Staff accounts, roles and account status" actions={<Button disabled={!configured || !manage} onClick={() => setShowInvite(true)}>Invite staff</Button>} />
+      {showInvite && <form className="space-y-3 rounded-lg border bg-card p-4" onSubmit={(event) => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        const parsed = invitationSchema.safeParse({ email: form.get("invite-email"), role: form.get("invite-role") });
+        if (!parsed.success) { setInviteError(parsed.error.issues[0]?.message ?? "Check invitation details"); return; }
+        setInviteError(null); invitation.mutate({ data: parsed.data });
+      }}>
+        <h2 className="font-semibold">Invite a staff member</h2>
+        <p className="text-sm text-muted-foreground">An invitation email will be sent. Access stays inactive until email verification and authorized activation.</p>
+        <Label htmlFor="invite-email">Staff email</Label><Input id="invite-email" name="invite-email" type="email" required disabled={invitation.isPending} />
+        <Label htmlFor="invite-role">Invitation role</Label>
+        <select id="invite-role" name="invite-role" defaultValue="viewer" disabled={invitation.isPending} className="w-full rounded-md border bg-background p-2 text-sm">
+          {ROLES.filter((role) => role !== "super_admin" && (manageRoles || role === "viewer")).map((role) => <option key={role} value={role}>{ROLE_LABELS[role]}</option>)}
+        </select>
+        {inviteError && <p role="alert" className="text-sm text-destructive">{inviteError}</p>}
+        <div className="flex flex-wrap gap-2"><Button disabled={invitation.isPending}>{invitation.isPending ? "Sending invitation…" : "Send invitation"}</Button><Button type="button" variant="outline" disabled={invitation.isPending} onClick={() => setShowInvite(false)}>Cancel invitation</Button></div>
+      </form>}
       <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         <Input
           aria-label="Search staff"
@@ -203,7 +234,7 @@ function Staff() {
               key: "role",
               label: "Role",
               render: (s: StaffProfile) =>
-                manage && s.user_id !== me?.user_id && s.role !== "super_admin" ? (
+                manageRoles && s.user_id !== me?.user_id && s.role !== "super_admin" ? (
                   <Select
                     value={s.role ?? ""}
                     disabled={update.isPending}

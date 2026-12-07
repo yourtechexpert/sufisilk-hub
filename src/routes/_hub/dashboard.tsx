@@ -55,7 +55,7 @@ function Dashboard() {
             value={configured ? (session ? "Signed in · staff access checked separately" : "Not verified") : "Unavailable"}
             tone={session ? "ok" : "off"}
           />
-          <StatusRow label="Foundation migration" value="Pending review" tone="warn" />
+          <StatusRow label="Foundation migration" value="Applied · live acceptance pending" tone="warn" />
         </Section>
         <Section title="Product overview" icon={Package}>
           <EmptyState icon={Package} title="Catalog not migrated">

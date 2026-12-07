@@ -14,6 +14,7 @@ import { getSupabase, isSupabaseConfigured } from "./supabase";
 import { useQueryClient } from "@tanstack/react-query";
 import { resetDestination } from "./validation";
 import type { Role, StaffStatus } from "./permissions";
+import { parseStaffProfile } from "./staff-profile";
 
 export type StaffProfile = {
   user_id: string;
@@ -21,6 +22,7 @@ export type StaffProfile = {
   full_name: string | null;
   role: Role | null;
   status: StaffStatus;
+  permissions?: string[];
 };
 
 type AuthState = {
@@ -60,15 +62,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10000);
     try {
-      const { data, error } = await sb
-        .from("staff_members")
-        .select("user_id,email,full_name,role,status")
-        .eq("user_id", s.user.id)
-        .abortSignal(controller.signal)
-        .maybeSingle();
+      const { data, error } = await sb.rpc("get_my_staff").abortSignal(controller.signal);
       if (request !== generation.current) return;
       setStaffError(error ? "Your staff profile could not be loaded." : null);
-      setStaff(error ? null : (data as StaffProfile | null));
+      setStaff(error || !data ? null : parseStaffProfile(data));
     } catch {
       if (request === generation.current) {
         setStaff(null);
@@ -142,6 +139,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut: async () => {
         const sb = getSupabase();
         if (!sb) return;
+        await queryClient.cancelQueries();
+        queryClient.clear();
         const { error } = await sb.auth.signOut();
         if (error) throw new Error("Sign-out did not complete. Try again.");
         generation.current++;

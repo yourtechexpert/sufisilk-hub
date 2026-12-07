@@ -26,7 +26,10 @@ import { Route as HubAdminIntegrationsRouteImport } from './routes/_hub/admin/in
 import { Route as HubAdminRolesRouteImport } from './routes/_hub/admin/roles'
 import { Route as HubAdminSecurityRouteImport } from './routes/_hub/admin/security'
 import { Route as HubAdminStaffRouteImport } from './routes/_hub/admin/staff'
+import { Route as HubCatalogProductsRouteImport } from './routes/_hub/catalog/products'
 import { Route as HubInventoryPrintingRouteImport } from './routes/_hub/inventory/printing'
+import { Route as HubPurchasingSuppliersRouteImport } from './routes/_hub/purchasing/suppliers'
+import { Route as HubWebsiteContentRouteImport } from './routes/_hub/website/content'
 import { Route as HubMSectionPageRouteImport } from './routes/_hub/m/$section/$page'
 
 const IndexRoute = IndexRouteImport.update({
@@ -113,9 +116,24 @@ const HubAdminStaffRoute = HubAdminStaffRouteImport.update({
   path: '/admin/staff',
   getParentRoute: () => HubRoute,
 } as any)
+const HubCatalogProductsRoute = HubCatalogProductsRouteImport.update({
+  id: '/catalog/products',
+  path: '/catalog/products',
+  getParentRoute: () => HubRoute,
+} as any)
 const HubInventoryPrintingRoute = HubInventoryPrintingRouteImport.update({
   id: '/inventory/printing',
   path: '/inventory/printing',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubPurchasingSuppliersRoute = HubPurchasingSuppliersRouteImport.update({
+  id: '/purchasing/suppliers',
+  path: '/purchasing/suppliers',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubWebsiteContentRoute = HubWebsiteContentRouteImport.update({
+  id: '/website/content',
+  path: '/website/content',
   getParentRoute: () => HubRoute,
 } as any)
 const HubMSectionPageRoute = HubMSectionPageRouteImport.update({
@@ -141,7 +159,10 @@ export interface FileRoutesByFullPath {
   '/admin/roles': typeof HubAdminRolesRoute
   '/admin/security': typeof HubAdminSecurityRoute
   '/admin/staff': typeof HubAdminStaffRoute
+  '/catalog/products': typeof HubCatalogProductsRoute
   '/inventory/printing': typeof HubInventoryPrintingRoute
+  '/purchasing/suppliers': typeof HubPurchasingSuppliersRoute
+  '/website/content': typeof HubWebsiteContentRoute
   '/m/$section/$page': typeof HubMSectionPageRoute
 }
 export interface FileRoutesByTo {
@@ -161,7 +182,10 @@ export interface FileRoutesByTo {
   '/admin/roles': typeof HubAdminRolesRoute
   '/admin/security': typeof HubAdminSecurityRoute
   '/admin/staff': typeof HubAdminStaffRoute
+  '/catalog/products': typeof HubCatalogProductsRoute
   '/inventory/printing': typeof HubInventoryPrintingRoute
+  '/purchasing/suppliers': typeof HubPurchasingSuppliersRoute
+  '/website/content': typeof HubWebsiteContentRoute
   '/m/$section/$page': typeof HubMSectionPageRoute
 }
 export interface FileRoutesById {
@@ -183,7 +207,10 @@ export interface FileRoutesById {
   '/_hub/admin/roles': typeof HubAdminRolesRoute
   '/_hub/admin/security': typeof HubAdminSecurityRoute
   '/_hub/admin/staff': typeof HubAdminStaffRoute
+  '/_hub/catalog/products': typeof HubCatalogProductsRoute
   '/_hub/inventory/printing': typeof HubInventoryPrintingRoute
+  '/_hub/purchasing/suppliers': typeof HubPurchasingSuppliersRoute
+  '/_hub/website/content': typeof HubWebsiteContentRoute
   '/_hub/m/$section/$page': typeof HubMSectionPageRoute
 }
 export interface FileRouteTypes {
@@ -205,7 +232,10 @@ export interface FileRouteTypes {
     | '/admin/roles'
     | '/admin/security'
     | '/admin/staff'
+    | '/catalog/products'
     | '/inventory/printing'
+    | '/purchasing/suppliers'
+    | '/website/content'
     | '/m/$section/$page'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -225,7 +255,10 @@ export interface FileRouteTypes {
     | '/admin/roles'
     | '/admin/security'
     | '/admin/staff'
+    | '/catalog/products'
     | '/inventory/printing'
+    | '/purchasing/suppliers'
+    | '/website/content'
     | '/m/$section/$page'
   id:
     | '__root__'
@@ -246,7 +279,10 @@ export interface FileRouteTypes {
     | '/_hub/admin/roles'
     | '/_hub/admin/security'
     | '/_hub/admin/staff'
+    | '/_hub/catalog/products'
     | '/_hub/inventory/printing'
+    | '/_hub/purchasing/suppliers'
+    | '/_hub/website/content'
     | '/_hub/m/$section/$page'
   fileRoutesById: FileRoutesById
 }
@@ -379,11 +415,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HubAdminStaffRouteImport
       parentRoute: typeof HubRoute
     }
+    '/_hub/catalog/products': {
+      id: '/_hub/catalog/products'
+      path: '/catalog/products'
+      fullPath: '/catalog/products'
+      preLoaderRoute: typeof HubCatalogProductsRouteImport
+      parentRoute: typeof HubRoute
+    }
     '/_hub/inventory/printing': {
       id: '/_hub/inventory/printing'
       path: '/inventory/printing'
       fullPath: '/inventory/printing'
       preLoaderRoute: typeof HubInventoryPrintingRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/purchasing/suppliers': {
+      id: '/_hub/purchasing/suppliers'
+      path: '/purchasing/suppliers'
+      fullPath: '/purchasing/suppliers'
+      preLoaderRoute: typeof HubPurchasingSuppliersRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/website/content': {
+      id: '/_hub/website/content'
+      path: '/website/content'
+      fullPath: '/website/content'
+      preLoaderRoute: typeof HubWebsiteContentRouteImport
       parentRoute: typeof HubRoute
     }
     '/_hub/m/$section/$page': {
@@ -409,7 +466,10 @@ interface HubRouteChildren {
   HubAdminRolesRoute: typeof HubAdminRolesRoute
   HubAdminSecurityRoute: typeof HubAdminSecurityRoute
   HubAdminStaffRoute: typeof HubAdminStaffRoute
+  HubCatalogProductsRoute: typeof HubCatalogProductsRoute
   HubInventoryPrintingRoute: typeof HubInventoryPrintingRoute
+  HubPurchasingSuppliersRoute: typeof HubPurchasingSuppliersRoute
+  HubWebsiteContentRoute: typeof HubWebsiteContentRoute
   HubMSectionPageRoute: typeof HubMSectionPageRoute
 }
 
@@ -426,7 +486,10 @@ const HubRouteChildren: HubRouteChildren = {
   HubAdminRolesRoute: HubAdminRolesRoute,
   HubAdminSecurityRoute: HubAdminSecurityRoute,
   HubAdminStaffRoute: HubAdminStaffRoute,
+  HubCatalogProductsRoute: HubCatalogProductsRoute,
   HubInventoryPrintingRoute: HubInventoryPrintingRoute,
+  HubPurchasingSuppliersRoute: HubPurchasingSuppliersRoute,
+  HubWebsiteContentRoute: HubWebsiteContentRoute,
   HubMSectionPageRoute: HubMSectionPageRoute,
 }
 

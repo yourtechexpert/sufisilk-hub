@@ -32,6 +32,9 @@ export type NavItem = {
     | "/admin/security"
     | "/admin/backup"
     | "/admin/imports"
+    | "/catalog/products"
+    | "/purchasing/suppliers"
+    | "/website/content"
     | "/inventory/printing";
   phase?: string;
   permission?: Permission;
@@ -84,7 +87,7 @@ export const NAV: NavGroup[] = [
       "Fragrance notes",
       "Attributes",
       "Bundles and gift sets",
-    ].map((t) => f(t, "Phase 5B")),
+    ].map((t) => t === "All products" ? { title: t, slug: "all-products", to: "/catalog/products", permission: "catalog.view" } : f(t, "Phase 5B")),
   },
   {
     title: "Inventory",
@@ -117,7 +120,7 @@ export const NAV: NavGroup[] = [
     slug: "purchasing",
     icon: Truck,
     items: ["Suppliers", "Purchase orders", "Purchase records", "Supplier payments"].map((t) =>
-      f(t, "Phase 5B"),
+      t === "Suppliers" ? { title: t, slug: "suppliers", to: "/purchasing/suppliers", permission: "suppliers.view" } : f(t, "Phase 5B"),
     ),
   },
   {
@@ -137,7 +140,7 @@ export const NAV: NavGroup[] = [
       "Media Library",
       "Branding",
       "SEO",
-    ].map((t) => f(t, "Phase 5B")),
+    ].map((t) => t === "Pages" ? { title: t, slug: "pages", to: "/website/content", permission: "content.manage" } : f(t, "Phase 5B")),
   },
   {
     title: "Marketing",

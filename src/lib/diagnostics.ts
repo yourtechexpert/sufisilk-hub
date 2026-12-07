@@ -53,7 +53,7 @@ export async function checkInfrastructure(): Promise<DiagnosticResult> {
     {
       name: "Migration status",
       status: "unknown",
-      detail: "Live schema has not been inspected; draft not applied",
+      detail: "Centralized foundation and draft catalogue migrations applied; authenticated acceptance pending",
     },
     {
       name: "Storage access",
@@ -69,7 +69,7 @@ export async function checkInfrastructure(): Promise<DiagnosticResult> {
     {
       name: "Security advisors",
       status: "unknown",
-      detail: "Awaiting authorized database inspection",
+      detail: "Schema and policies inspected; role-based session acceptance pending",
     },
   );
   return { checkedAt: new Date().toISOString(), checks };

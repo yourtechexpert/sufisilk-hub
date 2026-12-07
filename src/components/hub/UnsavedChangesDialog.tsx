@@ -5,7 +5,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 
-export function UnsavedChangesDialog({ dirty }: { dirty: boolean }) {
+export function UnsavedChangesDialog({ dirty, description = "Your file preview and column choices will be lost. Nothing has been saved to the database." }: { dirty: boolean; description?: string }) {
   const blocker = useBlocker({
     shouldBlockFn: () => dirty,
     enableBeforeUnload: dirty,
@@ -18,7 +18,7 @@ export function UnsavedChangesDialog({ dirty }: { dirty: boolean }) {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Discard unsaved work?</AlertDialogTitle>
-          <AlertDialogDescription>Your file preview and column choices will be lost. Nothing has been saved to the database.</AlertDialogDescription>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={() => { if (blocker.status === "blocked") blocker.reset(); }}>Keep working</AlertDialogCancel>

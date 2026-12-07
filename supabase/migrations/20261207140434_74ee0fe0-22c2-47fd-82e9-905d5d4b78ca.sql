@@ -1,0 +1,18 @@
+CREATE SCHEMA hub_private;
+REVOKE ALL ON SCHEMA hub_private FROM PUBLIC,anon;
+GRANT USAGE ON SCHEMA hub_private TO authenticated,service_role;
+ALTER FUNCTION public.is_active_staff() SET SCHEMA hub_private;
+ALTER FUNCTION public.has_role(uuid,text) SET SCHEMA hub_private;
+ALTER FUNCTION public.has_permission(text) SET SCHEMA hub_private;
+ALTER FUNCTION public.get_my_staff() SET SCHEMA hub_private;
+ALTER FUNCTION public.admin_update_staff(uuid,text,text) SET SCHEMA hub_private;
+ALTER FUNCTION public.update_business_settings(jsonb) SET SCHEMA hub_private;
+CREATE FUNCTION public.is_active_staff() RETURNS boolean LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public AS $$ SELECT hub_private.is_active_staff() $$;
+CREATE FUNCTION public.has_role(_user_id uuid,_role text) RETURNS boolean LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public AS $$ SELECT hub_private.has_role(_user_id,_role) $$;
+CREATE FUNCTION public.has_permission(p_permission text) RETURNS boolean LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public AS $$ SELECT hub_private.has_permission(p_permission) $$;
+CREATE FUNCTION public.get_my_staff() RETURNS jsonb LANGUAGE sql STABLE SECURITY INVOKER SET search_path=public AS $$ SELECT hub_private.get_my_staff() $$;
+CREATE FUNCTION public.admin_update_staff(p_user_id uuid,p_role text DEFAULT NULL,p_status text DEFAULT NULL) RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT hub_private.admin_update_staff(p_user_id,p_role,p_status) $$;
+CREATE FUNCTION public.update_business_settings(p jsonb) RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path=public AS $$ SELECT hub_private.update_business_settings(p) $$;
+REVOKE ALL ON FUNCTION public.is_active_staff(),public.has_role(uuid,text),public.has_permission(text),public.get_my_staff(),public.admin_update_staff(uuid,text,text),public.update_business_settings(jsonb) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.is_active_staff(),public.has_role(uuid,text),public.has_permission(text),public.get_my_staff(),public.admin_update_staff(uuid,text,text),public.update_business_settings(jsonb) TO authenticated,service_role;
+REVOKE ALL ON FUNCTION public.hub_audit(text,text,text,jsonb),public.provision_initial_owner(uuid) FROM PUBLIC,anon,authenticated;

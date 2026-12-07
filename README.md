@@ -8,7 +8,7 @@ Stack: TanStack Start (React 19, TanStack Router/Query), Tailwind CSS v4, shadcn
 
 Phase 5B independent preparation is underway; Phase 5A live acceptance remains incomplete — see `roadmap.md` and `chat.md`. The editor is connected to the approved external project; a configured browser requires staff sign-in. Setup mode remains available only when configuration is absent/invalid.
 **Not production-complete.** The expanded brief is preserved in `docs/phase5a-requirements.md`; verified results and limitations are in `docs/phase5a-acceptance.md`, and connection/owner instructions in `docs/owner-guide.md`.
-Read-only inspection on 2026-12-07 found no public business tables, grants, policies or storage buckets. Owner confirmation of this empty shared database is pending before migrations. No new project or Lovable Cloud has been created. The complete latest brief is preserved in `docs/phase5b-requirements.md`; current audit/results/blockers are in `docs/phase5b-report.md`.
+Initial read-only inspection found an empty database. The current GitHub storefront source has now been inspected and matched to the accessible snapshot: catalogue/CMS are static and no other business database is implemented. The same connected project now contains applied staff/permission/audit and draft catalogue/supplier/CMS/staging migrations. No verified owner account exists yet; authenticated acceptance and complete Phase 5B remain pending. See `docs/migration/architecture-verification.md`. No new project or Lovable Cloud has been created. The complete latest brief is preserved in `docs/phase5b-requirements.md`; current audit/results/blockers are in `docs/phase5b-report.md`.
 
 ## Structure
 
@@ -26,7 +26,10 @@ Read-only inspection on 2026-12-07 found no public business tables, grants, poli
 - `src/lib/nav.ts` — full module map; items without `to` are future modules
 - `src/lib/permissions.ts` — roles/permissions (UI mirror of the DB seed)
 - `src/lib/supabase.ts` — browser client, publishable key only
-- `database/migrations/` — version-controlled SQL (draft until applied)
+- `database/migrations/` — historical unapplied draft; do not run
+- `supabase/migrations/` — authoritative tool-managed applied migration history
+- `src/lib/core-records.functions.ts`, `CoreRecordsPage.tsx` — checked, paginated product/supplier/CMS draft records
+- `docs/migration/` — complete GitHub-matched source, reconciliation and architecture verification
 
 ## Configuration
 
@@ -37,14 +40,14 @@ See `.env.example`. Configuration is validated against the approved project; it 
 
 Original **unapplied draft** tables: `staff_members` (user ↔ role + status), `role_permissions`, `business_settings` (single row), `audit_logs`.
 Enums: `staff_role`, `staff_status`.
-The draft prepares `has_permission()`, `is_active_staff()`, RLS and checked write functions; none is verified live. **Do not apply it unchanged:** separate role assignments from editable profiles, replace email-trigger owner promotion with controlled authorized provisioning, add explicit service-role grants, serialize last-owner protection, narrow private settings access, and restrict/sanitize audit details. Live schema inspection must precede changes.
+The draft prepares `has_permission()`, `is_active_staff()`, RLS and checked write functions; that draft remains historical. Reviewed replacements are applied in `supabase/migrations/`; live staff execution is not verified. **Do not apply it unchanged:** separate role assignments from editable profiles, replace email-trigger owner promotion with controlled authorized provisioning, add explicit service-role grants, serialize last-owner protection, narrow private settings access, and restrict/sanitize audit details. Live schema inspection must precede changes.
 Owner: `sarfrazfarooqui777@gmail.com` requires a controlled administrative invitation/setup and verified email ownership. No password is hardcoded. MFA enforcement and inactivity timeout are not operational; their switches are unavailable pending safe implementation.
 
 ## Migration strategy
 
-1. Connect the existing Supabase project (Lovable → Settings → External Supabase → Connect).
-2. Inspect the live schema (the storefront already uses it). Reuse suitable existing tables; never duplicate.
-3. Adapt `database/migrations/20261206000000_phase5a_foundation.sql`, review, then apply. Every migration is additive and idempotent (`if not exists`, `on conflict do nothing`).
+1. Existing project connection and storefront architecture inspection are verified; storefront currently reads static data.
+2. Applied migrations separate profiles/role assignments, deny anonymous private-table access and enforce checked writes. Never apply the original historical draft.
+3. Invite/verify the intended owner through Supabase administration, then provision through the restricted service-only owner action. Run authenticated acceptance before operational use.
 4. Disable open email sign-ups in Supabase Auth; staff are invited.
 5. Catalogue reconciliation/import preparation now belongs to consolidated Phase 5B. Preserve existing IDs/slugs/content; never import unapproved commercial records or cut over the storefront without authorization.
 
@@ -64,3 +67,7 @@ No scheduler, worker, backups or PITR are claimed. Inspect the database plan and
 ## Scripts
 
 `bun run dev` · `bun run build` · `bunx vitest run`
+
+## Current verification checkpoint — 7 December 2026
+
+Current tests and 22 live anonymous-access checks pass; signed-out browser redirects verified. No verified owner account or authenticated business save tested. Full source preserved without importing business records. Staff invitations are implemented but no invitation was sent this turn. Full Phase 5B remains incomplete; see `roadmap.md` and the current report.
