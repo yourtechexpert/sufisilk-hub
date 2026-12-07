@@ -1,0 +1,1 @@
+DO $fix$ DECLARE def text; BEGIN SELECT pg_get_functiondef('hub_private.publish_catalogue(jsonb)'::regprocedure) INTO def; def:=replace(def,$a$OR length(image#>>'{}')>2000$a$,$a$OR length(image#>>'{}')>2000 OR image#>>'{}' ~* '([?&](token|signature|x-amz-signature)=|/storage/v1/object/sign/)'$a$); EXECUTE def; END $fix$;

@@ -37,7 +37,7 @@
 ## Pending / next
 
 1. **ARCHITECTURE VERIFIED (2026-12-07):** GitHub HEAD and the storefront snapshot match `6b2bc2fbcbf70d0b539c5f7394db6a3261519e6d`. Storefront catalogue/CMS use static files, shopping state uses browser storage, and no other business database is implemented. The already connected `pbgenliimnwzltvdzirt` is now the centralized database; additive foundation/catalogue staging migrations applied. Full authenticated security acceptance remains pending.
-2. **OWNER ACCESS PENDING:** Read-only check found no verified intended-owner account and no owner role. Owner must invite/verify their account before controlled provisioning and live workflow checks. Public signup settings, recovery/email configuration and isolated acceptance environment remain unverified. No password or automatic owner grant was created.
+2. **OWNER PROVISIONED AT AN EARLIER CHECKPOINT:** The confirmed existing account was provisioned without duplication (see Initial owner provisioned below). Personal sign-in/recovery/sign-out and live authenticated acceptance remain unverified; do not treat earlier empty-account inspection as current state.
 3. The latest Phase 5B brief authorizes maximum safe Phase 5B work now, superseding the previous stop-before-5B instruction; Phase 6 remains prohibited until Phase 5B review/acceptance.
 
 ## Earlier request — 2026-12-07
@@ -120,3 +120,20 @@
 - Tests: 69 passing (added material validation + live health check tests).
 - Supabase Auth URLs to add: Site URL https://hub.sufisilk.com; Redirect URLs https://hub.sufisilk.com/reset-password, https://context-keepsake-collective.lovable.app/reset-password, https://id-preview--daee8cd6-380a-4f50-a006-1991e9a4538d.lovable.app/reset-password, http://localhost:8080/reset-password.
 - Still pending: owner's personal sign-in/reset/sign-out tests; quotations, purchasing, stock ledger, formulations, production, costing, artwork, SEO, storefront integration.
+
+## Current consolidated request — 2026-12-07 16:22 UTC
+- Full brief preserved in docs/complete-remaining-requirements.md. Authorizes remaining Phase 5B and Phase 6 together, without separate module approvals; supersedes earlier Phase 6 hold. Production deployment and storefront changes remain prohibited without approval.
+- One persistent checklist in roadmap.md; reuse existing architecture, no fabricated data, isolated tests only. Continue independent work without waiting for personal login tests.
+- Website shipping: manual courier/AWB/tracking initially; marketplace-supported fulfillment for Amazon/Flipkart/Myntra.
+- Reported handleClose nullable in src/lib/utils.ts is not present: current helper contains only typed clsx/twMerge normalization.
+
+## Consolidated operational checkpoint — 2026-12-07
+- Added shared customer/warehouse/quotation/expense registers; private supplier comparison; purchasing approval and partial/full receipt; raw-material ledger/transfers/adjustments with weighted value tracking; variations/pricing/barcode approval; formulations/BOM snapshots; production stages/consumption/costs/QC/finished stock; manual orders/reservations/tax/payment records/refunds/cancellation/barcode picking-packing/manual dispatch-delivery; real dashboard totals; persistent approval notifications; filtered operational reports and audited page CSV exports.
+- Added explicit safe public catalogue projection and reviewed publish/withdraw controls plus GET /api/public/catalogue. Live availability is read from current finished stock. No source products, prices, photos or commercial rows were imported/published by the agent. Existing storefront remains untouched.
+- Removed two privileged event-trigger execution warnings. Linter now reports only leaked-password protection disabled; owner must change that Supabase Auth setting. No app-owned direct write policies were added.
+- Verification: 98 automated tests pass; disposable PostgreSQL runs all applied migrations and five lifecycle/access/publication suites plus competing reservations. Covers purchase receipt retries, rollback, weighted costs, production snapshot/stages/QC, explicit taxes, no overselling, barcode rejection, payments, dispatch/delivery, cancellation/refund records, notification reads, protected projections and withdrawal. All synthetic business/auth records are local-only and destroyed after tests.
+- Browser: 17 signed-out private-page redirects and public catalogue GET/invalid-query checks pass with no console/page errors. External user-managed Supabase cannot supply a sandbox sign-in session; live staff CRUD, file exports/downloads, printing, email and provider workflows remain unverified. UI barcode fulfillment also exercised with isolated mocks.
+- Full application remains incomplete. roadmap.md is the single detailed continuation checklist; unfinished independent work is NOT relabeled as blocked by personal login tests. Secure quotation links, purchasing returns/invoices, lots/stock counts, rich taxonomy/bulk/catalogue import, GST documents/PDFs, returns/COD, profitability/settlements, rich CMS/artwork/SEO, marketing, marketplace adapters and administration expansion remain.
+- Available connections checked: Brevo, GitHub and Search Console exist but are not linked here; no payment/marketplace connection listed. No connection was altered and no external messages/campaigns were sent. No deployment or storefront cutover.
+- The reported nullable handleClose diagnostic is not reproduced: src/lib/utils.ts still contains only the typed clsx/twMerge helper and current compilation is clean.
+- Modified shared record/navigation/money controls, new operational/publication/report/notification services and pages, tool-managed schema/types, isolated tests and docs; README/chat.md/roadmap.md/AGENTS.md updated. Detailed scope and limitations: docs/consolidated-operational-report.md.

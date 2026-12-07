@@ -1,0 +1,20 @@
+import {createFileRoute,getRouteApi} from "@tanstack/react-router";
+import {useQuery} from "@tanstack/react-query";
+import {useServerFn} from "@tanstack/react-start";
+import {Scale} from "lucide-react";
+import {pageHead} from "@/lib/page-head";
+import {comparisonSearch,comparisonSchema,quotationQuantityCost} from "@/lib/quotation-comparison";
+import {compareQuotations} from "@/lib/quotation-comparison.functions";
+import {useAuth} from "@/lib/auth";
+import {can} from "@/lib/permissions";
+import {formatInr} from "@/lib/money";
+import {PageHeader,EmptyState} from "@/components/hub/States";
+import {ReferenceSelect} from "@/components/hub/ReferenceSelect";
+import {DataTable} from "@/components/hub/DataTable";
+import {Input} from "@/components/ui/input";
+import {Label} from "@/components/ui/label";
+import {Skeleton} from "@/components/ui/skeleton";
+export const Route=createFileRoute("/_hub/purchasing/comparison")({validateSearch:comparisonSearch,head:()=>pageHead("Supplier price comparison","Private SUFISILK like-for-like supplier quotation comparison."),component:Comparison});
+function Comparison(){const route=getRouteApi("/_hub/purchasing/comparison");const search=route.useSearch();const navigate=route.useNavigate();const {staff,configured}=useAuth();const fn=useServerFn(compareQuotations);const valid=comparisonSchema.safeParse(search);const list=useQuery({queryKey:["quotation-comparison",staff?.user_id,search.material_id,search.page],enabled:configured&&can(staff,"suppliers.view")&&valid.success&&!!search.material_id,queryFn:()=>fn({data:{...search,quantity:""}})});
+return <><PageHeader title="Supplier price comparison" description="Compare current quotations for the same material in its recorded stock unit. Original supplier fragrance names remain separate. Prices exclude unrecorded taxes, transport and other charges; no supplier is chosen automatically."/><div className="grid gap-4 sm:grid-cols-2"><div><Label htmlFor="comparison-material">Material</Label><ReferenceSelect id="comparison-material" kind="materials" value={search.material_id} onChange={material_id=>void navigate({search:{...search,material_id,page:0},replace:true})}/></div><div><Label htmlFor="comparison-quantity">Required quantity (material stock unit)</Label><Input id="comparison-quantity" value={search.quantity} onChange={e=>void navigate({search:{...search,quantity:e.target.value},replace:true})}/></div></div>{!valid.success?<p role="alert" className="text-sm text-destructive">{valid.error.issues[0]?.message}</p>:!search.material_id?<EmptyState icon={Scale} title="Choose a material to compare suppliers"/>:list.isPending?<Skeleton className="h-40"/>:list.isError?<p role="alert">Quotations could not be loaded.</p>:<DataTable rows={list.data?.rows??[]} rowKey={r=>r.id} total={list.data?.total??0} page={search.page} pageSize={25} onPageChange={page=>void navigate({search:{...search,page},replace:true})} columns={[{key:"supplier",label:"Supplier",render:r=>r.suppliers?.name??"Supplier"},{key:"original",label:"Original fragrance name",render:r=>r.supplier_fragrance_name},{key:"price",label:"Price per stock unit",render:r=>`${formatInr(r.unit_price_minor)} / ${r.materials?.unit??"stock unit"}`},{key:"minimum",label:"Minimum quantity",render:r=>String(r.minimum_quantity)},{key:"valid",label:"Valid until",render:r=>r.valid_until},{key:"total",label:"Required-quantity cost",render:r=>{if(!search.quantity)return "Enter quantity";try{const total=quotationQuantityCost(search.quantity,String(r.minimum_quantity),r.unit_price_minor);return total===null?"Below minimum order":formatInr(total);}catch{return "Quantity or amount exceeds supported limit";}}}]}/>}</>;
+}

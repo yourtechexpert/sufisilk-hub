@@ -37,7 +37,8 @@ export type NavItem = {
     | "/website/content"
     | "/inventory/printing"
     | "/manufacturing/materials"
-    | "/website/media";
+    | "/website/media"
+    | "/sales/customers" | "/inventory/warehouses" | "/inventory/stock" | "/inventory/movements" | "/purchasing/quotations" | "/purchasing/orders" | "/finance/expenses" | "/catalog/variations" | "/manufacturing/formulations" | "/manufacturing/batches" | "/sales/orders" | "/reports/overview" | "/inventory/finished" | "/catalog/publication" | "/purchasing/comparison";
   phase?: string;
   permission?: Permission;
 };
@@ -69,8 +70,8 @@ export const NAV: NavGroup[] = [
     slug: "sales",
     icon: ShoppingBag,
     items: [
-      f("Orders", "Phase 6"),
-      f("Customers", "Phase 6"),
+      {title:"Orders",slug:"orders",to:"/sales/orders",permission:"orders.view"},
+      {title:"Customers",slug:"customers",to:"/sales/customers",permission:"customers.view"},
       f("Returns and refunds", "Phase 6"),
       f("Invoices", "Phase 6"),
     ],
@@ -83,13 +84,14 @@ export const NAV: NavGroup[] = [
       "All products",
       "Add product",
       "Variations",
+      "Publication controls",
       "Categories",
       "Collections",
       "Fragrance families",
       "Fragrance notes",
       "Attributes",
       "Bundles and gift sets",
-    ].map((t) => t === "All products" ? { title: t, slug: "all-products", to: "/catalog/products", permission: "catalog.view" } : f(t, "Phase 5B")),
+    ].map((t) => t === "All products" ? { title: t, slug: "all-products", to: "/catalog/products", permission: "catalog.view" } : t === "Publication controls" ? {title:t,slug:"publication-controls",to:"/catalog/publication",permission:"catalog.view"} : t === "Variations" ? {title:t,slug:"variations",to:"/catalog/variations",permission:"catalog.view"} : f(t, "Phase 5B")),
   },
   {
     title: "Inventory",
@@ -97,12 +99,13 @@ export const NAV: NavGroup[] = [
     icon: Boxes,
     items: [
       "Stock overview",
+      "Finished stock",
       "Warehouses",
       "Stock movements",
       "Stock adjustments",
       "Batches",
       "Low-stock alerts",
-    ].map((t) => f(t, "Phase 5B")).concat([{ title: "Barcode & printing", slug: "printing", to: "/inventory/printing", permission: "inventory.view" }]),
+    ].map<NavItem>((t) => t === "Finished stock" ? {title:t,slug:"finished-stock",to:"/inventory/finished",permission:"inventory.view"} : t === "Warehouses" ? {title:t,slug:"warehouses",to:"/inventory/warehouses",permission:"inventory.view"} : t === "Stock overview" ? {title:t,slug:"stock-overview",to:"/inventory/stock",permission:"inventory.view"} : t === "Stock movements" ? {title:t,slug:"stock-movements",to:"/inventory/movements",permission:"inventory.view"} : f(t, "Phase 5B")).concat([{ title: "Barcode & printing", slug: "printing", to: "/inventory/printing", permission: "inventory.view" }]),
   },
   {
     title: "Manufacturing",
@@ -115,14 +118,14 @@ export const NAV: NavGroup[] = [
       "Product formulations",
       "Production batches",
       "Manufacturing costs",
-    ].map((t) => t === "Raw materials" ? { title: t, slug: "raw-materials", to: "/manufacturing/materials", permission: "inventory.view" } : f(t, "Phase 5B")),
+    ].map((t) => t === "Raw materials" ? { title: t, slug: "raw-materials", to: "/manufacturing/materials", permission: "inventory.view" } : t === "Product formulations" ? {title:t,slug:"product-formulations",to:"/manufacturing/formulations",permission:"manufacturing.manage"} : t === "Production batches" ? {title:t,slug:"production-batches",to:"/manufacturing/batches",permission:"manufacturing.manage"} : f(t, "Phase 5B")),
   },
   {
     title: "Purchasing",
     slug: "purchasing",
     icon: Truck,
-    items: ["Suppliers", "Purchase orders", "Purchase records", "Supplier payments"].map((t) =>
-      t === "Suppliers" ? { title: t, slug: "suppliers", to: "/purchasing/suppliers", permission: "suppliers.view" } : f(t, "Phase 5B"),
+    items: ["Suppliers", "Supplier quotations", "Supplier price comparison", "Purchase orders", "Purchase records", "Supplier payments"].map((t) =>
+      t === "Suppliers" ? { title: t, slug: "suppliers", to: "/purchasing/suppliers", permission: "suppliers.view" } : t === "Supplier price comparison" ? {title:t,slug:"supplier-price-comparison",to:"/purchasing/comparison",permission:"suppliers.view"} : t === "Purchase orders" ? {title:t,slug:"purchase-orders",to:"/purchasing/orders",permission:"suppliers.view"} : t === "Supplier quotations" ? {title:t,slug:"supplier-quotations",to:"/purchasing/quotations",permission:"suppliers.view"} : f(t, "Phase 5B"),
     ),
   },
   {
@@ -178,7 +181,7 @@ export const NAV: NavGroup[] = [
     icon: IndianRupee,
     items: [
       f("Revenue", "Phase 6"),
-      f("Expenses", "Phase 6"),
+      {title:"Expenses",slug:"expenses",to:"/finance/expenses",permission:"finance.view"},
       f("GST", "Phase 6"),
       f("Marketplace settlements", "Phase 6"),
       f("Profitability", "Phase 6"),
@@ -190,12 +193,13 @@ export const NAV: NavGroup[] = [
     slug: "reports",
     icon: BarChart3,
     items: [
+      "Business reports",
       "Sales reports",
       "Product reports",
       "Inventory reports",
       "Customer reports",
       "Channel reports",
-    ].map((t) => f(t, "Phase 6")),
+    ].map((t) => t === "Business reports" ? {title:t,slug:"business-reports",to:"/reports/overview",permission:"reports.view"} : f(t, "Phase 6")),
   },
   {
     title: "Administration",

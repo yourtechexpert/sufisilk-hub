@@ -25,6 +25,7 @@ import { NAV, visibleNav } from "@/lib/nav";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/theme";
 import { ROLE_LABELS } from "@/lib/permissions";
+import { useBusinessSummary } from "./BusinessSummary";
 import { toast } from "sonner";
 
 function Crumbs() {
@@ -56,6 +57,7 @@ function Crumbs() {
 
 export function HubHeader() {
   const { theme, toggle } = useTheme();
+  const summary = useBusinessSummary();
   const { staff, session, signOut, configured } = useAuth();
   const [open, setOpen] = useState(false);
   const groups = visibleNav(staff, configured);
@@ -107,8 +109,9 @@ export function HubHeader() {
           <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)] p-0">
             <div className="border-b px-4 py-2.5 text-sm font-medium">Notifications</div>
             <p className="px-4 py-6 text-center text-sm text-muted-foreground">
-              Persistent notifications are not available yet.
+              {summary.isError ? "Notifications could not be checked." : summary.data ? `${summary.data.unread_notifications} unread notifications` : "Loading notification count…"}
             </p>
+            <Link to="/notifications" search={{q:"",page:0}} className="block border-t px-4 py-3 text-sm text-primary">View notifications</Link>
           </PopoverContent>
         </Popover>
         <Button

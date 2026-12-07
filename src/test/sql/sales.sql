@@ -1,0 +1,27 @@
+SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',false);
+SET ROLE authenticated;
+DO $$ DECLARE c uuid; w uuid; v uuid; ord uuid; second uuid; payload jsonb; payment jsonb; BEGIN
+c:=public.save_register('customers','{"name":"Test customer","email":"","phone":"","address":"Test only","gstin":"","notes":""}');
+SELECT id INTO w FROM public.warehouses WHERE code='A'; SELECT id INTO v FROM public.product_variations WHERE sku='TEST-50';
+BEGIN PERFORM public.order_action(jsonb_build_object('action','create','operation_key',gen_random_uuid(),'customer_id',c,'warehouse_id',w,'channel','manual','payment_method','prepaid','notes','','lines',jsonb_build_array(jsonb_build_object('variation_id',v,'quantity',3,'tax_bps',1800)))); RAISE EXCEPTION 'TEST FAILED: oversell'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+payload:=jsonb_build_object('action','create','operation_key',gen_random_uuid(),'customer_id',c,'warehouse_id',w,'channel','manual','payment_method','prepaid','notes','','lines',jsonb_build_array(jsonb_build_object('variation_id',v,'quantity',1,'tax_bps',1800)));
+ord:=public.order_action(payload); PERFORM public.order_action(payload);
+IF (SELECT reserved FROM public.finished_balances WHERE variation_id=v AND warehouse_id=w)<>1 OR (SELECT total_minor FROM public.orders WHERE id=ord)<>11800 THEN RAISE EXCEPTION 'TEST FAILED: reservation/retry/tax'; END IF;
+BEGIN PERFORM public.order_action(jsonb_build_object('action','advance','id',ord,'revision',1)); EXCEPTION WHEN OTHERS THEN RAISE; END;
+BEGIN PERFORM public.order_action(jsonb_build_object('action','advance','id',ord,'revision',2,'scans',jsonb_build_array(jsonb_build_object('barcode','WRONG','quantity',1)))); RAISE EXCEPTION 'TEST FAILED: wrong scan accepted'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+FOR i IN 2..3 LOOP PERFORM public.order_action(jsonb_build_object('action','advance','id',ord,'revision',i,'scans',jsonb_build_array(jsonb_build_object('barcode','TEST-50','quantity',1)))); END LOOP;
+BEGIN PERFORM public.order_action(jsonb_build_object('action','ship','id',ord,'revision',4,'courier','Test courier','awb','TEST-AWB','tracking_url','https://example.invalid/track')); RAISE EXCEPTION 'TEST FAILED: unpaid prepaid dispatch'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+payment:=jsonb_build_object('action','payment','id',ord,'revision',4,'operation_key',gen_random_uuid(),'kind','receipt','amount_minor',11800,'reference','Test bank reference');
+PERFORM public.order_action(payment); PERFORM public.order_action(payment);
+IF (SELECT count(*) FROM public.payment_records WHERE order_id=ord)<>1 THEN RAISE EXCEPTION 'TEST FAILED: duplicate payment'; END IF;
+PERFORM public.order_action(jsonb_build_object('action','ship','id',ord,'revision',5,'courier','Test courier','awb','TEST-AWB','tracking_url','https://example.invalid/track'));
+PERFORM public.order_action(jsonb_build_object('action','advance','id',ord,'revision',6));
+IF (SELECT quantity FROM public.finished_balances WHERE variation_id=v AND warehouse_id=w)<>1 OR (SELECT reserved FROM public.finished_balances WHERE variation_id=v AND warehouse_id=w)<>0 OR (SELECT status FROM public.orders WHERE id=ord)<>'delivered' THEN RAISE EXCEPTION 'TEST FAILED: dispatch/delivery'; END IF;
+second:=public.order_action(jsonb_set(payload,'{operation_key}',to_jsonb(gen_random_uuid()::text)));
+PERFORM public.order_action(jsonb_build_object('action','payment','id',second,'revision',1,'operation_key',gen_random_uuid(),'kind','receipt','amount_minor',11800,'reference','Test paid then cancel'));
+PERFORM public.order_action(jsonb_build_object('action','cancel','id',second,'revision',2));
+PERFORM public.order_action(jsonb_build_object('action','payment','id',second,'revision',3,'operation_key',gen_random_uuid(),'kind','refund','amount_minor',11800,'reference','Test external refund'));
+IF (SELECT reserved FROM public.finished_balances WHERE variation_id=v AND warehouse_id=w)<>0 OR (SELECT paid_minor FROM public.orders WHERE id=second)<>0 THEN RAISE EXCEPTION 'TEST FAILED: cancel/release/refund'; END IF;
+END $$;
+RESET ROLE;
+SELECT 'PASS: order retries, no overselling, explicit tax, reservations, prepaid dispatch gate, payment retries, picking/packing, shipping/delivery, cancellation and manual refund accounting' AS result;

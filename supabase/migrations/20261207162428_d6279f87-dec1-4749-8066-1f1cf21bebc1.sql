@@ -1,0 +1,2 @@
+CREATE POLICY operation_receipts_internal ON public.operation_receipts FOR ALL TO service_role USING (true) WITH CHECK (true);
+DO $fix$ DECLARE def text; BEGIN SELECT pg_get_functiondef('hub_private.purchase_action(jsonb)'::regprocedure) INTO def; def:=replace(def,'hub_private.purchase_action.lines','purchase_action.lines'); EXECUTE def; END $fix$;

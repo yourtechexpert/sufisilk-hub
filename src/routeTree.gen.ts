@@ -27,11 +27,27 @@ import { Route as HubAdminRolesRouteImport } from './routes/_hub/admin/roles'
 import { Route as HubAdminSecurityRouteImport } from './routes/_hub/admin/security'
 import { Route as HubAdminStaffRouteImport } from './routes/_hub/admin/staff'
 import { Route as HubCatalogProductsRouteImport } from './routes/_hub/catalog/products'
+import { Route as HubCatalogPublicationRouteImport } from './routes/_hub/catalog/publication'
+import { Route as HubCatalogVariationsRouteImport } from './routes/_hub/catalog/variations'
+import { Route as HubFinanceExpensesRouteImport } from './routes/_hub/finance/expenses'
+import { Route as HubInventoryFinishedRouteImport } from './routes/_hub/inventory/finished'
+import { Route as HubInventoryMovementsRouteImport } from './routes/_hub/inventory/movements'
 import { Route as HubInventoryPrintingRouteImport } from './routes/_hub/inventory/printing'
+import { Route as HubInventoryStockRouteImport } from './routes/_hub/inventory/stock'
+import { Route as HubInventoryWarehousesRouteImport } from './routes/_hub/inventory/warehouses'
+import { Route as HubManufacturingBatchesRouteImport } from './routes/_hub/manufacturing/batches'
+import { Route as HubManufacturingFormulationsRouteImport } from './routes/_hub/manufacturing/formulations'
 import { Route as HubManufacturingMaterialsRouteImport } from './routes/_hub/manufacturing/materials'
+import { Route as HubPurchasingComparisonRouteImport } from './routes/_hub/purchasing/comparison'
+import { Route as HubPurchasingOrdersRouteImport } from './routes/_hub/purchasing/orders'
+import { Route as HubPurchasingQuotationsRouteImport } from './routes/_hub/purchasing/quotations'
 import { Route as HubPurchasingSuppliersRouteImport } from './routes/_hub/purchasing/suppliers'
+import { Route as HubReportsOverviewRouteImport } from './routes/_hub/reports/overview'
+import { Route as HubSalesCustomersRouteImport } from './routes/_hub/sales/customers'
+import { Route as HubSalesOrdersRouteImport } from './routes/_hub/sales/orders'
 import { Route as HubWebsiteContentRouteImport } from './routes/_hub/website/content'
 import { Route as HubWebsiteMediaRouteImport } from './routes/_hub/website/media'
+import { Route as ApiPublicCatalogueRouteImport } from './routes/api/public/catalogue'
 import { Route as HubMSectionPageRouteImport } from './routes/_hub/m/$section/$page'
 
 const IndexRoute = IndexRouteImport.update({
@@ -123,20 +139,96 @@ const HubCatalogProductsRoute = HubCatalogProductsRouteImport.update({
   path: '/catalog/products',
   getParentRoute: () => HubRoute,
 } as any)
+const HubCatalogPublicationRoute = HubCatalogPublicationRouteImport.update({
+  id: '/catalog/publication',
+  path: '/catalog/publication',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubCatalogVariationsRoute = HubCatalogVariationsRouteImport.update({
+  id: '/catalog/variations',
+  path: '/catalog/variations',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubFinanceExpensesRoute = HubFinanceExpensesRouteImport.update({
+  id: '/finance/expenses',
+  path: '/finance/expenses',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubInventoryFinishedRoute = HubInventoryFinishedRouteImport.update({
+  id: '/inventory/finished',
+  path: '/inventory/finished',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubInventoryMovementsRoute = HubInventoryMovementsRouteImport.update({
+  id: '/inventory/movements',
+  path: '/inventory/movements',
+  getParentRoute: () => HubRoute,
+} as any)
 const HubInventoryPrintingRoute = HubInventoryPrintingRouteImport.update({
   id: '/inventory/printing',
   path: '/inventory/printing',
   getParentRoute: () => HubRoute,
 } as any)
+const HubInventoryStockRoute = HubInventoryStockRouteImport.update({
+  id: '/inventory/stock',
+  path: '/inventory/stock',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubInventoryWarehousesRoute = HubInventoryWarehousesRouteImport.update({
+  id: '/inventory/warehouses',
+  path: '/inventory/warehouses',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubManufacturingBatchesRoute = HubManufacturingBatchesRouteImport.update({
+  id: '/manufacturing/batches',
+  path: '/manufacturing/batches',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubManufacturingFormulationsRoute =
+  HubManufacturingFormulationsRouteImport.update({
+    id: '/manufacturing/formulations',
+    path: '/manufacturing/formulations',
+    getParentRoute: () => HubRoute,
+  } as any)
 const HubManufacturingMaterialsRoute =
   HubManufacturingMaterialsRouteImport.update({
     id: '/manufacturing/materials',
     path: '/manufacturing/materials',
     getParentRoute: () => HubRoute,
   } as any)
+const HubPurchasingComparisonRoute = HubPurchasingComparisonRouteImport.update({
+  id: '/purchasing/comparison',
+  path: '/purchasing/comparison',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubPurchasingOrdersRoute = HubPurchasingOrdersRouteImport.update({
+  id: '/purchasing/orders',
+  path: '/purchasing/orders',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubPurchasingQuotationsRoute = HubPurchasingQuotationsRouteImport.update({
+  id: '/purchasing/quotations',
+  path: '/purchasing/quotations',
+  getParentRoute: () => HubRoute,
+} as any)
 const HubPurchasingSuppliersRoute = HubPurchasingSuppliersRouteImport.update({
   id: '/purchasing/suppliers',
   path: '/purchasing/suppliers',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubReportsOverviewRoute = HubReportsOverviewRouteImport.update({
+  id: '/reports/overview',
+  path: '/reports/overview',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubSalesCustomersRoute = HubSalesCustomersRouteImport.update({
+  id: '/sales/customers',
+  path: '/sales/customers',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubSalesOrdersRoute = HubSalesOrdersRouteImport.update({
+  id: '/sales/orders',
+  path: '/sales/orders',
   getParentRoute: () => HubRoute,
 } as any)
 const HubWebsiteContentRoute = HubWebsiteContentRouteImport.update({
@@ -148,6 +240,11 @@ const HubWebsiteMediaRoute = HubWebsiteMediaRouteImport.update({
   id: '/website/media',
   path: '/website/media',
   getParentRoute: () => HubRoute,
+} as any)
+const ApiPublicCatalogueRoute = ApiPublicCatalogueRouteImport.update({
+  id: '/api/public/catalogue',
+  path: '/api/public/catalogue',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const HubMSectionPageRoute = HubMSectionPageRouteImport.update({
   id: '/m/$section/$page',
@@ -173,11 +270,27 @@ export interface FileRoutesByFullPath {
   '/admin/security': typeof HubAdminSecurityRoute
   '/admin/staff': typeof HubAdminStaffRoute
   '/catalog/products': typeof HubCatalogProductsRoute
+  '/catalog/publication': typeof HubCatalogPublicationRoute
+  '/catalog/variations': typeof HubCatalogVariationsRoute
+  '/finance/expenses': typeof HubFinanceExpensesRoute
+  '/inventory/finished': typeof HubInventoryFinishedRoute
+  '/inventory/movements': typeof HubInventoryMovementsRoute
   '/inventory/printing': typeof HubInventoryPrintingRoute
+  '/inventory/stock': typeof HubInventoryStockRoute
+  '/inventory/warehouses': typeof HubInventoryWarehousesRoute
+  '/manufacturing/batches': typeof HubManufacturingBatchesRoute
+  '/manufacturing/formulations': typeof HubManufacturingFormulationsRoute
   '/manufacturing/materials': typeof HubManufacturingMaterialsRoute
+  '/purchasing/comparison': typeof HubPurchasingComparisonRoute
+  '/purchasing/orders': typeof HubPurchasingOrdersRoute
+  '/purchasing/quotations': typeof HubPurchasingQuotationsRoute
   '/purchasing/suppliers': typeof HubPurchasingSuppliersRoute
+  '/reports/overview': typeof HubReportsOverviewRoute
+  '/sales/customers': typeof HubSalesCustomersRoute
+  '/sales/orders': typeof HubSalesOrdersRoute
   '/website/content': typeof HubWebsiteContentRoute
   '/website/media': typeof HubWebsiteMediaRoute
+  '/api/public/catalogue': typeof ApiPublicCatalogueRoute
   '/m/$section/$page': typeof HubMSectionPageRoute
 }
 export interface FileRoutesByTo {
@@ -198,11 +311,27 @@ export interface FileRoutesByTo {
   '/admin/security': typeof HubAdminSecurityRoute
   '/admin/staff': typeof HubAdminStaffRoute
   '/catalog/products': typeof HubCatalogProductsRoute
+  '/catalog/publication': typeof HubCatalogPublicationRoute
+  '/catalog/variations': typeof HubCatalogVariationsRoute
+  '/finance/expenses': typeof HubFinanceExpensesRoute
+  '/inventory/finished': typeof HubInventoryFinishedRoute
+  '/inventory/movements': typeof HubInventoryMovementsRoute
   '/inventory/printing': typeof HubInventoryPrintingRoute
+  '/inventory/stock': typeof HubInventoryStockRoute
+  '/inventory/warehouses': typeof HubInventoryWarehousesRoute
+  '/manufacturing/batches': typeof HubManufacturingBatchesRoute
+  '/manufacturing/formulations': typeof HubManufacturingFormulationsRoute
   '/manufacturing/materials': typeof HubManufacturingMaterialsRoute
+  '/purchasing/comparison': typeof HubPurchasingComparisonRoute
+  '/purchasing/orders': typeof HubPurchasingOrdersRoute
+  '/purchasing/quotations': typeof HubPurchasingQuotationsRoute
   '/purchasing/suppliers': typeof HubPurchasingSuppliersRoute
+  '/reports/overview': typeof HubReportsOverviewRoute
+  '/sales/customers': typeof HubSalesCustomersRoute
+  '/sales/orders': typeof HubSalesOrdersRoute
   '/website/content': typeof HubWebsiteContentRoute
   '/website/media': typeof HubWebsiteMediaRoute
+  '/api/public/catalogue': typeof ApiPublicCatalogueRoute
   '/m/$section/$page': typeof HubMSectionPageRoute
 }
 export interface FileRoutesById {
@@ -225,11 +354,27 @@ export interface FileRoutesById {
   '/_hub/admin/security': typeof HubAdminSecurityRoute
   '/_hub/admin/staff': typeof HubAdminStaffRoute
   '/_hub/catalog/products': typeof HubCatalogProductsRoute
+  '/_hub/catalog/publication': typeof HubCatalogPublicationRoute
+  '/_hub/catalog/variations': typeof HubCatalogVariationsRoute
+  '/_hub/finance/expenses': typeof HubFinanceExpensesRoute
+  '/_hub/inventory/finished': typeof HubInventoryFinishedRoute
+  '/_hub/inventory/movements': typeof HubInventoryMovementsRoute
   '/_hub/inventory/printing': typeof HubInventoryPrintingRoute
+  '/_hub/inventory/stock': typeof HubInventoryStockRoute
+  '/_hub/inventory/warehouses': typeof HubInventoryWarehousesRoute
+  '/_hub/manufacturing/batches': typeof HubManufacturingBatchesRoute
+  '/_hub/manufacturing/formulations': typeof HubManufacturingFormulationsRoute
   '/_hub/manufacturing/materials': typeof HubManufacturingMaterialsRoute
+  '/_hub/purchasing/comparison': typeof HubPurchasingComparisonRoute
+  '/_hub/purchasing/orders': typeof HubPurchasingOrdersRoute
+  '/_hub/purchasing/quotations': typeof HubPurchasingQuotationsRoute
   '/_hub/purchasing/suppliers': typeof HubPurchasingSuppliersRoute
+  '/_hub/reports/overview': typeof HubReportsOverviewRoute
+  '/_hub/sales/customers': typeof HubSalesCustomersRoute
+  '/_hub/sales/orders': typeof HubSalesOrdersRoute
   '/_hub/website/content': typeof HubWebsiteContentRoute
   '/_hub/website/media': typeof HubWebsiteMediaRoute
+  '/api/public/catalogue': typeof ApiPublicCatalogueRoute
   '/_hub/m/$section/$page': typeof HubMSectionPageRoute
 }
 export interface FileRouteTypes {
@@ -252,11 +397,27 @@ export interface FileRouteTypes {
     | '/admin/security'
     | '/admin/staff'
     | '/catalog/products'
+    | '/catalog/publication'
+    | '/catalog/variations'
+    | '/finance/expenses'
+    | '/inventory/finished'
+    | '/inventory/movements'
     | '/inventory/printing'
+    | '/inventory/stock'
+    | '/inventory/warehouses'
+    | '/manufacturing/batches'
+    | '/manufacturing/formulations'
     | '/manufacturing/materials'
+    | '/purchasing/comparison'
+    | '/purchasing/orders'
+    | '/purchasing/quotations'
     | '/purchasing/suppliers'
+    | '/reports/overview'
+    | '/sales/customers'
+    | '/sales/orders'
     | '/website/content'
     | '/website/media'
+    | '/api/public/catalogue'
     | '/m/$section/$page'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -277,11 +438,27 @@ export interface FileRouteTypes {
     | '/admin/security'
     | '/admin/staff'
     | '/catalog/products'
+    | '/catalog/publication'
+    | '/catalog/variations'
+    | '/finance/expenses'
+    | '/inventory/finished'
+    | '/inventory/movements'
     | '/inventory/printing'
+    | '/inventory/stock'
+    | '/inventory/warehouses'
+    | '/manufacturing/batches'
+    | '/manufacturing/formulations'
     | '/manufacturing/materials'
+    | '/purchasing/comparison'
+    | '/purchasing/orders'
+    | '/purchasing/quotations'
     | '/purchasing/suppliers'
+    | '/reports/overview'
+    | '/sales/customers'
+    | '/sales/orders'
     | '/website/content'
     | '/website/media'
+    | '/api/public/catalogue'
     | '/m/$section/$page'
   id:
     | '__root__'
@@ -303,11 +480,27 @@ export interface FileRouteTypes {
     | '/_hub/admin/security'
     | '/_hub/admin/staff'
     | '/_hub/catalog/products'
+    | '/_hub/catalog/publication'
+    | '/_hub/catalog/variations'
+    | '/_hub/finance/expenses'
+    | '/_hub/inventory/finished'
+    | '/_hub/inventory/movements'
     | '/_hub/inventory/printing'
+    | '/_hub/inventory/stock'
+    | '/_hub/inventory/warehouses'
+    | '/_hub/manufacturing/batches'
+    | '/_hub/manufacturing/formulations'
     | '/_hub/manufacturing/materials'
+    | '/_hub/purchasing/comparison'
+    | '/_hub/purchasing/orders'
+    | '/_hub/purchasing/quotations'
     | '/_hub/purchasing/suppliers'
+    | '/_hub/reports/overview'
+    | '/_hub/sales/customers'
+    | '/_hub/sales/orders'
     | '/_hub/website/content'
     | '/_hub/website/media'
+    | '/api/public/catalogue'
     | '/_hub/m/$section/$page'
   fileRoutesById: FileRoutesById
 }
@@ -317,6 +510,7 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicCatalogueRoute: typeof ApiPublicCatalogueRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -447,11 +641,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HubCatalogProductsRouteImport
       parentRoute: typeof HubRoute
     }
+    '/_hub/catalog/publication': {
+      id: '/_hub/catalog/publication'
+      path: '/catalog/publication'
+      fullPath: '/catalog/publication'
+      preLoaderRoute: typeof HubCatalogPublicationRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/catalog/variations': {
+      id: '/_hub/catalog/variations'
+      path: '/catalog/variations'
+      fullPath: '/catalog/variations'
+      preLoaderRoute: typeof HubCatalogVariationsRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/finance/expenses': {
+      id: '/_hub/finance/expenses'
+      path: '/finance/expenses'
+      fullPath: '/finance/expenses'
+      preLoaderRoute: typeof HubFinanceExpensesRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/inventory/finished': {
+      id: '/_hub/inventory/finished'
+      path: '/inventory/finished'
+      fullPath: '/inventory/finished'
+      preLoaderRoute: typeof HubInventoryFinishedRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/inventory/movements': {
+      id: '/_hub/inventory/movements'
+      path: '/inventory/movements'
+      fullPath: '/inventory/movements'
+      preLoaderRoute: typeof HubInventoryMovementsRouteImport
+      parentRoute: typeof HubRoute
+    }
     '/_hub/inventory/printing': {
       id: '/_hub/inventory/printing'
       path: '/inventory/printing'
       fullPath: '/inventory/printing'
       preLoaderRoute: typeof HubInventoryPrintingRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/inventory/stock': {
+      id: '/_hub/inventory/stock'
+      path: '/inventory/stock'
+      fullPath: '/inventory/stock'
+      preLoaderRoute: typeof HubInventoryStockRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/inventory/warehouses': {
+      id: '/_hub/inventory/warehouses'
+      path: '/inventory/warehouses'
+      fullPath: '/inventory/warehouses'
+      preLoaderRoute: typeof HubInventoryWarehousesRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/manufacturing/batches': {
+      id: '/_hub/manufacturing/batches'
+      path: '/manufacturing/batches'
+      fullPath: '/manufacturing/batches'
+      preLoaderRoute: typeof HubManufacturingBatchesRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/manufacturing/formulations': {
+      id: '/_hub/manufacturing/formulations'
+      path: '/manufacturing/formulations'
+      fullPath: '/manufacturing/formulations'
+      preLoaderRoute: typeof HubManufacturingFormulationsRouteImport
       parentRoute: typeof HubRoute
     }
     '/_hub/manufacturing/materials': {
@@ -461,11 +718,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HubManufacturingMaterialsRouteImport
       parentRoute: typeof HubRoute
     }
+    '/_hub/purchasing/comparison': {
+      id: '/_hub/purchasing/comparison'
+      path: '/purchasing/comparison'
+      fullPath: '/purchasing/comparison'
+      preLoaderRoute: typeof HubPurchasingComparisonRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/purchasing/orders': {
+      id: '/_hub/purchasing/orders'
+      path: '/purchasing/orders'
+      fullPath: '/purchasing/orders'
+      preLoaderRoute: typeof HubPurchasingOrdersRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/purchasing/quotations': {
+      id: '/_hub/purchasing/quotations'
+      path: '/purchasing/quotations'
+      fullPath: '/purchasing/quotations'
+      preLoaderRoute: typeof HubPurchasingQuotationsRouteImport
+      parentRoute: typeof HubRoute
+    }
     '/_hub/purchasing/suppliers': {
       id: '/_hub/purchasing/suppliers'
       path: '/purchasing/suppliers'
       fullPath: '/purchasing/suppliers'
       preLoaderRoute: typeof HubPurchasingSuppliersRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/reports/overview': {
+      id: '/_hub/reports/overview'
+      path: '/reports/overview'
+      fullPath: '/reports/overview'
+      preLoaderRoute: typeof HubReportsOverviewRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/sales/customers': {
+      id: '/_hub/sales/customers'
+      path: '/sales/customers'
+      fullPath: '/sales/customers'
+      preLoaderRoute: typeof HubSalesCustomersRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/sales/orders': {
+      id: '/_hub/sales/orders'
+      path: '/sales/orders'
+      fullPath: '/sales/orders'
+      preLoaderRoute: typeof HubSalesOrdersRouteImport
       parentRoute: typeof HubRoute
     }
     '/_hub/website/content': {
@@ -481,6 +780,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/website/media'
       preLoaderRoute: typeof HubWebsiteMediaRouteImport
       parentRoute: typeof HubRoute
+    }
+    '/api/public/catalogue': {
+      id: '/api/public/catalogue'
+      path: '/api/public/catalogue'
+      fullPath: '/api/public/catalogue'
+      preLoaderRoute: typeof ApiPublicCatalogueRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_hub/m/$section/$page': {
       id: '/_hub/m/$section/$page'
@@ -506,9 +812,24 @@ interface HubRouteChildren {
   HubAdminSecurityRoute: typeof HubAdminSecurityRoute
   HubAdminStaffRoute: typeof HubAdminStaffRoute
   HubCatalogProductsRoute: typeof HubCatalogProductsRoute
+  HubCatalogPublicationRoute: typeof HubCatalogPublicationRoute
+  HubCatalogVariationsRoute: typeof HubCatalogVariationsRoute
+  HubFinanceExpensesRoute: typeof HubFinanceExpensesRoute
+  HubInventoryFinishedRoute: typeof HubInventoryFinishedRoute
+  HubInventoryMovementsRoute: typeof HubInventoryMovementsRoute
   HubInventoryPrintingRoute: typeof HubInventoryPrintingRoute
+  HubInventoryStockRoute: typeof HubInventoryStockRoute
+  HubInventoryWarehousesRoute: typeof HubInventoryWarehousesRoute
+  HubManufacturingBatchesRoute: typeof HubManufacturingBatchesRoute
+  HubManufacturingFormulationsRoute: typeof HubManufacturingFormulationsRoute
   HubManufacturingMaterialsRoute: typeof HubManufacturingMaterialsRoute
+  HubPurchasingComparisonRoute: typeof HubPurchasingComparisonRoute
+  HubPurchasingOrdersRoute: typeof HubPurchasingOrdersRoute
+  HubPurchasingQuotationsRoute: typeof HubPurchasingQuotationsRoute
   HubPurchasingSuppliersRoute: typeof HubPurchasingSuppliersRoute
+  HubReportsOverviewRoute: typeof HubReportsOverviewRoute
+  HubSalesCustomersRoute: typeof HubSalesCustomersRoute
+  HubSalesOrdersRoute: typeof HubSalesOrdersRoute
   HubWebsiteContentRoute: typeof HubWebsiteContentRoute
   HubWebsiteMediaRoute: typeof HubWebsiteMediaRoute
   HubMSectionPageRoute: typeof HubMSectionPageRoute
@@ -528,9 +849,24 @@ const HubRouteChildren: HubRouteChildren = {
   HubAdminSecurityRoute: HubAdminSecurityRoute,
   HubAdminStaffRoute: HubAdminStaffRoute,
   HubCatalogProductsRoute: HubCatalogProductsRoute,
+  HubCatalogPublicationRoute: HubCatalogPublicationRoute,
+  HubCatalogVariationsRoute: HubCatalogVariationsRoute,
+  HubFinanceExpensesRoute: HubFinanceExpensesRoute,
+  HubInventoryFinishedRoute: HubInventoryFinishedRoute,
+  HubInventoryMovementsRoute: HubInventoryMovementsRoute,
   HubInventoryPrintingRoute: HubInventoryPrintingRoute,
+  HubInventoryStockRoute: HubInventoryStockRoute,
+  HubInventoryWarehousesRoute: HubInventoryWarehousesRoute,
+  HubManufacturingBatchesRoute: HubManufacturingBatchesRoute,
+  HubManufacturingFormulationsRoute: HubManufacturingFormulationsRoute,
   HubManufacturingMaterialsRoute: HubManufacturingMaterialsRoute,
+  HubPurchasingComparisonRoute: HubPurchasingComparisonRoute,
+  HubPurchasingOrdersRoute: HubPurchasingOrdersRoute,
+  HubPurchasingQuotationsRoute: HubPurchasingQuotationsRoute,
   HubPurchasingSuppliersRoute: HubPurchasingSuppliersRoute,
+  HubReportsOverviewRoute: HubReportsOverviewRoute,
+  HubSalesCustomersRoute: HubSalesCustomersRoute,
+  HubSalesOrdersRoute: HubSalesOrdersRoute,
   HubWebsiteContentRoute: HubWebsiteContentRoute,
   HubWebsiteMediaRoute: HubWebsiteMediaRoute,
   HubMSectionPageRoute: HubMSectionPageRoute,
@@ -544,6 +880,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicCatalogueRoute: ApiPublicCatalogueRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -14,6 +14,8 @@ import { Section, StatusRow } from "@/components/hub/Stat";
 import { useAuth } from "@/lib/auth";
 import { useQuery } from "@tanstack/react-query";
 import { checkInfrastructure } from "@/lib/diagnostics";
+import { BusinessSummary } from "@/components/hub/BusinessSummary";
+import { Link } from "@tanstack/react-router";
 import { BUSINESS } from "@/lib/business";
 
 export const Route = createFileRoute("/_hub/dashboard")({
@@ -45,10 +47,11 @@ function Dashboard() {
         title={staff?.full_name ? `Welcome, ${staff.full_name.split(" ")[0]}` : "Dashboard"}
         description={`${BUSINESS.name} · ${BUSINESS.currency} · ${BUSINESS.timezone}`}
       />
+      <BusinessSummary />
       <div className="grid gap-4 lg:grid-cols-3">
         <Section title="Sales overview" icon={ShoppingBag} className="lg:col-span-2">
-          <EmptyState icon={ShoppingBag} title="No sales data yet">
-            No verified order connection is available.
+          <EmptyState icon={ShoppingBag} title="Manual sales operations">
+            Manual orders and payment records are available to authorized staff. Checkout and marketplace imports remain unconnected.
           </EmptyState>
         </Section>
         <Section title="System status" icon={ServerCog}>
@@ -74,16 +77,16 @@ function Dashboard() {
           </EmptyState>
         </Section>
         <Section title="Inventory overview" icon={Boxes}>
-          <EmptyState icon={Boxes} title="No inventory tracked">
-            No verified inventory ledger is available.
+          <EmptyState icon={Boxes} title="Warehouse inventory">
+            Raw material receipts, transfers, adjustments and quality-approved finished stock are tracked. Use the inventory pages for individual records.
           </EmptyState>
         </Section>
         <Section title="Pending approvals" icon={ClipboardCheck}>
-          <EmptyState icon={ClipboardCheck} title="Approvals not available yet" />
+          <Link to="/notifications" search={{q:"",page:0}} className="text-sm text-primary underline">Open your approval notifications</Link>
         </Section>
         <Section title="Recent activity" icon={Activity} className="lg:col-span-2">
-          <EmptyState icon={Activity} title="Activity summary not connected">
-            Staff actions and settings changes are logged here.
+          <EmptyState icon={Activity} title="Audited operations">
+            Purchases, stock changes, production and orders are saved in the activity log.
           </EmptyState>
         </Section>
         <Section title="Sales channel status" icon={Store}>

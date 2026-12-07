@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customerSchema, warehouseSchema, expenseSchema, quotationSchema, type RegisterKind } from "./registers";
 
 const base = { id: z.uuid().optional(), revision: z.number().int().positive().optional(), name: z.string().trim().min(1).max(160) };
 export const productDraftSchema = z.object({
@@ -24,10 +25,14 @@ export const recordInput = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("suppliers"), record: supplierSchema }),
   z.object({ kind: z.literal("cms_entries"), record: cmsDraftSchema }),
   z.object({ kind: z.literal("materials"), record: materialSchema }),
+  z.object({ kind: z.literal("customers"), record: customerSchema }),
+  z.object({ kind: z.literal("warehouses"), record: warehouseSchema }),
+  z.object({ kind: z.literal("expenses"), record: expenseSchema }),
+  z.object({ kind: z.literal("supplier_quotations"), record: quotationSchema }),
 ]);
-export type RecordKind = "products" | "suppliers" | "cms_entries" | "materials";
+export type RecordKind = "products" | "suppliers" | "cms_entries" | "materials" | RegisterKind;
 export type CoreRow = { id: string; name: string; revision: number; status: string; values: Record<string, string> };
-export const listInput = z.object({ kind: z.enum(["products", "suppliers", "cms_entries", "materials"]), q: z.string().max(100).default(""), page: z.number().int().min(0).max(10000).default(0) });
+export const listInput = z.object({ kind: z.enum(["products", "suppliers", "cms_entries", "materials", "customers", "warehouses", "expenses", "supplier_quotations"]), q: z.string().max(100).default(""), page: z.number().int().min(0).max(10000).default(0) });
 export function recordSearch(s: Record<string, unknown>) {
   return { q: typeof s["q"] === "string" ? s["q"] : "", page: typeof s["page"] === "number" && Number.isFinite(s["page"]) ? Math.max(0, Math.min(10000, Math.floor(s["page"]))) : 0 };
 }

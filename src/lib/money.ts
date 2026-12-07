@@ -15,3 +15,9 @@ export function formatInr(minorUnits: number): string {
   const paise = String(magnitude % 100).padStart(2, "0");
   return `${minorUnits < 0 ? "−" : ""}₹${new Intl.NumberFormat("en-IN").format(rupees)}.${paise}`;
 }
+/** Preserve every paise when returning stored amounts to editable decimal text. */
+export function minorToInrText(value: number): string {
+  if (!Number.isSafeInteger(value)) throw new Error("Money must be integer minor units.");
+  const n = BigInt(value); const magnitude = n < 0n ? -n : n;
+  return `${n < 0n ? "-" : ""}${magnitude / 100n}.${String(magnitude % 100n).padStart(2, "0")}`;
+}

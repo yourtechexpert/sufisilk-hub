@@ -1,0 +1,24 @@
+SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',false);
+SET ROLE authenticated;
+DO $$ DECLARE p uuid; v uuid; f uuid; b uuid; m uuid; w uuid; before_stock numeric; payload jsonb; unit_cost numeric; BEGIN
+SELECT id INTO m FROM public.materials WHERE name='Test oil'; SELECT id INTO w FROM public.warehouses WHERE code='A';
+p:=public.save_product_draft('{"name":"Test perfume","slug":"test-perfume","product_type":"perfume","description":"","short_description":""}');
+BEGIN PERFORM public.variation_action(jsonb_build_object('action','save','product_id',p,'sku','INVALID','barcode','','size','3 ML','selling_price_minor',100,'mrp_minor',100,'weight_g',0)); RAISE EXCEPTION 'TEST FAILED: wrong perfume size'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+v:=public.variation_action(jsonb_build_object('action','save','product_id',p,'sku','TEST-50','barcode','TEST-50','size','50 ML','selling_price_minor',10000,'mrp_minor',12000,'weight_g',100));
+PERFORM public.variation_action(jsonb_build_object('action','approve','id',v,'revision',1));
+f:=public.save_formulation(jsonb_build_object('name','Test recipe','variation_id',v,'notes','Full source notes','lines',jsonb_build_array(jsonb_build_object('material_id',m,'quantity','0.5'))));
+SELECT quantity INTO before_stock FROM public.stock_balances WHERE material_id=m AND warehouse_id=w;
+SELECT value_minor INTO unit_cost FROM public.material_valuations WHERE material_id=m AND warehouse_id=w;
+payload:=jsonb_build_object('action','start','operation_key',gen_random_uuid(),'formulation_id',f,'warehouse_id',w,'batch_code','TEST-BATCH','quantity',2,'additional_cost_minor',20,'notes','Test only');
+b:=public.production_action(payload); PERFORM public.production_action(payload);
+IF (SELECT quantity FROM public.stock_balances WHERE material_id=m AND warehouse_id=w)<>before_stock-1 THEN RAISE EXCEPTION 'TEST FAILED: consumption retry'; END IF;
+IF (SELECT material_cost_minor FROM public.production_costs WHERE id=b)<>round(unit_cost/before_stock) OR (SELECT additional_cost_minor FROM public.production_costs WHERE id=b)<>20 THEN RAISE EXCEPTION 'TEST FAILED: production costing'; END IF;
+IF EXISTS(SELECT 1 FROM public.finished_balances WHERE variation_id=v) THEN RAISE EXCEPTION 'TEST FAILED: unapproved finished stock'; END IF;
+BEGIN PERFORM public.production_action(jsonb_build_object('action','approve','id',b,'revision',1,'quality_notes','Early')); RAISE EXCEPTION 'TEST FAILED: premature QC'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+FOR i IN 1..4 LOOP PERFORM public.production_action(jsonb_build_object('action','advance','id',b,'revision',i)); END LOOP;
+PERFORM public.production_action(jsonb_build_object('action','approve','id',b,'revision',5,'quality_notes','Passed isolated quality review'));
+IF (SELECT quantity FROM public.finished_balances WHERE variation_id=v AND warehouse_id=w)<>2 THEN RAISE EXCEPTION 'TEST FAILED: finished stock'; END IF;
+BEGIN PERFORM public.production_action(jsonb_build_object('action','approve','id',b,'revision',6,'quality_notes','Duplicate')); RAISE EXCEPTION 'TEST FAILED: repeated QC'; EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF; END;
+END $$;
+RESET ROLE;
+SELECT 'PASS: size enforcement, variation approval, formula snapshot, single consumption, weighted cost, stage gating and quality-only finished stock' AS result;

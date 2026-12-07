@@ -6,9 +6,9 @@ Stack: TanStack Start (React 19, TanStack Router/Query), Tailwind CSS v4, shadcn
 
 ## Status
 
-Phase 5B independent preparation is underway; Phase 5A live acceptance remains incomplete — see `roadmap.md` and `chat.md`. The editor is connected to the approved external project; a configured browser requires staff sign-in. Setup mode remains available only when configuration is absent/invalid.
+A consolidated Phase 5B + Phase 6 operational slice is implemented; full application and live staff acceptance remain incomplete — see `roadmap.md` and `chat.md`. The editor is connected to the approved external project; a configured browser requires staff sign-in. Setup mode remains available only when configuration is absent/invalid.
 **Not production-complete.** The expanded brief is preserved in `docs/phase5a-requirements.md`; verified results and limitations are in `docs/phase5a-acceptance.md`, and connection/owner instructions in `docs/owner-guide.md`.
-Initial read-only inspection found an empty database. The current GitHub storefront source has now been inspected and matched to the accessible snapshot: catalogue/CMS are static and no other business database is implemented. The same connected project now contains applied staff/permission/audit and draft catalogue/supplier/CMS/staging migrations. No verified owner account exists yet; authenticated acceptance and complete Phase 5B remain pending. See `docs/migration/architecture-verification.md`. No new project or Lovable Cloud has been created. The complete latest brief is preserved in `docs/phase5b-requirements.md`; current audit/results/blockers are in `docs/phase5b-report.md`.
+Initial read-only inspection found an empty database. The current GitHub storefront source has now been inspected and matched to the accessible snapshot: catalogue/CMS are static and no other business database is implemented. The same connected project now contains applied staff/permission/audit and draft catalogue/supplier/CMS/staging migrations. The existing owner was provisioned at an earlier checkpoint; live personal authentication acceptance remains pending. See `docs/migration/architecture-verification.md`. No new project or Lovable Cloud has been created. The complete latest brief is preserved in `docs/phase5b-requirements.md`; current audit/results/blockers are in `docs/phase5b-report.md`.
 
 ## Structure
 
@@ -47,7 +47,7 @@ Owner: `sarfrazfarooqui777@gmail.com` requires a controlled administrative invit
 
 1. Existing project connection and storefront architecture inspection are verified; storefront currently reads static data.
 2. Applied migrations separate profiles/role assignments, deny anonymous private-table access and enforce checked writes. Never apply the original historical draft.
-3. Invite/verify the intended owner through Supabase administration, then provision through the restricted service-only owner action. Run authenticated acceptance before operational use.
+3. The existing confirmed owner has already been provisioned. Do not create a duplicate account or repeat first-owner setup. Run authenticated acceptance before operational use.
 4. Disable open email sign-ups in Supabase Auth; staff are invited.
 5. Catalogue reconciliation/import preparation now belongs to consolidated Phase 5B. Preserve existing IDs/slugs/content; never import unapproved commercial records or cut over the storefront without authorization.
 
@@ -55,19 +55,21 @@ Owner: `sarfrazfarooqui777@gmail.com` requires a controlled administrative invit
 
 Staff and audit queries are bounded to 25 rows, remote-filtered and debounced; their live operations are unverified. Navigation/search share permission filtering, but the database must enforce authorization independently. Sessions clear cached records on account changes and recheck staff status on focus. Personal appearance/sidebar preferences are device-only, not database persistence.
 
-CSV parsing uses Papa Parse, supports mapping and row-level validation, rejects duplicate file emails and protects downloaded cells against formula injection. This is a local dry run: no imports, invitations or business exports are performed. Image validators reject executable/SVG uploads and generate safe paths; upload/storage and image optimization are not active.
+CSV parsing uses Papa Parse, supports mapping and row-level validation, rejects duplicate file emails and protects downloaded cells against formula injection. This is a local dry run: no imports, invitations or business exports are performed. Image validators reject executable/SVG uploads and generate safe paths. Private media uploads were added at the prior checkpoint; permanent public image hosting and optimization remain incomplete.
 CSV preview now supports page-bounded selection, validation of selected rows with original row numbers, and keep/discard navigation warnings. Clear preview releases the warning. No bulk staff operation is introduced.
 
 No scheduler, worker, backups or PITR are claimed. Inspect the database plan and storage separately; database backups do not automatically recover stored media. CSV exports are not backups. Recovery requires an authorized backup, isolated rehearsal, owner approval and reviewed forward-recovery migration. Preserve existing repository connections.
 
-## Checks
+## Current operational slice and checks
 
-50 automated tests pass, preserving all previous 37. New tests cover actual Code 128 generation/print invocation, stale-label invalidation, print bounds, GTIN checksums, density-dependent material conversions, integer costing and exclusion of private/unpublished catalogue data. The current browser check covers nine widths (320–1920px), sign-in redirects from dashboard/printing, no whole-page overflow and zero console/page errors. An independently rendered SVG decoded as the expected Code 128 identifier; physical print/scanner acceptance and the authenticated printing page remain unverified. Earlier CSV/width/accessibility checks and dependency scan remain historical, not rerun claims. Live auth, database permissions, storage and business operations are blocked; no performance scores or full WCAG claim.
+Private registers, purchasing receipts and stock ledger, weighted valuations, formulations/production/QC, finished stock, variation approvals, manual order fulfillment/payment records, approval notifications, real counts and filtered reports are implemented. Publication is an explicit safe projection: `GET /api/public/catalogue` reads only approved public fields and current availability, at most 25 products per page. The existing storefront is not switched to this interface.
+
+98 automated tests pass. `scripts/test-database.sh` initializes disposable local PostgreSQL, applies all managed migrations and exercises five lifecycle/access/publication suites plus concurrent reservation protection. Synthetic accounts/business records never enter production. Signed-out browser checks cover 17 private pages; the running public endpoint returns valid empty catalogue data and rejects invalid queries. Live authenticated CRUD, exports/downloads, personal auth/email and physical printing remain unverified because this user-managed project cannot mint a sandbox session. Full lifecycle completion is not claimed; see `roadmap.md` and `docs/consolidated-operational-report.md`.
 
 ## Scripts
 
-`bun run dev` · `bun run build` · `bunx vitest run`
+`bun run dev` · `bun run build` · `bun run test --maxWorkers=2` · `bash scripts/test-database.sh` (local PostgreSQL binaries required)
 
 ## Current verification checkpoint — 7 December 2026
 
-Current tests and 22 live anonymous-access checks pass; signed-out browser redirects verified. No verified owner account or authenticated business save tested. Full source preserved without importing business records. Staff invitations are implemented but no invitation was sent this turn. Full Phase 5B remains incomplete; see `roadmap.md` and the current report.
+The operational slice and isolated tests above are current. Existing owner, source reconciliation, private Media Library and initial architecture work remain preserved. No production test rows, source-product import, external message, marketplace/payment operation or deployment occurred. One security setting remains: enable leaked-password protection in Supabase Auth. Full application work and external acceptance remain on the single `roadmap.md` checklist.

@@ -1,0 +1,45 @@
+import {useState} from "react";
+import {useQuery,useMutation,useQueryClient} from "@tanstack/react-query";
+import {useServerFn} from "@tanstack/react-start";
+import {FlaskConical} from "lucide-react";
+import {toast} from "sonner";
+import {Input} from "@/components/ui/input";
+import {Textarea} from "@/components/ui/textarea";
+import {Button} from "@/components/ui/button";
+import {Label} from "@/components/ui/label";
+import {Skeleton} from "@/components/ui/skeleton";
+import {PageHeader,EmptyState} from "./States";
+import {DataTable} from "./DataTable";
+import {ReferenceSelect} from "./ReferenceSelect";
+import {UnsavedChangesDialog} from "./UnsavedChangesDialog";
+import {listWorkflows,saveWorkflow} from "@/lib/workflows.functions";
+import {workflowInput,workflowFields,workflowTitles,referenceKinds,type WorkflowKind,type WorkflowRow} from "@/lib/workflows";
+import {moneyFormValues} from "@/lib/registers";
+import {formatInr} from "@/lib/money";
+import {useAuth} from "@/lib/auth";
+import {can} from "@/lib/permissions";
+import {useDebounced} from "@/hooks/use-debounced";
+export function WorkflowPage({kind,q,page,onSearch}:{kind:WorkflowKind;q:string;page:number;onSearch:(q:string,page:number)=>void}){
+ const {staff,configured}=useAuth();const qc=useQueryClient();const fn=useServerFn(listWorkflows);const saveFn=useServerFn(saveWorkflow);const term=useDebounced(q.slice(0,100));
+ const [editing,setEditing]=useState<WorkflowRow|"new"|null>(null);const [values,setValues]=useState<Record<string,string>>({});const [lines,setLines]=useState<{material_id:string;quantity:string}[]>([]);const [key,setKey]=useState("");const [error,setError]=useState("");
+ const view=can(staff,kind==="variations"?"catalog.view":"manufacturing.manage");const manage=can(staff,kind==="variations"?"catalog.edit":"manufacturing.manage");const approve=can(staff,kind==="variations"?"catalog.publish":"manufacturing.manage");
+ const list=useQuery({queryKey:["workflows",staff?.user_id,kind,term,page],enabled:configured&&view,queryFn:()=>fn({data:{kind,q:term,page}})});
+ const save=useMutation({mutationFn:saveFn,onSuccess:()=>{setEditing(null);setError("");toast.success("Action saved");void qc.invalidateQueries({queryKey:["workflows"]});void qc.invalidateQueries({queryKey:["references"]});void qc.invalidateQueries({queryKey:["operations"]});void qc.invalidateQueries({queryKey:["audit_logs"]});void qc.invalidateQueries({queryKey:["business-summary"]});},onError:e=>setError(e.message)});
+ function open(row:WorkflowRow|"new"){setEditing(row);setValues(row==="new"?Object.fromEntries(workflowFields[kind].map(([field])=>[field,field.endsWith("_minor")?"0.00":field==="size"?"50 ML":field==="weight_g"?"0":""])):row.values);setLines(row==="new"?[{material_id:"",quantity:""}]:row.lines);setKey(crypto.randomUUID());setError("");}
+ function act(row:WorkflowRow,action:"approve"|"reject"|"advance"){
+  let quality_notes="";if(kind==="production"&&action!=="advance"){const text=window.prompt("Quality decision notes (required)");if(text===null)return;quality_notes=text;}
+  else if(!window.confirm(`${action} ${row.name}?`))return;
+  const parsed=workflowInput.safeParse({kind,record:{action,id:row.id,revision:row.revision,...(kind==="production"&&action!=="advance"?{quality_notes}:{})}});if(!parsed.success){setError(parsed.error.issues[0]?.message??"Check action");return;}save.mutate({data:parsed.data});
+ }
+ const title=workflowTitles[kind];
+ return <><PageHeader title={title} description={kind==="variations"?"Private variation pricing and unique internal barcodes. Approval is separate from storefront publication. Perfume: 50/100 ML; attar: 3/6/12 ML; gift set: Gift box.":kind==="formulations"?"Confidential materials required per one finished unit, using each material’s stock unit. Saved recipes are snapshotted at production start.":"Materials are consumed at start. Progress through mixing, maturation, filling, packaging and quality review. Only quality-approved output becomes finished stock. Cost uses the current weighted material value plus entered additional costs."} actions={<Button disabled={!manage||editing!==null} onClick={()=>open("new")}>{kind==="production"?"Start production":"Add record"}</Button>}/>
+ <UnsavedChangesDialog dirty={editing!==null} description="Unsaved workflow details will be lost."/>{error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
+ {editing&&<form className="space-y-4 rounded-lg border bg-card p-4" onSubmit={e=>{e.preventDefault();const record={...moneyFormValues(values),...(kind==="production"?{action:"start",operation_key:key,quantity:Number(values["quantity"])}:kind==="variations"?{action:"save",weight_g:Number(values["weight_g"])}:{lines}),...(editing==="new"?{}:{id:editing.id,revision:editing.revision})};const parsed=workflowInput.safeParse({kind,record});if(!parsed.success){setError(parsed.error.issues[0]?.message??"Check your details");return;}save.mutate({data:parsed.data});}}>
+ <h2 className="font-semibold">{editing==="new"?`New ${title.toLowerCase()}`:"Edit record"}</h2><fieldset disabled={save.isPending} className="space-y-4"><div className="grid gap-4 sm:grid-cols-2">{workflowFields[kind].map(([field,label])=><div key={field}><Label htmlFor={`workflow-${field}`}>{label}</Label>{field in referenceKinds?<ReferenceSelect id={`workflow-${field}`} kind={referenceKinds[field as keyof typeof referenceKinds]} value={values[field]??""} onChange={value=>setValues(v=>({...v,[field]:value}))}/>:field==="notes"?<Textarea id={`workflow-${field}`} value={values[field]??""} onChange={e=>setValues(v=>({...v,[field]:e.target.value}))}/>:field==="size"?<select id={`workflow-${field}`} className="h-9 w-full rounded-md border bg-background px-3" value={values[field]} onChange={e=>setValues(v=>({...v,[field]:e.target.value}))}>{["50 ML","100 ML","3 ML","6 ML","12 ML","Gift box"].map(s=><option key={s}>{s}</option>)}</select>:<Input id={`workflow-${field}`} value={values[field]??""} onChange={e=>setValues(v=>({...v,[field]:e.target.value}))}/>}</div>)}</div>
+ {kind==="formulations"&&<><h3 className="font-semibold">Bill of materials per finished unit</h3>{lines.map((line,i)=><div key={i} className="grid gap-3 rounded-md border p-3 sm:grid-cols-2"><div><Label htmlFor={`formula-material-${i}`}>Material {i+1}</Label><ReferenceSelect id={`formula-material-${i}`} kind="materials" value={line.material_id} onChange={value=>setLines(v=>v.map((l,j)=>i===j?{...l,material_id:value}:l))}/></div><div><Label htmlFor={`formula-quantity-${i}`}>Quantity per unit (material stock unit)</Label><Input id={`formula-quantity-${i}`} value={line.quantity} onChange={e=>setLines(v=>v.map((l,j)=>i===j?{...l,quantity:e.target.value}:l))}/></div><Button type="button" variant="outline" disabled={lines.length===1} onClick={()=>setLines(v=>v.filter((_,j)=>j!==i))}>Remove line {i+1}</Button></div>)}<Button type="button" variant="outline" disabled={lines.length>=50} onClick={()=>setLines(v=>[...v,{material_id:"",quantity:""}])}>Add material line</Button></>}
+ <div className="flex gap-2"><Button>{save.isPending?"Saving…":"Save record"}</Button><Button type="button" variant="outline" onClick={()=>{if(window.confirm("Discard unsaved details?"))setEditing(null);}}>Cancel</Button></div></fieldset></form>}
+ <Input aria-label={`Search ${title.toLowerCase()}`} placeholder={`Search ${title.toLowerCase()}`} value={q} onChange={e=>onSearch(e.target.value,0)}/>
+ {!configured||!view?<EmptyState icon={FlaskConical} title="Authorized staff access required"/>:list.isPending?<Skeleton className="h-40"/>:list.isError?<EmptyState icon={FlaskConical} title="Records could not be loaded" action={<Button onClick={()=>void list.refetch()}>Try again</Button>}/>:<DataTable rows={list.data?.rows??[]} rowKey={r=>r.id} total={list.data?.total??0} page={page} pageSize={25} onPageChange={p=>onSearch(q,p)} columns={[
+ {key:"name",label:"Name",render:r=>r.name},{key:"status",label:"Status",render:r=>r.status},...(kind==="production"?[{key:"cost",label:"Batch cost",render:(r:WorkflowRow)=>r.total_minor===null?"Restricted":formatInr(r.total_minor)}]:[]),{key:"actions",label:"Actions",render:r=><div className="flex flex-wrap gap-2">{kind!=="production"&&<Button variant="outline" size="sm" disabled={!manage||editing!==null||save.isPending} onClick={()=>open(r)}>Edit {r.name}</Button>}{kind==="variations"&&r.status==="Draft"&&<Button size="sm" disabled={!approve||editing!==null||save.isPending} onClick={()=>act(r,"approve")}>Approve {r.name}</Button>}{kind==="production"&&!['quality','approved','rejected'].includes(r.status)&&<Button size="sm" disabled={!manage||editing!==null||save.isPending} onClick={()=>act(r,"advance")}>Advance {r.name}</Button>}{kind==="production"&&r.status==="quality"&&<><Button size="sm" disabled={!approve||editing!==null||save.isPending} onClick={()=>act(r,"approve")}>Quality approve {r.name}</Button><Button size="sm" variant="outline" disabled={!approve||editing!==null||save.isPending} onClick={()=>act(r,"reject")}>Reject {r.name}</Button></>}</div>}
+ ]}/>}</>;
+}

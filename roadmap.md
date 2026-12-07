@@ -1,15 +1,40 @@
 # SUFISILK Business Hub — Roadmap
 
-## Current cycle — Phase 5B core operations (Phase 5A live acceptance still pending)
+## Current cycle — consolidated remaining Phase 5B + Phase 6
 
-- [x] Verify actual storefront GitHub HEAD and static catalogue/CMS architecture; no other implemented business database found
-- [x] Use existing connected project; apply reviewed staff/permission/audit and draft catalogue/CMS/supplier/staging migrations with RLS and grants
-- [x] Add draft record forms, shared authenticated client and permission response, guarded staff invitation flow; authenticated end-to-end execution remains unverified
-- [x] Preserve full source and reconciliation report; no products/prices/stock/media automatically approved or imported
-- [x] Run current tests, anonymous-private-boundary checks and signed-out browser checks; preserve honest partial status
-- [ ] Controlled owner provisioning and authenticated CRUD/security acceptance — waiting for the intended owner's invitation/email verification and an authorized isolated acceptance scope
-- [ ] Complete procurement, raw materials, formulations/BOM/production and ledger inventory; then media, publication/public projections, dashboard/search/notifications and staging integration — not implemented; live validation requires authorized account/environment
-- [ ] Complete all 32 mandatory workflow steps and Phase 5B acceptance — no complete-workflow claim; Phase 6 not started
+### Completed operational slice (not complete modules)
+- [x] Preserve latest full brief and superseding execution/business requirements
+- [x] Shared customer, warehouse, supplier quotation and expense registers; protected saves and revision checks
+- [x] Same-material supplier comparison with minimum quantities, expiry and exact paise totals
+- [x] Purchase drafts, approvals, partial/full goods receipts and retry protection
+- [x] Raw stock balances, immutable movements, transfers/adjustments and protected weighted valuations
+- [x] Variation sizes, SKUs, unique internal barcodes, prices and explicit approval
+- [x] Formulation/BOM snapshots, atomic consumption, production stages, QC and finished stock
+- [x] Manual orders, exact tax calculations, reservations, barcode picking/packing, recorded payments/refunds, manual dispatch/delivery and cancellation
+- [x] Real authorized dashboard counts, persistent approval notifications/read status and filtered operational reports with audited page CSV export
+- [x] Explicit public catalogue projection, reviewed publish/withdraw controls, live-availability read interface; no storefront cutover
+- [x] Revoke anonymous/staff access to privileged RLS event-trigger function
+- [x] 98 automated tests, five disposable SQL lifecycle suites and concurrent reservation test; 17 signed-out page checks and public API checks
+
+### Unfinished independent implementation — resume here, not an external blocker
+- [ ] Supplier catalogues, secure supplier request links, quotation history/revisions, purchase requests/returns, supplier invoices and payment records
+- [ ] Raw-material lots, locations, stock counts, finished transfers/adjustments, expiry/wastage and complete traceability/valuation reports
+- [ ] Rich catalogue taxonomy, channel prices, gift-set composition, media assignment, bulk editing and audited catalogue import/export
+- [ ] Full GST seller/HSN/tax configuration, invoice numbering/PDFs, order/dispatch barcodes, packing slips/labels/manifests, returns and COD reconciliation
+- [ ] Channel-specific profitability, finance/settlements/cash-flow and complete analytical reports
+- [ ] CMS/homepage/navigation/journal/SEO/artwork and storefront consumer integration
+- [ ] Coupons, promotions, segmentation, loyalty, carts and email campaign management
+- [ ] Marketplace mappings/synchronization/imports/reconciliation and courier adapter interfaces
+- [ ] Administration expansion: custom roles, numbering/SKU/printing/email configuration, MFA and inactivity enforcement
+
+### External/acceptance blockers
+- [ ] Authenticated browser acceptance and personal recovery/sign-out: user-managed Supabase cannot mint a sandbox session; no credentials requested
+- [ ] Enable leaked-password protection in Supabase Auth and verify required recovery URLs; cannot change through available tools
+- [ ] Media Library permanent public images: workspace public-bucket restriction remains; public catalogue requires real permanent public image links
+- [ ] Payment/marketplace integration connections and authorization: no matching connection appeared in available workspace connections
+- [ ] Brevo campaign execution: an accessible Brevo connection exists but is not linked to this app; no campaigns/messages sent
+- [ ] Production deployment and storefront cutover: require approval; neither performed
+- [ ] Full end-to-end commercial lifecycle/physical printer/scanner/email/provider acceptance remains unverified
 
 ## Phase 5A — Foundation, authentication, permissions, database infrastructure
 
@@ -27,7 +52,7 @@
 - [x] Honest dashboard (no fabricated data), system settings, activity log, staff management screens
 - [x] Draft foundation migration with RLS, grants, checked write functions, owner provisioning
 - [x] Existing Supabase project `pbgenliimnwzltvdzirt` connected to the editor and inspected read-only
-- [ ] Disable public sign-ups, provision verified owner and run authenticated security checks — waiting on owner access/settings
+- [ ] Verify public sign-up settings and run authenticated security acceptance — initial owner was provisioned at an earlier checkpoint; personal tests remain pending
 - [x] Reconcile original draft into applied migrations: separate roles, controlled owner provisioning, serialized last-owner protection, grants/private settings/audited RPCs; live owner concurrency testing pending
 - [ ] Full live acceptance, storage/jobs, benchmarks and manual accessibility verification — blocked by functional database-backed implementation
 - [ ] Owner review of live foundation and subsequent Phase 5B acceptance — latest brief authorizes independent Phase 5B work now
@@ -38,7 +63,7 @@ Authentication/administration, product catalogue and existing catalogue reconcil
 
 ## Phase 6
 
-Sales, fulfillment, marketplaces and complete business management. Not started.
+Authorized together with Phase 5B by the Complete Remaining brief. See consolidated checklist above.
 
 ## Phase 7
 

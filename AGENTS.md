@@ -35,7 +35,7 @@ use the editor.
 
 - Backend is the existing external Supabase project `pbgenliimnwzltvdzirt`; never enable Lovable Cloud or create another project. Why: one shared DB with the storefront.
 - Permissions are enforced in the DB (RLS + `has_permission()` + checked RPCs); `src/lib/permissions.ts` only mirrors it for UI. Keep both in sync. Why: hidden nav is not security.
-- Public invoker RPCs delegate to checked private-schema definer implementations and log to `audit_logs`; no direct client write policies. Why: authorized audited writes without exposed elevated implementations.
+- Write RPCs delegate to checked private-schema definer implementations and log to `audit_logs`; no direct client write policies. Why: authorized audited writes without exposed elevated implementations.
 - Applied SQL history lives only in tool-managed `supabase/migrations/`; `database/migrations/` is an unapplied historical draft. Why: one authoritative shared migration history.
 - Future modules live only in `src/lib/nav.ts` without `to`; they render the "not yet available" page. Never fake functionality or data.
 - Design: neutral admin palette with plum/gold brand tokens (`brand-plum`, `brand-gold`) in src/styles.css; Inter + Cormorant Garamond wordmark.
@@ -58,3 +58,8 @@ use the editor.
 - Use the generated Supabase browser client for both UI sessions and server-function bearer attachment. Why: one session prevents authenticated RPC mismatch.
 - Core draft modules share CoreRecordsPage and typed schemas/functions, with bounded reads and expected-revision writes. Why: consistent forms and no silent overwrites.
 - Keep storefront source snapshots under docs/migration, never imported into runtime; reconciliation preserves source identifiers/text but never approves source prices or generated stock. Why: safe reviewed migration, not a second authoritative catalogue.
+
+- Stock operations update balances, immutable ledgers and private valuations transactionally with row locks and retry keys. Why: prevent overselling, duplicate receipts and cost drift.
+- Batch starts snapshot recipes; only final QC approval adds finished stock. Why: preserve traceability and cost provenance.
+- Public catalogue reads project approved fields and live availability; only the explicit read RPC is callable anonymously in hub_private. Why: no private table exposure.
+- Run SQL lifecycle tests only with scripts/test-database.sh in disposable local PostgreSQL. Why: never seed production for verification.
