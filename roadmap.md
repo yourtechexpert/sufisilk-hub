@@ -14,20 +14,29 @@
 - [x] Real authorized dashboard counts, persistent approval notifications/read status and filtered operational reports with audited page CSV export
 - [x] Explicit public catalogue projection, reviewed publish/withdraw controls, live-availability read interface; no storefront cutover
 - [x] Revoke anonymous/staff access to privileged RLS event-trigger function
-- [x] 98 automated tests, five disposable SQL lifecycle suites and concurrent reservation test; 17 signed-out page checks and public API checks
+- [x] Expiring/revocable supplier capabilities, optional responses, staff price review and immutable quotation revision history
+- [x] Purchase returns with available-stock removal, supplier invoice totals, manual credits/payments/refunds and outstanding-balance checks
+- [x] Opt-in supplier lots, quarantine/expiry gates, warehouse lot transfers and production-consumption provenance; physical count snapshots and stale-count rejection
+- [x] Draft enrichment (taxonomy, ingredients, HSN/GST, permanent images, SEO), selected-page bulk taxonomy edits, CSV/XLSX batch imports and audited CSV exports, duplication/archive controls
+- [x] Real legal-invoice settings, financial-year numbering, immutable GST invoice snapshots and bounded accounting credits; downloadable full-text PDFs, order/invoice barcodes, packing slips and real-AWB shipping labels
+- [x] Customer returns/RTO with barcode receipt, inspection-only restock and bounded manual refund entitlement; actual COD remittance/fee reconciliation
+- [x] Recorded finance/channel-value and invoice-tax summaries (explicitly not full profitability or statutory filing)
+- [x] 132 automated tests, ten disposable SQL lifecycle suites and concurrent reservation test; eight new signed-out page checks, supplier endpoint privacy/body checks, supplier response UI, actual PDF download and browser XLSX parsing
+- [x] Production build passes; no deployment
 
 ### Unfinished independent implementation — resume here, not an external blocker
-- [ ] Supplier catalogues, secure supplier request links, quotation history/revisions, purchase requests/returns, supplier invoices and payment records
-- [ ] Raw-material lots, locations, stock counts, finished transfers/adjustments, expiry/wastage and complete traceability/valuation reports
-- [ ] Rich catalogue taxonomy, channel prices, gift-set composition, media assignment, bulk editing and audited catalogue import/export
-- [ ] Full GST seller/HSN/tax configuration, invoice numbering/PDFs, order/dispatch barcodes, packing slips/labels/manifests, returns and COD reconciliation
-- [ ] Channel-specific profitability, finance/settlements/cash-flow and complete analytical reports
+- [ ] Full supplier catalogues/grade/sample/lead-time/payment-term/document fields, purchase requests and receipt-quality approval workflows
+- [ ] Historical-stock lot onboarding, warehouse/bin locations, finished transfers/adjustments/counts, explicit wastage reasons and complete end-to-end valuation reports
+- [ ] Dedicated taxonomy management, channel prices, gift-set composition, Media Library assignment, variation/bundle bulk import/export and original-storefront source import execution
+- [ ] Statutory GST credit-note tax allocations, place-of-supply/reverse-charge edge cases, digital signature/e-invoice integration, handover manifests and printer-specific physical acceptance
+- [ ] Channel-specific costs/profitability, marketplace settlements, input GST/credit-adjusted filing reports, historical cash-flow and complete analytical exports
 - [ ] CMS/homepage/navigation/journal/SEO/artwork and storefront consumer integration
 - [ ] Coupons, promotions, segmentation, loyalty, carts and email campaign management
 - [ ] Marketplace mappings/synchronization/imports/reconciliation and courier adapter interfaces
 - [ ] Administration expansion: custom roles, numbering/SKU/printing/email configuration, MFA and inactivity enforcement
 
 ### External/acceptance blockers
+- [ ] Actual GST certificate/legal seller/address/signatory details requested; legal settings remain blank, no invoices issued in production
 - [ ] Authenticated browser acceptance and personal recovery/sign-out: user-managed Supabase cannot mint a sandbox session; no credentials requested
 - [ ] Enable leaked-password protection in Supabase Auth and verify required recovery URLs; cannot change through available tools
 - [ ] Media Library permanent public images: workspace public-bucket restriction remains; public catalogue requires real permanent public image links

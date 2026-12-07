@@ -7,9 +7,9 @@ export const purchaseCreateSchema = z.object({action:z.literal("create"),operati
 export const purchaseActionSchema = z.discriminatedUnion("action",[
   purchaseCreateSchema,
   z.object({action:z.enum(["approve","cancel"]),id:uuid,revision:z.number().int().positive()}),
-  z.object({action:z.literal("receive"),id:uuid,revision:z.number().int().positive(),operation_key:uuid,material_id:uuid,quantity:quantityText}),
+  z.object({action:z.literal("receive"),id:uuid,revision:z.number().int().positive(),operation_key:uuid,material_id:uuid,quantity:quantityText,lot_code:z.string().max(80).optional(),expiry_date:z.union([z.iso.date(),z.literal("")]).optional()}),
 ]);
-export const stockActionSchema = z.object({kind:z.enum(["adjust","transfer"]),material_id:uuid,warehouse_id:uuid,destination_id:z.union([uuid,z.literal("")]),quantity:z.string().regex(/^-?[0-9]{1,9}(\.[0-9]{1,3})?$/).refine(v => Number(v)!==0,"Quantity cannot be zero"),reason:z.string().trim().min(1).max(500),operation_key:uuid}).superRefine((v,ctx)=>{
+export const stockActionSchema = z.object({kind:z.enum(["adjust","transfer"]),material_id:uuid,warehouse_id:uuid,destination_id:z.union([uuid,z.literal("")]),quantity:z.string().regex(/^-?[0-9]{1,9}(\.[0-9]{1,3})?$/).refine(v => Number(v)!==0,"Quantity cannot be zero"),reason:z.string().trim().min(1).max(500),lot_id:z.union([uuid,z.literal("")]).optional(),operation_key:uuid}).superRefine((v,ctx)=>{
   if(v.kind==="transfer" && (Number(v.quantity)<=0 || !v.destination_id || v.destination_id===v.warehouse_id)) ctx.addIssue({code:"custom",message:"Transfers require a positive quantity and different warehouses"});
 });
 export const operationListInput = z.object({kind:z.enum(["purchases","balances","movements","finished"]),q:z.string().max(100).default(""),page:z.number().int().min(0).max(10000).default(0)});

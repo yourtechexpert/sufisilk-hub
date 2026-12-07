@@ -1,0 +1,37 @@
+RESET ROLE; SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',false);SELECT set_config('request.jwt.claim.role','authenticated',false);SET ROLE authenticated;
+DO $$ DECLARE m uuid; w uuid; dest uuid; supplier uuid; po uuid; lot_a uuid; lot_b uuid; form uuid; batch uuid; payload jsonb; count_id uuid; previous numeric; BEGIN
+m:=public.save_material('{"name":"Local traced oil","category":"fragrance_oil","unit":"g","notes":"","reorder_level":""}');
+w:=public.save_register('warehouses','{"name":"Local lot warehouse","code":"LOT","address":"","notes":""}');dest:=public.save_register('warehouses','{"name":"Local lot destination","code":"LDEST","address":"","notes":""}');
+supplier:=(SELECT id FROM public.suppliers WHERE name='Local supplier link');
+PERFORM public.inventory_trace_action(jsonb_build_object('action','enable','material_id',m));
+po:=public.purchase_action(jsonb_build_object('action','create','operation_key',gen_random_uuid(),'supplier_id',supplier,'warehouse_id',w,'notes','Lot test','lines',jsonb_build_array(jsonb_build_object('material_id',m,'quantity','10','unit_price_minor',125))));PERFORM public.purchase_action(jsonb_build_object('action','approve','id',po,'revision',1));
+BEGIN PERFORM public.purchase_action(jsonb_build_object('action','receive','id',po,'revision',2,'operation_key',gen_random_uuid(),'material_id',m,'quantity','5'));RAISE EXCEPTION 'TEST FAILED: missing lot receipt';EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF;END;
+IF EXISTS(SELECT 1 FROM public.stock_movements WHERE material_id=m) THEN RAISE EXCEPTION 'Failed receipt left ledger'; END IF;
+payload:=jsonb_build_object('action','receive','id',po,'revision',2,'operation_key',gen_random_uuid(),'material_id',m,'quantity','5','lot_code','LOT-A','expiry_date','2099-01-01');PERFORM public.purchase_action(payload);PERFORM public.purchase_action(payload);
+SELECT id INTO lot_a FROM public.material_lots WHERE material_id=m AND lot_code='LOT-A';
+IF (SELECT sum(quantity) FROM public.lot_balances WHERE lot_id=lot_a)<>5 THEN RAISE EXCEPTION 'Lot receipt retry failed'; END IF;
+form:=public.save_formulation(jsonb_build_object('name','Local traced formulation','variation_id',(SELECT id FROM public.product_variations WHERE sku='TEST-50'),'notes','','lines',jsonb_build_array(jsonb_build_object('material_id',m,'quantity','2'))));
+payload:=jsonb_build_object('action','start','operation_key',gen_random_uuid(),'formulation_id',form,'warehouse_id',w,'batch_code','TRACE-1','quantity',1,'additional_cost_minor',0,'notes','');
+BEGIN PERFORM public.production_action(payload);RAISE EXCEPTION 'TEST FAILED: quarantine consumed';EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF;END;
+IF (SELECT quantity FROM public.stock_balances WHERE material_id=m AND warehouse_id=w)<>5 THEN RAISE EXCEPTION 'Quarantine failure not atomic'; END IF;
+PERFORM public.inventory_trace_action(jsonb_build_object('action','approve','id',lot_a,'revision',1,'notes','Inspected sample accepted'));batch:=public.production_action(payload);
+IF (SELECT sum(quantity) FROM public.lot_balances WHERE lot_id=lot_a)<>3 OR NOT EXISTS(SELECT 1 FROM public.lot_movements lm JOIN public.stock_movements sm ON sm.id=lm.movement_id WHERE lm.lot_id=lot_a AND sm.source_id=batch AND lm.quantity=-2) THEN RAISE EXCEPTION 'Production lot provenance failed'; END IF;
+PERFORM public.purchase_action(jsonb_build_object('action','receive','id',po,'revision',3,'operation_key',gen_random_uuid(),'material_id',m,'quantity','1','lot_code','EXPIRED','expiry_date','2020-01-01'));
+SELECT id INTO lot_b FROM public.material_lots WHERE material_id=m AND lot_code='EXPIRED';PERFORM public.inventory_trace_action(jsonb_build_object('action','approve','id',lot_b,'revision',1,'notes','Quality sample accepted but expiry retained'));
+PERFORM public.stock_action(jsonb_build_object('kind','transfer','operation_key',gen_random_uuid(),'material_id',m,'warehouse_id',w,'destination_id',dest,'quantity','1','reason','Warehouse relocation'));
+IF (SELECT quantity FROM public.lot_balances WHERE lot_id=lot_b AND warehouse_id=dest)<>1 THEN RAISE EXCEPTION 'Lot transfer lost identity';END IF;
+form:=public.save_formulation(jsonb_build_object('name','Local expiry check','variation_id',(SELECT id FROM public.product_variations WHERE sku='TEST-50'),'notes','','lines',jsonb_build_array(jsonb_build_object('material_id',m,'quantity','1'))));
+payload:=jsonb_build_object('action','start','operation_key',gen_random_uuid(),'formulation_id',form,'warehouse_id',dest,'batch_code','EXPIRED-FAIL','quantity',1,'additional_cost_minor',0,'notes','');
+BEGIN PERFORM public.production_action(payload);RAISE EXCEPTION 'TEST FAILED: expiry consumed';EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF;END;
+count_id:=public.inventory_trace_action(jsonb_build_object('action','count','operation_key',gen_random_uuid(),'material_id',m,'warehouse_id',w,'lot_id',lot_a,'counted_quantity','2','reason','Physical count'));
+PERFORM public.stock_action(jsonb_build_object('kind','adjust','operation_key',gen_random_uuid(),'material_id',m,'warehouse_id',w,'destination_id','','quantity','-1','reason','Damaged sample','lot_id',lot_a));
+BEGIN PERFORM public.inventory_trace_action(jsonb_build_object('action','post','operation_key',gen_random_uuid(),'id',count_id,'revision',1));RAISE EXCEPTION 'TEST FAILED: stale count posted';EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF;END;
+count_id:=public.inventory_trace_action(jsonb_build_object('action','count','operation_key',gen_random_uuid(),'material_id',m,'warehouse_id',w,'lot_id',lot_a,'counted_quantity','1.125','reason','Recount after movement'));
+payload:=jsonb_build_object('action','post','operation_key',gen_random_uuid(),'id',count_id,'revision',1);PERFORM public.inventory_trace_action(payload);PERFORM public.inventory_trace_action(payload);
+IF (SELECT quantity FROM public.stock_balances WHERE material_id=m AND warehouse_id=w)<>1.125 OR (SELECT quantity FROM public.lot_balances WHERE lot_id=lot_a AND warehouse_id=w)<>1.125 THEN RAISE EXCEPTION 'Count conservation failed';END IF;
+BEGIN PERFORM public.inventory_trace_action(jsonb_build_object('action','enable','material_id',m));RAISE EXCEPTION 'TEST FAILED: nonzero activation';EXCEPTION WHEN raise_exception THEN IF SQLERRM LIKE 'TEST FAILED%' THEN RAISE; END IF;END;
+PERFORM public.stock_action(jsonb_build_object('kind','adjust','operation_key',gen_random_uuid(),'material_id',m,'warehouse_id',w,'destination_id','','quantity','-0.125','reason','Optional empty lot allocation','lot_id',''));
+IF EXISTS(SELECT 1 FROM public.stock_balances sb WHERE sb.material_id=m AND sb.quantity<>(SELECT coalesce(sum(lb.quantity),0) FROM public.lot_balances lb JOIN public.material_lots ml ON ml.id=lb.lot_id WHERE ml.material_id=m AND lb.warehouse_id=sb.warehouse_id)) THEN RAISE EXCEPTION 'Tracked/total stock drift'; END IF;
+END $$;
+RESET ROLE;
+\echo PASS: quarantine/expiry gating, receipt retries, batch provenance, lot transfers and stale physical counts

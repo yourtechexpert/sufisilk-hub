@@ -38,7 +38,7 @@ export type NavItem = {
     | "/inventory/printing"
     | "/manufacturing/materials"
     | "/website/media"
-    | "/sales/customers" | "/inventory/warehouses" | "/inventory/stock" | "/inventory/movements" | "/purchasing/quotations" | "/purchasing/orders" | "/finance/expenses" | "/catalog/variations" | "/manufacturing/formulations" | "/manufacturing/batches" | "/sales/orders" | "/reports/overview" | "/inventory/finished" | "/catalog/publication" | "/purchasing/comparison";
+    | "/sales/customers" | "/inventory/warehouses" | "/inventory/stock" | "/inventory/movements" | "/purchasing/quotations" | "/purchasing/orders" | "/finance/expenses" | "/catalog/variations" | "/manufacturing/formulations" | "/manufacturing/batches" | "/sales/orders" | "/reports/overview" | "/inventory/finished" | "/catalog/publication" | "/purchasing/comparison" | "/purchasing/requests" | "/purchasing/reconciliation" | "/inventory/trace" | "/catalog/tools" | "/purchasing/history" | "/sales/documents" | "/sales/aftercare" | "/finance/summary";
   phase?: string;
   permission?: Permission;
 };
@@ -72,8 +72,8 @@ export const NAV: NavGroup[] = [
     items: [
       {title:"Orders",slug:"orders",to:"/sales/orders",permission:"orders.view"},
       {title:"Customers",slug:"customers",to:"/sales/customers",permission:"customers.view"},
-      f("Returns and refunds", "Phase 6"),
-      f("Invoices", "Phase 6"),
+      {title:"Returns, RTO and COD",slug:"returns-and-refunds",to:"/sales/aftercare",permission:"orders.view"},
+      {title:"Invoices and documents",slug:"invoices",to:"/sales/documents",permission:"orders.view"},
     ],
   },
   {
@@ -85,13 +85,14 @@ export const NAV: NavGroup[] = [
       "Add product",
       "Variations",
       "Publication controls",
+      "Enrichment and bulk tools",
       "Categories",
       "Collections",
       "Fragrance families",
       "Fragrance notes",
       "Attributes",
       "Bundles and gift sets",
-    ].map((t) => t === "All products" ? { title: t, slug: "all-products", to: "/catalog/products", permission: "catalog.view" } : t === "Publication controls" ? {title:t,slug:"publication-controls",to:"/catalog/publication",permission:"catalog.view"} : t === "Variations" ? {title:t,slug:"variations",to:"/catalog/variations",permission:"catalog.view"} : f(t, "Phase 5B")),
+    ].map((t) => t === "Enrichment and bulk tools" ? {title:t,slug:"enrichment-and-bulk-tools",to:"/catalog/tools",permission:"catalog.view"} : t === "All products" ? { title: t, slug: "all-products", to: "/catalog/products", permission: "catalog.view" } : t === "Publication controls" ? {title:t,slug:"publication-controls",to:"/catalog/publication",permission:"catalog.view"} : t === "Variations" ? {title:t,slug:"variations",to:"/catalog/variations",permission:"catalog.view"} : f(t, "Phase 5B")),
   },
   {
     title: "Inventory",
@@ -103,9 +104,10 @@ export const NAV: NavGroup[] = [
       "Warehouses",
       "Stock movements",
       "Stock adjustments",
+      "Material lots and counts",
       "Batches",
       "Low-stock alerts",
-    ].map<NavItem>((t) => t === "Finished stock" ? {title:t,slug:"finished-stock",to:"/inventory/finished",permission:"inventory.view"} : t === "Warehouses" ? {title:t,slug:"warehouses",to:"/inventory/warehouses",permission:"inventory.view"} : t === "Stock overview" ? {title:t,slug:"stock-overview",to:"/inventory/stock",permission:"inventory.view"} : t === "Stock movements" ? {title:t,slug:"stock-movements",to:"/inventory/movements",permission:"inventory.view"} : f(t, "Phase 5B")).concat([{ title: "Barcode & printing", slug: "printing", to: "/inventory/printing", permission: "inventory.view" }]),
+    ].map<NavItem>((t) => t === "Material lots and counts" ? {title:t,slug:"material-lots-and-counts",to:"/inventory/trace",permission:"inventory.view"} : t === "Finished stock" ? {title:t,slug:"finished-stock",to:"/inventory/finished",permission:"inventory.view"} : t === "Warehouses" ? {title:t,slug:"warehouses",to:"/inventory/warehouses",permission:"inventory.view"} : t === "Stock overview" ? {title:t,slug:"stock-overview",to:"/inventory/stock",permission:"inventory.view"} : t === "Stock movements" ? {title:t,slug:"stock-movements",to:"/inventory/movements",permission:"inventory.view"} : f(t, "Phase 5B")).concat([{ title: "Barcode & printing", slug: "printing", to: "/inventory/printing", permission: "inventory.view" }]),
   },
   {
     title: "Manufacturing",
@@ -124,8 +126,8 @@ export const NAV: NavGroup[] = [
     title: "Purchasing",
     slug: "purchasing",
     icon: Truck,
-    items: ["Suppliers", "Supplier quotations", "Supplier price comparison", "Purchase orders", "Purchase records", "Supplier payments"].map((t) =>
-      t === "Suppliers" ? { title: t, slug: "suppliers", to: "/purchasing/suppliers", permission: "suppliers.view" } : t === "Supplier price comparison" ? {title:t,slug:"supplier-price-comparison",to:"/purchasing/comparison",permission:"suppliers.view"} : t === "Purchase orders" ? {title:t,slug:"purchase-orders",to:"/purchasing/orders",permission:"suppliers.view"} : t === "Supplier quotations" ? {title:t,slug:"supplier-quotations",to:"/purchasing/quotations",permission:"suppliers.view"} : f(t, "Phase 5B"),
+    items: ["Suppliers", "Supplier quotations", "Quotation requests", "Supplier price history", "Supplier price comparison", "Purchase orders", "Purchasing reconciliation"].map((t) =>
+      t === "Supplier price history" ? {title:t,slug:"supplier-price-history",to:"/purchasing/history",permission:"suppliers.view"} : t === "Quotation requests" ? {title:t,slug:"quotation-requests",to:"/purchasing/requests",permission:"suppliers.view"} : t === "Purchasing reconciliation" ? {title:t,slug:"purchasing-reconciliation",to:"/purchasing/reconciliation",permission:"suppliers.view"} : t === "Suppliers" ? { title: t, slug: "suppliers", to: "/purchasing/suppliers", permission: "suppliers.view" } : t === "Supplier price comparison" ? {title:t,slug:"supplier-price-comparison",to:"/purchasing/comparison",permission:"suppliers.view"} : t === "Purchase orders" ? {title:t,slug:"purchase-orders",to:"/purchasing/orders",permission:"suppliers.view"} : t === "Supplier quotations" ? {title:t,slug:"supplier-quotations",to:"/purchasing/quotations",permission:"suppliers.view"} : f(t, "Phase 5B"),
     ),
   },
   {
@@ -185,7 +187,7 @@ export const NAV: NavGroup[] = [
       f("GST", "Phase 6"),
       f("Marketplace settlements", "Phase 6"),
       f("Profitability", "Phase 6"),
-      f("Financial reports", "Phase 6"),
+      {title:"Recorded finance summary",slug:"financial-reports",to:"/finance/summary",permission:"finance.view"},
     ],
   },
   {

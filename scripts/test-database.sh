@@ -28,3 +28,13 @@ if ! { { [ "$SA" = 0 ] && [ "$SB" != 0 ]; } || { [ "$SA" != 0 ] && [ "$SB" = 0 ]
 echo "PASS: two concurrent orders cannot reserve the same finished unit"
 
 "${PSQL[@]}" -f "$ROOT/src/test/sql/publication.sql"
+
+"${PSQL[@]}" -f "$ROOT/src/test/sql/supplier-reconciliation.sql"
+
+"${PSQL[@]}" -f "$ROOT/src/test/sql/inventory-trace.sql"
+
+"${PSQL[@]}" -f "$ROOT/src/test/sql/catalogue-tools.sql"
+
+"${PSQL[@]}" -f "$ROOT/src/test/sql/documents.sql"
+
+"${PSQL[@]}" -f "$ROOT/src/test/sql/sales-aftercare.sql"

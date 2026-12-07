@@ -1,4 +1,5 @@
 import Papa from "papaparse";
+import {catalogueImportRecord} from "./catalogue-import-schema";
 
 export const CSV_MAX_BYTES = 5 * 1024 * 1024;
 export const CSV_MAX_ROWS = 1000;
@@ -78,4 +79,15 @@ export function downloadText(filename: string, content: string, mime = "text/csv
   link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Catalogue dry-run keeps source descriptions intact and detects duplicates across the entire file. */
+export function validateCataloguePreview(preview:ImportPreview,selectedRows?:readonly number[]) {
+ const selected=selectedRows?new Set(selectedRows):null;const issues=[...preview.issues];const records:{row:number;record:ReturnType<typeof catalogueImportRecord.parse>}[]=[];
+ for(const field of ["name","slug","product_type","description","short_description"])if(!preview.columns.includes(field))issues.push({row:1,field,message:"Required catalogue column is missing"});
+ const counts=new Map<string,number>();for(const row of preview.rows){const slug=row["slug"]??"";counts.set(slug,(counts.get(slug)??0)+1);}
+ preview.rows.forEach((row,index)=>{if(selected&&!selected.has(index))return;const candidate={...row,...(row["id"]?{id:row["id"]}:{}),...(row["revision"]?{revision:Number(row["revision"])}:{})};if(!row["id"])delete candidate["id"];if(!row["revision"])delete candidate["revision"];
+ const parsed=catalogueImportRecord.safeParse(candidate);if((counts.get(row["slug"]??"")??0)>1)issues.push({row:index+2,field:"slug",message:"Duplicate slug in this file"});if(row["id"]&&!row["revision"])issues.push({row:index+2,field:"revision",message:"Existing products require their expected revision"});
+ if(!parsed.success)for(const issue of parsed.error.issues)issues.push({row:index+2,field:issue.path.join("."),message:issue.message});else records.push({row:index+2,record:parsed.data});
+ });return {issues,records};
 }

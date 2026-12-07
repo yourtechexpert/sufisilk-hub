@@ -250,3 +250,10 @@
     }
   }
 }
+
+@media print {
+ body:has(#business-document-print) * { visibility: hidden; }
+ body:has(#business-document-print) #business-document-print,
+ body:has(#business-document-print) #business-document-print * { visibility: visible; }
+ body:has(#business-document-print) #business-document-print { position: absolute; inset: 0; background: white; color: black; width: 100%; }
+}

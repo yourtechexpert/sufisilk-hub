@@ -1,0 +1,1 @@
+DO $$ DECLARE def text; BEGIN SELECT pg_get_functiondef('hub_private.move_stock_traced(uuid,uuid,numeric,uuid,text,uuid,jsonb)'::regprocedure) INTO def; def:=replace(def, 'metadata->>''lot_id'' IS NOT NULL','nullif(metadata->>''lot_id'','''') IS NOT NULL'); def:=replace(def, 'metadata->>''lot_id'' IS NULL','nullif(metadata->>''lot_id'','''') IS NULL'); EXECUTE def; END $$;

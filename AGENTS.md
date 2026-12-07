@@ -63,3 +63,11 @@ use the editor.
 - Batch starts snapshot recipes; only final QC approval adds finished stock. Why: preserve traceability and cost provenance.
 - Public catalogue reads project approved fields and live availability; only the explicit read RPC is callable anonymously in hub_private. Why: no private table exposure.
 - Run SQL lifecycle tests only with scripts/test-database.sh in disposable local PostgreSQL. Why: never seed production for verification.
+
+- Supplier links carry random fragment capabilities, store only private hashes, and pass through service-only verified scoped access. Why: one-supplier disclosure with no token in page requests or reference-price edits.
+- Lot tracking is opt-in only at zero stock; traced movements wrap the existing valuation ledger atomically. Why: preserve untracked history and prevent lot/total drift.
+- Counts snapshot balance plus modification time before authorized posting. Why: reject stale reconciliation instead of overwriting intervening stock changes.
+- Catalogue details merge under content.hub_catalogue; bounded batches retain revisions and draft status. Why: preserve source content without silent approvals.
+- Issued invoice snapshots and financial-year sequences are immutable; legal details must be supplied, and accounting credits do not alter payments. Why: traceable documents without invented compliance.
+- PDFs preserve text, reject unsupported glyphs and separate preparation from download clicks. Why: no truncation or lost browser activation.
+- Return receipt and QC precede sellable restock/refund entitlement; COD entries reconcile gross, fees and bank net. Why: avoid uninspected stock and simulated settlements.

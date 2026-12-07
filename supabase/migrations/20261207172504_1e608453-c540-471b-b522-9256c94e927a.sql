@@ -1,0 +1,1 @@
+DO $$ DECLARE def text;BEGIN SELECT pg_get_functiondef('hub_private.save_catalogue_details(jsonb)'::regprocedure) INTO def;def:=replace(def,'IF url !~','IF url ~ ''^https://[^/]*@'' OR url !~');EXECUTE def;END $$;
