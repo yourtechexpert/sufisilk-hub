@@ -12,6 +12,8 @@ import {
 import { PageHeader, EmptyState } from "@/components/hub/States";
 import { Section, StatusRow } from "@/components/hub/Stat";
 import { useAuth } from "@/lib/auth";
+import { useQuery } from "@tanstack/react-query";
+import { checkInfrastructure } from "@/lib/diagnostics";
 import { BUSINESS } from "@/lib/business";
 
 export const Route = createFileRoute("/_hub/dashboard")({
@@ -31,6 +33,12 @@ const CHANNELS = [
 
 function Dashboard() {
   const { configured, session, staff } = useAuth();
+  const health = useQuery({
+    queryKey: ["system-status", session?.user.id ?? null],
+    queryFn: checkInfrastructure,
+    enabled: configured,
+    staleTime: 60_000,
+  });
   return (
     <>
       <PageHeader
@@ -45,17 +53,20 @@ function Dashboard() {
         </Section>
         <Section title="System status" icon={ServerCog}>
           <StatusRow label="Business Hub application" value="Running" tone="ok" />
-          <StatusRow
-            label="Database connection"
-            value={configured ? "Configured · not verified" : "Awaiting authorization"}
-            tone="warn"
-          />
-          <StatusRow
-            label="Staff authentication"
-            value={configured ? (session ? "Signed in · staff access checked separately" : "Not verified") : "Unavailable"}
-            tone={session ? "ok" : "off"}
-          />
-          <StatusRow label="Foundation migration" value="Applied · live acceptance pending" tone="warn" />
+          {!configured || health.isPending ? (
+            <StatusRow label="Live checks" value={configured ? "Checking…" : "Unavailable"} tone="off" />
+          ) : health.isError ? (
+            <StatusRow label="Live checks" value="Could not run" tone="warn" />
+          ) : (
+            health.data.checks.map((c) => (
+              <StatusRow
+                key={c.name}
+                label={c.name}
+                value={c.status === "verified" ? "Verified" : c.status === "blocked" ? "Unavailable" : "Not verified"}
+                tone={c.status === "verified" ? "ok" : c.status === "blocked" ? "warn" : "off"}
+              />
+            ))
+          )}
         </Section>
         <Section title="Product overview" icon={Package}>
           <EmptyState icon={Package} title="Catalog not migrated">
