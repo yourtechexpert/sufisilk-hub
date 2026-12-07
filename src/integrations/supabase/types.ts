@@ -218,6 +218,46 @@ export type Database = {
           },
         ]
       }
+      materials: {
+        Row: {
+          active: boolean
+          category: string
+          created_at: string
+          id: string
+          name: string
+          notes: string
+          reorder_level: string
+          revision: number
+          unit: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          category: string
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string
+          reorder_level?: string
+          revision?: number
+          unit: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          category?: string
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string
+          reorder_level?: string
+          revision?: number
+          unit?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       product_revisions: {
         Row: {
           actor_id: string | null
@@ -644,6 +684,7 @@ export type Database = {
         Returns: undefined
       }
       save_cms_draft: { Args: { p: Json }; Returns: string }
+      save_material: { Args: { p: Json }; Returns: string }
       save_product_draft: { Args: { p: Json }; Returns: string }
       save_supplier: { Args: { p: Json }; Returns: string }
       stage_catalogue: {
