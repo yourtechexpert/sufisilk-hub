@@ -2556,6 +2556,54 @@ export type Database = {
           },
         ]
       }
+      variation_channel_prices: {
+        Row: {
+          channel: string
+          created_at: string
+          id: string
+          min_quantity: number
+          notes: string
+          price_minor: number
+          revision: number
+          status: string
+          updated_at: string
+          variation_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          channel: string
+          created_at?: string
+          id?: string
+          min_quantity?: number
+          notes?: string
+          price_minor: number
+          revision?: number
+          status?: string
+          updated_at?: string
+          variation_id: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          id?: string
+          min_quantity?: number
+          notes?: string
+          price_minor?: number
+          revision?: number
+          status?: string
+          updated_at?: string
+          variation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "variation_channel_prices_variation_id_fkey"
+            columns: ["variation_id"]
+            isOneToOne: false
+            referencedRelation: "product_variations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       warehouses: {
         Row: {
           active: boolean
@@ -2710,6 +2758,7 @@ export type Database = {
       catalogue_bulk_details: { Args: { p: Json }; Returns: Json }
       catalogue_export_audit: { Args: { p_ids: string[] }; Returns: undefined }
       catalogue_lifecycle: { Args: { p: Json }; Returns: string }
+      channel_price_action: { Args: { p: Json }; Returns: string }
       cms_action: { Args: { p: Json }; Returns: string }
       compare_supplier_quotes: {
         Args: { p_date: string; p_material: string; p_page?: number }

@@ -202,3 +202,9 @@
 - Done: printing page label types incl. approved perfume stickers 100 ML 62×80 mm and 50 ML 48×65 mm, batch and warehouse labels (tests in src/test/label-presets.test.ts); Hostinger guide docs/hostinger-deployment.md.
 - `src/main.tsx` error: file does not exist; stale template message.
 - Remaining: everything else in the brief (see roadmap.md).
+
+## Continuous implementation from 27daced (2026-12-09)
+- Brief: docs/continuous-implementation-requirements.md (13 priority modules; maximize implementation per run).
+- Done: channel prices (retail, wholesale, Amazon, Flipkart, Myntra) per variation with quantity tiers, draft→approve (catalog.publish), revision checks, audit; page Catalog → Channel prices. Anonymous table read and RPC call verified denied.
+- Not yet: orders do not use channel prices automatically.
+- `src/pages/NotFound.tsx` error: file absent; real not-found screen is in __root.tsx. Stale.

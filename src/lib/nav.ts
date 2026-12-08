@@ -41,7 +41,7 @@ export type NavItem = {
     | "/inventory/printing"
     | "/manufacturing/materials"
     | "/website/media"
-    | "/sales/customers" | "/inventory/warehouses" | "/inventory/stock" | "/inventory/movements" | "/purchasing/quotations" | "/purchasing/orders" | "/finance/expenses" | "/catalog/variations" | "/manufacturing/formulations" | "/manufacturing/batches" | "/sales/orders" | "/reports/overview" | "/inventory/finished" | "/catalog/publication" | "/purchasing/comparison" | "/purchasing/requests" | "/purchasing/reconciliation" | "/inventory/trace" | "/catalog/tools" | "/purchasing/history" | "/sales/documents" | "/sales/aftercare" | "/finance/summary";
+    | "/sales/customers" | "/inventory/warehouses" | "/inventory/stock" | "/inventory/movements" | "/purchasing/quotations" | "/purchasing/orders" | "/finance/expenses" | "/catalog/variations" | "/catalog/channel-prices" | "/manufacturing/formulations" | "/manufacturing/batches" | "/sales/orders" | "/reports/overview" | "/inventory/finished" | "/catalog/publication" | "/purchasing/comparison" | "/purchasing/requests" | "/purchasing/reconciliation" | "/inventory/trace" | "/catalog/tools" | "/purchasing/history" | "/sales/documents" | "/sales/aftercare" | "/finance/summary";
   phase?: string;
   permission?: Permission;
 };
@@ -97,7 +97,7 @@ export const NAV: NavGroup[] = [
       "Fragrance notes",
       "Attributes",
       "Bundles and gift sets",
-    ].map((t) => t === "Packaging and artwork" ? {title:t,slug:"packaging-and-artwork",to:"/catalog/artwork",permission:"catalog.edit"} : t === "Enrichment and bulk tools" ? {title:t,slug:"enrichment-and-bulk-tools",to:"/catalog/tools",permission:"catalog.view"} : t === "All products" ? { title: t, slug: "all-products", to: "/catalog/products", permission: "catalog.view" } : t === "Publication controls" ? {title:t,slug:"publication-controls",to:"/catalog/publication",permission:"catalog.view"} : t === "Variations" ? {title:t,slug:"variations",to:"/catalog/variations",permission:"catalog.view"} : f(t, "Phase 5B")),
+    ].map<NavItem>((t) => t === "Packaging and artwork" ? {title:t,slug:"packaging-and-artwork",to:"/catalog/artwork",permission:"catalog.edit"} : t === "Enrichment and bulk tools" ? {title:t,slug:"enrichment-and-bulk-tools",to:"/catalog/tools",permission:"catalog.view"} : t === "All products" ? { title: t, slug: "all-products", to: "/catalog/products", permission: "catalog.view" } : t === "Publication controls" ? {title:t,slug:"publication-controls",to:"/catalog/publication",permission:"catalog.view"} : t === "Variations" ? {title:t,slug:"variations",to:"/catalog/variations",permission:"catalog.view"} : f(t, "Phase 5B")).concat([{title:"Channel prices",slug:"channel-prices",to:"/catalog/channel-prices",permission:"catalog.view"} as NavItem]),
   },
   {
     title: "Inventory",

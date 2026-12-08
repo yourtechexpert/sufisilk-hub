@@ -141,3 +141,5 @@ Genuine external inputs remain accountant approvals, real bank/contact/signature
 - [x] Printing: approved sticker sizes and label presets
 - [x] Hostinger deployment guide (docs/hostinger-deployment.md)
 - [ ] Remaining areas of docs/continue-e7647f9-requirements.md
+- [x] Channel price lists (retail/wholesale/marketplace) with approval
+- [ ] Apply approved channel prices to orders/POS

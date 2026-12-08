@@ -30,6 +30,7 @@ import { Route as HubAdminRolesRouteImport } from './routes/_hub/admin/roles'
 import { Route as HubAdminSecurityRouteImport } from './routes/_hub/admin/security'
 import { Route as HubAdminStaffRouteImport } from './routes/_hub/admin/staff'
 import { Route as HubCatalogArtworkRouteImport } from './routes/_hub/catalog/artwork'
+import { Route as HubCatalogChannelPricesRouteImport } from './routes/_hub/catalog/channel-prices'
 import { Route as HubCatalogProductsRouteImport } from './routes/_hub/catalog/products'
 import { Route as HubCatalogPublicationRouteImport } from './routes/_hub/catalog/publication'
 import { Route as HubCatalogToolsRouteImport } from './routes/_hub/catalog/tools'
@@ -171,6 +172,11 @@ const HubAdminStaffRoute = HubAdminStaffRouteImport.update({
 const HubCatalogArtworkRoute = HubCatalogArtworkRouteImport.update({
   id: '/catalog/artwork',
   path: '/catalog/artwork',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubCatalogChannelPricesRoute = HubCatalogChannelPricesRouteImport.update({
+  id: '/catalog/channel-prices',
+  path: '/catalog/channel-prices',
   getParentRoute: () => HubRoute,
 } as any)
 const HubCatalogProductsRoute = HubCatalogProductsRouteImport.update({
@@ -389,6 +395,7 @@ export interface FileRoutesByFullPath {
   '/admin/security': typeof HubAdminSecurityRoute
   '/admin/staff': typeof HubAdminStaffRoute
   '/catalog/artwork': typeof HubCatalogArtworkRoute
+  '/catalog/channel-prices': typeof HubCatalogChannelPricesRoute
   '/catalog/products': typeof HubCatalogProductsRoute
   '/catalog/publication': typeof HubCatalogPublicationRoute
   '/catalog/tools': typeof HubCatalogToolsRoute
@@ -449,6 +456,7 @@ export interface FileRoutesByTo {
   '/admin/security': typeof HubAdminSecurityRoute
   '/admin/staff': typeof HubAdminStaffRoute
   '/catalog/artwork': typeof HubCatalogArtworkRoute
+  '/catalog/channel-prices': typeof HubCatalogChannelPricesRoute
   '/catalog/products': typeof HubCatalogProductsRoute
   '/catalog/publication': typeof HubCatalogPublicationRoute
   '/catalog/tools': typeof HubCatalogToolsRoute
@@ -511,6 +519,7 @@ export interface FileRoutesById {
   '/_hub/admin/security': typeof HubAdminSecurityRoute
   '/_hub/admin/staff': typeof HubAdminStaffRoute
   '/_hub/catalog/artwork': typeof HubCatalogArtworkRoute
+  '/_hub/catalog/channel-prices': typeof HubCatalogChannelPricesRoute
   '/_hub/catalog/products': typeof HubCatalogProductsRoute
   '/_hub/catalog/publication': typeof HubCatalogPublicationRoute
   '/_hub/catalog/tools': typeof HubCatalogToolsRoute
@@ -573,6 +582,7 @@ export interface FileRouteTypes {
     | '/admin/security'
     | '/admin/staff'
     | '/catalog/artwork'
+    | '/catalog/channel-prices'
     | '/catalog/products'
     | '/catalog/publication'
     | '/catalog/tools'
@@ -633,6 +643,7 @@ export interface FileRouteTypes {
     | '/admin/security'
     | '/admin/staff'
     | '/catalog/artwork'
+    | '/catalog/channel-prices'
     | '/catalog/products'
     | '/catalog/publication'
     | '/catalog/tools'
@@ -694,6 +705,7 @@ export interface FileRouteTypes {
     | '/_hub/admin/security'
     | '/_hub/admin/staff'
     | '/_hub/catalog/artwork'
+    | '/_hub/catalog/channel-prices'
     | '/_hub/catalog/products'
     | '/_hub/catalog/publication'
     | '/_hub/catalog/tools'
@@ -892,6 +904,13 @@ declare module '@tanstack/react-router' {
       path: '/catalog/artwork'
       fullPath: '/catalog/artwork'
       preLoaderRoute: typeof HubCatalogArtworkRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/catalog/channel-prices': {
+      id: '/_hub/catalog/channel-prices'
+      path: '/catalog/channel-prices'
+      fullPath: '/catalog/channel-prices'
+      preLoaderRoute: typeof HubCatalogChannelPricesRouteImport
       parentRoute: typeof HubRoute
     }
     '/_hub/catalog/products': {
@@ -1179,6 +1198,7 @@ interface HubRouteChildren {
   HubAdminSecurityRoute: typeof HubAdminSecurityRoute
   HubAdminStaffRoute: typeof HubAdminStaffRoute
   HubCatalogArtworkRoute: typeof HubCatalogArtworkRoute
+  HubCatalogChannelPricesRoute: typeof HubCatalogChannelPricesRoute
   HubCatalogProductsRoute: typeof HubCatalogProductsRoute
   HubCatalogPublicationRoute: typeof HubCatalogPublicationRoute
   HubCatalogToolsRoute: typeof HubCatalogToolsRoute
@@ -1233,6 +1253,7 @@ const HubRouteChildren: HubRouteChildren = {
   HubAdminSecurityRoute: HubAdminSecurityRoute,
   HubAdminStaffRoute: HubAdminStaffRoute,
   HubCatalogArtworkRoute: HubCatalogArtworkRoute,
+  HubCatalogChannelPricesRoute: HubCatalogChannelPricesRoute,
   HubCatalogProductsRoute: HubCatalogProductsRoute,
   HubCatalogPublicationRoute: HubCatalogPublicationRoute,
   HubCatalogToolsRoute: HubCatalogToolsRoute,
