@@ -1,0 +1,880 @@
+{
+  "groups": 12,
+  "total": 100,
+  "implemented": 76,
+  "uniqueImplemented": 59,
+  "placeholders": [
+    {
+      "group": "catalog",
+      "title": "Bundles and gift sets",
+      "slug": "bundles-and-gift-sets",
+      "destination": "/m/catalog/bundles-and-gift-sets",
+      "implemented": false
+    },
+    {
+      "group": "inventory",
+      "title": "Low-stock alerts",
+      "slug": "low-stock-alerts",
+      "destination": "/m/inventory/low-stock-alerts",
+      "implemented": false
+    },
+    {
+      "group": "website",
+      "title": "Branding",
+      "slug": "branding",
+      "destination": "/m/website/branding",
+      "implemented": false
+    },
+    {
+      "group": "website",
+      "title": "SEO",
+      "slug": "seo",
+      "destination": "/m/website/seo",
+      "implemented": false
+    },
+    {
+      "group": "marketing",
+      "title": "Promotions",
+      "slug": "promotions",
+      "destination": "/m/marketing/promotions",
+      "implemented": false
+    },
+    {
+      "group": "marketing",
+      "title": "Coupons",
+      "slug": "coupons",
+      "destination": "/m/marketing/coupons",
+      "implemented": false
+    },
+    {
+      "group": "marketing",
+      "title": "Gift offers",
+      "slug": "gift-offers",
+      "destination": "/m/marketing/gift-offers",
+      "implemented": false
+    },
+    {
+      "group": "marketing",
+      "title": "Product recommendations",
+      "slug": "product-recommendations",
+      "destination": "/m/marketing/product-recommendations",
+      "implemented": false
+    },
+    {
+      "group": "marketing",
+      "title": "Fragrance Finder",
+      "slug": "fragrance-finder",
+      "destination": "/m/marketing/fragrance-finder",
+      "implemented": false
+    },
+    {
+      "group": "marketing",
+      "title": "Email campaigns",
+      "slug": "email-campaigns",
+      "destination": "/m/marketing/email-campaigns",
+      "implemented": false
+    },
+    {
+      "group": "marketing",
+      "title": "Customer engagement",
+      "slug": "customer-engagement",
+      "destination": "/m/marketing/customer-engagement",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "SUFISILK Storefront",
+      "slug": "sufisilk-storefront",
+      "destination": "/m/channels/sufisilk-storefront",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "Amazon India",
+      "slug": "amazon-india",
+      "destination": "/m/channels/amazon-india",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "Flipkart",
+      "slug": "flipkart",
+      "destination": "/m/channels/flipkart",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "Myntra",
+      "slug": "myntra",
+      "destination": "/m/channels/myntra",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "Meesho",
+      "slug": "meesho",
+      "destination": "/m/channels/meesho",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "AJIO",
+      "slug": "ajio",
+      "destination": "/m/channels/ajio",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "Nykaa",
+      "slug": "nykaa",
+      "destination": "/m/channels/nykaa",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "Product listings",
+      "slug": "product-listings",
+      "destination": "/m/channels/product-listings",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "Channel inventory",
+      "slug": "channel-inventory",
+      "destination": "/m/channels/channel-inventory",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "Synchronization logs",
+      "slug": "synchronization-logs",
+      "destination": "/m/channels/synchronization-logs",
+      "implemented": false
+    },
+    {
+      "group": "finance",
+      "title": "Revenue",
+      "slug": "revenue",
+      "destination": "/m/finance/revenue",
+      "implemented": false
+    },
+    {
+      "group": "finance",
+      "title": "Marketplace settlements",
+      "slug": "marketplace-settlements",
+      "destination": "/m/finance/marketplace-settlements",
+      "implemented": false
+    },
+    {
+      "group": "finance",
+      "title": "Profitability",
+      "slug": "profitability",
+      "destination": "/m/finance/profitability",
+      "implemented": false
+    }
+  ],
+  "items": [
+    {
+      "group": "overview",
+      "title": "Dashboard",
+      "slug": "dashboard",
+      "destination": "/dashboard",
+      "implemented": true
+    },
+    {
+      "group": "overview",
+      "title": "Activity",
+      "slug": "activity",
+      "destination": "/activity",
+      "implemented": true
+    },
+    {
+      "group": "overview",
+      "title": "Notifications",
+      "slug": "notifications",
+      "destination": "/notifications",
+      "implemented": true
+    },
+    {
+      "group": "sales",
+      "title": "Orders",
+      "slug": "orders",
+      "destination": "/sales/orders",
+      "implemented": true
+    },
+    {
+      "group": "sales",
+      "title": "Customers",
+      "slug": "customers",
+      "destination": "/sales/customers",
+      "implemented": true
+    },
+    {
+      "group": "sales",
+      "title": "Customer support",
+      "slug": "support",
+      "destination": "/sales/support",
+      "implemented": true
+    },
+    {
+      "group": "sales",
+      "title": "Returns, RTO and COD",
+      "slug": "returns-and-refunds",
+      "destination": "/sales/aftercare",
+      "implemented": true
+    },
+    {
+      "group": "sales",
+      "title": "Invoices and documents",
+      "slug": "invoices",
+      "destination": "/sales/documents",
+      "implemented": true
+    },
+    {
+      "group": "catalog",
+      "title": "Packaging and artwork",
+      "slug": "packaging-and-artwork",
+      "destination": "/catalog/artwork",
+      "implemented": true
+    },
+    {
+      "group": "catalog",
+      "title": "All products",
+      "slug": "all-products",
+      "destination": "/catalog/products",
+      "implemented": true
+    },
+    {
+      "group": "catalog",
+      "title": "Add product",
+      "slug": "add-product",
+      "destination": "/catalog/products",
+      "implemented": true
+    },
+    {
+      "group": "catalog",
+      "title": "Variations",
+      "slug": "variations",
+      "destination": "/catalog/variations",
+      "implemented": true
+    },
+    {
+      "group": "catalog",
+      "title": "Publication controls",
+      "slug": "publication-controls",
+      "destination": "/catalog/publication",
+      "implemented": true
+    },
+    {
+      "group": "catalog",
+      "title": "Enrichment and bulk tools",
+      "slug": "enrichment-and-bulk-tools",
+      "destination": "/catalog/tools",
+      "implemented": true
+    },
+    {
+      "group": "catalog",
+      "title": "Categories",
+      "slug": "categories",
+      "destination": "/catalog/tools",
+      "implemented": true
+    },
+    {
+      "group": "catalog",
+      "title": "Collections",
+      "slug": "collections",
+      "destination": "/catalog/tools",
+      "implemented": true
+    },
+    {
+      "group": "catalog",
+      "title": "Fragrance families",
+      "slug": "fragrance-families",
+      "destination": "/catalog/tools",
+      "implemented": true
+    },
+    {
+      "group": "catalog",
+      "title": "Fragrance notes",
+      "slug": "fragrance-notes",
+      "destination": "/catalog/tools",
+      "implemented": true
+    },
+    {
+      "group": "catalog",
+      "title": "Attributes",
+      "slug": "attributes",
+      "destination": "/catalog/tools",
+      "implemented": true
+    },
+    {
+      "group": "catalog",
+      "title": "Bundles and gift sets",
+      "slug": "bundles-and-gift-sets",
+      "destination": "/m/catalog/bundles-and-gift-sets",
+      "implemented": false
+    },
+    {
+      "group": "catalog",
+      "title": "Channel prices",
+      "slug": "channel-prices",
+      "destination": "/catalog/channel-prices",
+      "implemented": true
+    },
+    {
+      "group": "inventory",
+      "title": "Stock overview",
+      "slug": "stock-overview",
+      "destination": "/inventory/stock",
+      "implemented": true
+    },
+    {
+      "group": "inventory",
+      "title": "Finished stock",
+      "slug": "finished-stock",
+      "destination": "/inventory/finished",
+      "implemented": true
+    },
+    {
+      "group": "inventory",
+      "title": "Warehouses",
+      "slug": "warehouses",
+      "destination": "/inventory/warehouses",
+      "implemented": true
+    },
+    {
+      "group": "inventory",
+      "title": "Stock movements",
+      "slug": "stock-movements",
+      "destination": "/inventory/movements",
+      "implemented": true
+    },
+    {
+      "group": "inventory",
+      "title": "Stock adjustments",
+      "slug": "stock-adjustments",
+      "destination": "/inventory/stock",
+      "implemented": true
+    },
+    {
+      "group": "inventory",
+      "title": "Material lots and counts",
+      "slug": "material-lots-and-counts",
+      "destination": "/inventory/trace",
+      "implemented": true
+    },
+    {
+      "group": "inventory",
+      "title": "Batches",
+      "slug": "batches",
+      "destination": "/manufacturing/batches",
+      "implemented": true
+    },
+    {
+      "group": "inventory",
+      "title": "Low-stock alerts",
+      "slug": "low-stock-alerts",
+      "destination": "/m/inventory/low-stock-alerts",
+      "implemented": false
+    },
+    {
+      "group": "inventory",
+      "title": "Barcode & printing",
+      "slug": "printing",
+      "destination": "/inventory/printing",
+      "implemented": true
+    },
+    {
+      "group": "manufacturing",
+      "title": "Raw materials",
+      "slug": "raw-materials",
+      "destination": "/manufacturing/materials",
+      "implemented": true
+    },
+    {
+      "group": "manufacturing",
+      "title": "Fragrance oils",
+      "slug": "fragrance-oils",
+      "destination": "/manufacturing/fragrance-oils",
+      "implemented": true
+    },
+    {
+      "group": "manufacturing",
+      "title": "Bottles and packaging",
+      "slug": "bottles-and-packaging",
+      "destination": "/manufacturing/bottles-and-packaging",
+      "implemented": true
+    },
+    {
+      "group": "manufacturing",
+      "title": "Product formulations",
+      "slug": "product-formulations",
+      "destination": "/manufacturing/formulations",
+      "implemented": true
+    },
+    {
+      "group": "manufacturing",
+      "title": "Production batches",
+      "slug": "production-batches",
+      "destination": "/manufacturing/batches",
+      "implemented": true
+    },
+    {
+      "group": "manufacturing",
+      "title": "Manufacturing costs",
+      "slug": "manufacturing-costs",
+      "destination": "/manufacturing/manufacturing-costs",
+      "implemented": true
+    },
+    {
+      "group": "purchasing",
+      "title": "Supplier catalogue",
+      "slug": "supplier-catalogue",
+      "destination": "/purchasing/catalogue",
+      "implemented": true
+    },
+    {
+      "group": "purchasing",
+      "title": "Purchase requests",
+      "slug": "purchase-requests",
+      "destination": "/purchasing/purchase-requests",
+      "implemented": true
+    },
+    {
+      "group": "purchasing",
+      "title": "Suppliers",
+      "slug": "suppliers",
+      "destination": "/purchasing/suppliers",
+      "implemented": true
+    },
+    {
+      "group": "purchasing",
+      "title": "Supplier quotations",
+      "slug": "supplier-quotations",
+      "destination": "/purchasing/quotations",
+      "implemented": true
+    },
+    {
+      "group": "purchasing",
+      "title": "Quotation requests",
+      "slug": "quotation-requests",
+      "destination": "/purchasing/requests",
+      "implemented": true
+    },
+    {
+      "group": "purchasing",
+      "title": "Supplier price history",
+      "slug": "supplier-price-history",
+      "destination": "/purchasing/history",
+      "implemented": true
+    },
+    {
+      "group": "purchasing",
+      "title": "Supplier price comparison",
+      "slug": "supplier-price-comparison",
+      "destination": "/purchasing/comparison",
+      "implemented": true
+    },
+    {
+      "group": "purchasing",
+      "title": "Purchase orders",
+      "slug": "purchase-orders",
+      "destination": "/purchasing/orders",
+      "implemented": true
+    },
+    {
+      "group": "purchasing",
+      "title": "Purchasing reconciliation",
+      "slug": "purchasing-reconciliation",
+      "destination": "/purchasing/reconciliation",
+      "implemented": true
+    },
+    {
+      "group": "website",
+      "title": "Homepage",
+      "slug": "homepage",
+      "destination": "/website/content",
+      "implemented": true
+    },
+    {
+      "group": "website",
+      "title": "Pages",
+      "slug": "pages",
+      "destination": "/website/content",
+      "implemented": true
+    },
+    {
+      "group": "website",
+      "title": "Navigation",
+      "slug": "navigation",
+      "destination": "/website/content",
+      "implemented": true
+    },
+    {
+      "group": "website",
+      "title": "Mega menu",
+      "slug": "mega-menu",
+      "destination": "/website/content",
+      "implemented": true
+    },
+    {
+      "group": "website",
+      "title": "Announcement bar",
+      "slug": "announcement-bar",
+      "destination": "/website/content",
+      "implemented": true
+    },
+    {
+      "group": "website",
+      "title": "Footer",
+      "slug": "footer",
+      "destination": "/website/content",
+      "implemented": true
+    },
+    {
+      "group": "website",
+      "title": "Journal",
+      "slug": "journal",
+      "destination": "/website/content",
+      "implemented": true
+    },
+    {
+      "group": "website",
+      "title": "FAQs",
+      "slug": "faqs",
+      "destination": "/website/content",
+      "implemented": true
+    },
+    {
+      "group": "website",
+      "title": "Policies",
+      "slug": "policies",
+      "destination": "/website/content",
+      "implemented": true
+    },
+    {
+      "group": "website",
+      "title": "Media Library",
+      "slug": "media-library",
+      "destination": "/website/media",
+      "implemented": true
+    },
+    {
+      "group": "website",
+      "title": "Branding",
+      "slug": "branding",
+      "destination": "/m/website/branding",
+      "implemented": false
+    },
+    {
+      "group": "website",
+      "title": "SEO",
+      "slug": "seo",
+      "destination": "/m/website/seo",
+      "implemented": false
+    },
+    {
+      "group": "marketing",
+      "title": "Promotions",
+      "slug": "promotions",
+      "destination": "/m/marketing/promotions",
+      "implemented": false
+    },
+    {
+      "group": "marketing",
+      "title": "Coupons",
+      "slug": "coupons",
+      "destination": "/m/marketing/coupons",
+      "implemented": false
+    },
+    {
+      "group": "marketing",
+      "title": "Gift offers",
+      "slug": "gift-offers",
+      "destination": "/m/marketing/gift-offers",
+      "implemented": false
+    },
+    {
+      "group": "marketing",
+      "title": "Product recommendations",
+      "slug": "product-recommendations",
+      "destination": "/m/marketing/product-recommendations",
+      "implemented": false
+    },
+    {
+      "group": "marketing",
+      "title": "Fragrance Finder",
+      "slug": "fragrance-finder",
+      "destination": "/m/marketing/fragrance-finder",
+      "implemented": false
+    },
+    {
+      "group": "marketing",
+      "title": "Email Studio",
+      "slug": "email-studio",
+      "destination": "/marketing/email",
+      "implemented": true
+    },
+    {
+      "group": "marketing",
+      "title": "Email campaigns",
+      "slug": "email-campaigns",
+      "destination": "/m/marketing/email-campaigns",
+      "implemented": false
+    },
+    {
+      "group": "marketing",
+      "title": "Customer engagement",
+      "slug": "customer-engagement",
+      "destination": "/m/marketing/customer-engagement",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "SUFISILK Storefront",
+      "slug": "sufisilk-storefront",
+      "destination": "/m/channels/sufisilk-storefront",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "Amazon India",
+      "slug": "amazon-india",
+      "destination": "/m/channels/amazon-india",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "Flipkart",
+      "slug": "flipkart",
+      "destination": "/m/channels/flipkart",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "Myntra",
+      "slug": "myntra",
+      "destination": "/m/channels/myntra",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "Meesho",
+      "slug": "meesho",
+      "destination": "/m/channels/meesho",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "AJIO",
+      "slug": "ajio",
+      "destination": "/m/channels/ajio",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "Nykaa",
+      "slug": "nykaa",
+      "destination": "/m/channels/nykaa",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "Channel mapping drafts",
+      "slug": "channel-mappings",
+      "destination": "/channels/mappings",
+      "implemented": true
+    },
+    {
+      "group": "channels",
+      "title": "Product listings",
+      "slug": "product-listings",
+      "destination": "/m/channels/product-listings",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "Channel inventory",
+      "slug": "channel-inventory",
+      "destination": "/m/channels/channel-inventory",
+      "implemented": false
+    },
+    {
+      "group": "channels",
+      "title": "Synchronization logs",
+      "slug": "synchronization-logs",
+      "destination": "/m/channels/synchronization-logs",
+      "implemented": false
+    },
+    {
+      "group": "finance",
+      "title": "Revenue",
+      "slug": "revenue",
+      "destination": "/m/finance/revenue",
+      "implemented": false
+    },
+    {
+      "group": "finance",
+      "title": "Expenses",
+      "slug": "expenses",
+      "destination": "/finance/expenses",
+      "implemented": true
+    },
+    {
+      "group": "finance",
+      "title": "GST preparation reports",
+      "slug": "gst",
+      "destination": "/reports/gst",
+      "implemented": true
+    },
+    {
+      "group": "finance",
+      "title": "Marketplace settlements",
+      "slug": "marketplace-settlements",
+      "destination": "/m/finance/marketplace-settlements",
+      "implemented": false
+    },
+    {
+      "group": "finance",
+      "title": "Profitability",
+      "slug": "profitability",
+      "destination": "/m/finance/profitability",
+      "implemented": false
+    },
+    {
+      "group": "finance",
+      "title": "Recorded finance summary",
+      "slug": "financial-reports",
+      "destination": "/finance/summary",
+      "implemented": true
+    },
+    {
+      "group": "reports",
+      "title": "Business reports",
+      "slug": "business-reports",
+      "destination": "/reports/overview",
+      "implemented": true
+    },
+    {
+      "group": "reports",
+      "title": "Sales reports",
+      "slug": "sales-reports",
+      "destination": "/reports/sales",
+      "implemented": true
+    },
+    {
+      "group": "reports",
+      "title": "Product reports",
+      "slug": "product-reports",
+      "destination": "/reports/products",
+      "implemented": true
+    },
+    {
+      "group": "reports",
+      "title": "Inventory reports",
+      "slug": "inventory-reports",
+      "destination": "/reports/inventory",
+      "implemented": true
+    },
+    {
+      "group": "reports",
+      "title": "Customer reports",
+      "slug": "customer-reports",
+      "destination": "/reports/customers",
+      "implemented": true
+    },
+    {
+      "group": "reports",
+      "title": "Channel reports",
+      "slug": "channel-reports",
+      "destination": "/reports/channels",
+      "implemented": true
+    },
+    {
+      "group": "admin",
+      "title": "Staff",
+      "slug": "staff",
+      "destination": "/admin/staff",
+      "implemented": true
+    },
+    {
+      "group": "admin",
+      "title": "Roles and permissions",
+      "slug": "roles",
+      "destination": "/admin/roles",
+      "implemented": true
+    },
+    {
+      "group": "admin",
+      "title": "Integration Center",
+      "slug": "integrations",
+      "destination": "/admin/integrations",
+      "implemented": true
+    },
+    {
+      "group": "admin",
+      "title": "Activity logs",
+      "slug": "activity-logs",
+      "destination": "/activity",
+      "implemented": true
+    },
+    {
+      "group": "admin",
+      "title": "System settings",
+      "slug": "settings",
+      "destination": "/settings",
+      "implemented": true
+    },
+    {
+      "group": "admin",
+      "title": "Official business and GST",
+      "slug": "official-business",
+      "destination": "/admin/business",
+      "implemented": true
+    },
+    {
+      "group": "admin",
+      "title": "Automation Centre",
+      "slug": "automation",
+      "destination": "/admin/automation",
+      "implemented": true
+    },
+    {
+      "group": "admin",
+      "title": "System health",
+      "slug": "health",
+      "destination": "/admin/health",
+      "implemented": true
+    },
+    {
+      "group": "admin",
+      "title": "Security Center",
+      "slug": "security",
+      "destination": "/admin/security",
+      "implemented": true
+    },
+    {
+      "group": "admin",
+      "title": "Backup and recovery",
+      "slug": "backup",
+      "destination": "/admin/backup",
+      "implemented": true
+    },
+    {
+      "group": "admin",
+      "title": "Import validation",
+      "slug": "imports",
+      "destination": "/admin/imports",
+      "implemented": true
+    },
+    {
+      "group": "admin",
+      "title": "Your profile",
+      "slug": "profile",
+      "destination": "/profile",
+      "implemented": true
+    }
+  ],
+  "registeredRoutes": 69,
+  "missingDestinations": []
+}

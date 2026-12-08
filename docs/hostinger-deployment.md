@@ -50,3 +50,7 @@ Restore drills have not been performed.
 
 ## 9. Rollback
 Redeploy the previous Git commit (Hostinger → Deployments → previous build, or check out the prior tag and rebuild). Database migrations are forward-only; never roll back schema without a reviewed reverse migration.
+
+
+## Latest local verification (8 December 2026)
+Both production targets compile; `start:node` serves `/login` with HTTP 200 locally. This is not a Hostinger deployment or production acceptance. The Hub now includes manufacturing/material/cost and connected report routes plus `/api/public/content`; do not connect the live storefront without separate authorization. System health verifies specific access checks, not comprehensive migration/security/backup acceptance. Restore drills, actual email/provider delivery and signed-in production acceptance remain unverified.

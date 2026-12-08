@@ -68,7 +68,7 @@ export async function checkInfrastructure(): Promise<DiagnosticResult> {
     "The database did not answer",
   );
   await run(
-    "Applied migrations",
+    "Foundation table access",
     async () => {
       const results = await Promise.all(
         FOUNDATION_TABLES.map((t) => withTimeout(sb.from(t).select("*", { head: true, count: "exact" }))),
@@ -102,10 +102,10 @@ export async function checkInfrastructure(): Promise<DiagnosticResult> {
     "",
   );
   await run(
-    "Row level security",
+    "Authorized audit access",
     async () => {
       const { error } = await withTimeout(sb.from("audit_logs").select("id").limit(1));
-      return error ? ["blocked", "Authorized read refused"] : ["verified", "Authorized read allowed under policies"];
+      return error ? ["blocked", "Authorized read refused"] : ["verified", "Authorized audit read allowed; negative-access security tests are separate"];
     },
     "",
     "",

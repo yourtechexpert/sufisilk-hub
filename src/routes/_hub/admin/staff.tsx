@@ -294,8 +294,7 @@ function Staff() {
         />
       )}
       <p className="text-xs text-muted-foreground">
-        Invitations and profile editing are not implemented. Super Admin changes remain unavailable
-        until last-owner protection is verified in the database.
+        Invitations use your configured email service. Role and status changes are checked by the database, including protection against removing the last active Super Admin. Personal profile changes are managed on the profile page.
       </p>
       <AlertDialog
         open={Boolean(pending)}

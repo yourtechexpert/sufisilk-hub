@@ -1059,13 +1059,17 @@ export type Database = {
         Row: {
           active: boolean
           category: string
+          compatibility: string
           created_at: string
           id: string
+          internal_code: string
           lot_tracking_enabled: boolean
           name: string
           notes: string
+          perfume_product_id: string | null
           reorder_level: string
           revision: number
+          supplier_reference: string
           unit: string
           updated_at: string
         }
@@ -1073,30 +1077,46 @@ export type Database = {
         Insert: {
           active?: boolean
           category: string
+          compatibility?: string
           created_at?: string
           id?: string
+          internal_code?: string
           lot_tracking_enabled?: boolean
           name: string
           notes?: string
+          perfume_product_id?: string | null
           reorder_level?: string
           revision?: number
+          supplier_reference?: string
           unit: string
           updated_at?: string
         }
         Update: {
           active?: boolean
           category?: string
+          compatibility?: string
           created_at?: string
           id?: string
+          internal_code?: string
           lot_tracking_enabled?: boolean
           name?: string
           notes?: string
+          perfume_product_id?: string | null
           reorder_level?: string
           revision?: number
+          supplier_reference?: string
           unit?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "materials_perfume_product_id_fkey"
+            columns: ["perfume_product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       movement_costs: {
         Row: {
@@ -1454,7 +1474,9 @@ export type Database = {
           id: string
           notes: string
           quantity: number
+          rejected_quantity: number | null
           revision: number
+          sellable_quantity: number | null
           snapshot: NonNullable<Json>
           status: string
           updated_at: string
@@ -1469,7 +1491,9 @@ export type Database = {
           id?: string
           notes?: string
           quantity: number
+          rejected_quantity?: number | null
           revision?: number
+          sellable_quantity?: number | null
           snapshot: NonNullable<Json>
           status?: string
           updated_at?: string
@@ -1483,7 +1507,9 @@ export type Database = {
           id?: string
           notes?: string
           quantity?: number
+          rejected_quantity?: number | null
           revision?: number
+          sellable_quantity?: number | null
           snapshot?: NonNullable<Json>
           status?: string
           updated_at?: string
@@ -2765,6 +2791,7 @@ export type Database = {
         Returns: Json
       }
       compliance_record: { Args: { p: Json }; Returns: string }
+      connected_report: { Args: { p: Json }; Returns: Json }
       dashboard_activity: {
         Args: { p_from: string; p_to: string }
         Returns: Json
@@ -2800,6 +2827,15 @@ export type Database = {
       hub_finished_input_guard: { Args: { p: Json }; Returns: boolean }
       inventory_trace_action: { Args: { p: Json }; Returns: string }
       is_active_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      manufacturing_cost_page: {
+        Args: { p_page: number; p_q: string }
+        Returns: Json
+      }
+      manufacturing_estimate: { Args: { p: Json }; Returns: Json }
+      manufacturing_material_page: {
+        Args: { p_kind: string; p_page: number; p_q: string }
+        Returns: Json
+      }
       mark_notification_read: { Args: { p_id: string }; Returns: undefined }
       order_action: { Args: { p: Json }; Returns: string }
       production_action: { Args: { p: Json }; Returns: string }
@@ -2813,6 +2849,10 @@ export type Database = {
       quotation_request_action: { Args: { p: Json }; Returns: string }
       read_public_catalogue: {
         Args: { p_page?: number; p_slug?: string }
+        Returns: Json
+      }
+      read_public_content: {
+        Args: { p_key: string; p_page: number }
         Returns: Json
       }
       record_report_export: { Args: { p: Json }; Returns: undefined }

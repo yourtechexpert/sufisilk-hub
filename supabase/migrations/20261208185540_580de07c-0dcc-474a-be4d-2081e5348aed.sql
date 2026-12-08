@@ -1,0 +1,1 @@
+DO $$ DECLARE d text; BEGIN d:=pg_get_functiondef('hub_private.connected_report(jsonb)'::regprocedure); d:=replace(d,'jsonb_agg(to_jsonb(page))','jsonb_agg(to_jsonb(page)||jsonb_build_object(''value_minor'',page.value_minor::text,''paid_minor'',page.paid_minor::text,''outstanding_minor'',page.outstanding_minor::text))'); EXECUTE d; END $$;

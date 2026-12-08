@@ -14,7 +14,7 @@ export const listChannelPrices = createServerFn({ method: "GET" }).middleware([r
 export const saveChannelPrice = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator((v) => channelPriceInput.parse(v))
   .handler(async ({ context, data }) => {
-    const { data: id, error } = await context.supabase.rpc("channel_price_action" as never, { p: data } as never);
+    const { data: id, error } = await context.supabase.rpc("channel_price_action", { p: data });
     if (error) throw new Error("Price refused. Check permissions, duplicates and whether someone else changed it first.");
     return { id: String(id) };
   });

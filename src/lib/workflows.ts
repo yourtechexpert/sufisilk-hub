@@ -7,7 +7,7 @@ export const formulationSchema=z.object({...base,name:z.string().trim().min(1).m
 export const productionActionSchema=z.discriminatedUnion("action",[
  z.object({action:z.literal("start"),operation_key:z.uuid(),formulation_id:z.uuid(),warehouse_id:z.uuid(),batch_code:z.string().trim().min(1).max(80),quantity:z.number().int().min(1).max(1000000),additional_cost_minor:minorMoney,notes:z.string().max(10000)}),
  z.object({action:z.literal("advance"),id:z.uuid(),revision:z.number().int().positive()}),
- z.object({action:z.enum(["approve","reject"]),id:z.uuid(),revision:z.number().int().positive(),quality_notes:z.string().trim().min(1).max(2000)}),
+ z.object({action:z.enum(["approve","reject"]),id:z.uuid(),revision:z.number().int().positive(),quality_notes:z.string().trim().min(1).max(2000),sellable_quantity:z.number().int().min(1).max(1000000).optional()}),
 ]);
 export const workflowInput=z.discriminatedUnion("kind",[z.object({kind:z.literal("variations"),record:variationActionSchema}),z.object({kind:z.literal("formulations"),record:formulationSchema}),z.object({kind:z.literal("production"),record:productionActionSchema})]);
 export type WorkflowKind="variations"|"formulations"|"production";

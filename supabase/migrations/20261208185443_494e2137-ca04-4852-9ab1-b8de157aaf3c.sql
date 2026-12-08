@@ -1,0 +1,21 @@
+CREATE OR REPLACE FUNCTION hub_private.connected_report(p jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
+DECLARE kind text:=p->>'kind'; pg integer:=(p->>'page')::integer; dfrom date:=nullif(p->>'from','')::date; dto date:=nullif(p->>'to','')::date; result jsonb; BEGIN
+IF NOT public.has_permission('reports.view') OR kind NOT IN ('sales','products','customers','channels','inventory') OR pg NOT BETWEEN 0 AND 10000 OR (dfrom IS NOT NULL AND dto IS NOT NULL AND dfrom>dto) THEN RAISE EXCEPTION 'Invalid or unauthorized report'; END IF;
+IF kind='inventory' THEN
+IF NOT public.has_permission('inventory.view') THEN RAISE EXCEPTION 'Not authorized'; END IF;
+WITH records AS (SELECT s.id::text id,m.name name,w.name context,m.unit unit,s.quantity quantity,NULL::bigint value_minor,NULL::bigint paid_minor,NULL::bigint outstanding_minor,NULL::bigint orders,'Current raw/packaging stock'::text status FROM public.stock_balances s JOIN public.materials m ON m.id=s.material_id JOIN public.warehouses w ON w.id=s.warehouse_id UNION ALL SELECT b.id::text,v.sku,w.name,'pcs',b.quantity-b.reserved,NULL::bigint,NULL::bigint,NULL::bigint,NULL::bigint,'Available finished stock' FROM public.finished_balances b JOIN public.product_variations v ON v.id=b.variation_id JOIN public.warehouses w ON w.id=b.warehouse_id), page AS (SELECT * FROM records ORDER BY name,id OFFSET pg*25 LIMIT 25)
+SELECT jsonb_build_object('rows',coalesce((SELECT jsonb_agg(to_jsonb(page)) FROM page),'[]'),'total',(SELECT count(*) FROM records)) INTO result;
+ELSE
+IF NOT public.has_permission('orders.view') OR (kind='customers' AND NOT public.has_permission('customers.view')) THEN RAISE EXCEPTION 'Not authorized'; END IF;
+WITH source AS (SELECT * FROM public.orders o WHERE (dfrom IS NULL OR o.created_at>=dfrom::timestamp AT TIME ZONE 'Asia/Kolkata') AND (dto IS NULL OR o.created_at<(dto+1)::timestamp AT TIME ZONE 'Asia/Kolkata')), records AS (
+SELECT o.id::text id,'ORD-'||o.number name,o.channel context,'units'::text unit,(SELECT sum((l->>'quantity')::numeric) FROM jsonb_array_elements(o.lines) l) quantity,o.total_minor value_minor,o.paid_minor paid_minor,CASE WHEN o.status='cancelled' THEN 0 ELSE greatest(o.total_minor-o.paid_minor,0) END outstanding_minor,1::bigint orders,o.status FROM source o WHERE kind='sales'
+UNION ALL SELECT l->>'variation_id' id,l->>'sku' name,'Recorded order lines' context,'units' unit,sum((l->>'quantity')::numeric),sum((l->>'unit_price_minor')::numeric*(l->>'quantity')::numeric+coalesce((l->>'tax_minor')::numeric,0))::bigint,NULL::bigint,NULL::bigint,count(DISTINCT o.id),'Non-cancelled orders; not net profit' FROM source o CROSS JOIN LATERAL jsonb_array_elements(o.lines) l WHERE kind='products' AND o.status<>'cancelled' GROUP BY l->>'variation_id',l->>'sku'
+UNION ALL SELECT o.customer_id::text,c.name,'Customer account' context,'orders' unit,count(*)::numeric,sum(o.total_minor)::bigint,sum(o.paid_minor)::bigint,sum(greatest(o.total_minor-o.paid_minor,0))::bigint,count(*),'Non-cancelled orders; refund/payment adjustments retained separately' FROM source o JOIN public.customers c ON c.id=o.customer_id WHERE kind='customers' AND o.status<>'cancelled' GROUP BY o.customer_id,c.name
+UNION ALL SELECT o.channel,o.channel,'Recorded channel' context,'orders' unit,count(*)::numeric,sum(o.total_minor)::bigint,sum(o.paid_minor)::bigint,sum(greatest(o.total_minor-o.paid_minor,0))::bigint,count(*),'Non-cancelled orders; no provider settlement implied' FROM source o WHERE kind='channels' AND o.status<>'cancelled' GROUP BY o.channel), page AS (SELECT * FROM records ORDER BY name,id OFFSET pg*25 LIMIT 25)
+SELECT jsonb_build_object('rows',coalesce((SELECT jsonb_agg(to_jsonb(page)) FROM page),'[]'),'total',(SELECT count(*) FROM records)) INTO result;
+END IF;
+RETURN result;
+END $$;
+CREATE OR REPLACE FUNCTION public.connected_report(p jsonb) RETURNS jsonb LANGUAGE sql SET search_path=public AS $$ SELECT hub_private.connected_report(p) $$;
+REVOKE ALL ON FUNCTION hub_private.connected_report(jsonb),public.connected_report(jsonb) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION hub_private.connected_report(jsonb),public.connected_report(jsonb) TO authenticated;

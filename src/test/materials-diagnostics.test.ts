@@ -35,8 +35,8 @@ describe("live system health checks", () => {
     const { checkInfrastructure } = await import("@/lib/diagnostics");
     const by = Object.fromEntries((await checkInfrastructure()).checks.map((c) => [c.name, c]));
     expect(by["Staff authentication"]?.status).toBe("verified");
-    expect(by["Applied migrations"]?.status).toBe("blocked");
-    expect(by["Applied migrations"]?.detail).toContain("suppliers");
+    expect(by["Foundation table access"]?.status).toBe("blocked");
+    expect(by["Foundation table access"]?.detail).toContain("suppliers");
     expect(by["Staff profile and role"]?.status).toBe("verified");
     expect(by["Storage access"]?.status).toBe("unknown");
   });

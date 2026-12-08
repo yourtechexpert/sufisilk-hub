@@ -1,0 +1,6 @@
+import { z } from "zod";
+export const connectedReportInput=z.object({kind:z.enum(["sales","products","customers","channels","inventory"]),from:z.union([z.iso.date(),z.literal("")]),to:z.union([z.iso.date(),z.literal("")]),page:z.number().int().min(0).max(10000)}).refine(v=>!v.from||!v.to||v.from<=v.to,"Start date must not be after end date");
+export type ConnectedReportKind=z.infer<typeof connectedReportInput>["kind"];
+export const connectedReportResult=z.object({total:z.number(),rows:z.array(z.object({id:z.string(),name:z.string(),context:z.string(),unit:z.string(),quantity:z.number().nullable(),value_minor:z.string().nullable(),paid_minor:z.string().nullable(),outstanding_minor:z.string().nullable(),orders:z.number().nullable(),status:z.string()}))});
+export const connectedReportTitles={sales:"Sales reports",products:"Product reports",customers:"Customer accounts report",channels:"Channel reports",inventory:"Inventory reports"};
+export function connectedReportSearch(s:Record<string,unknown>){return {from:typeof s["from"]==="string"?s["from"]:"",to:typeof s["to"]==="string"?s["to"]:"",page:typeof s["page"]==="number"&&Number.isFinite(s["page"])?Math.max(0,Math.min(10000,Math.floor(s["page"]))):0};}

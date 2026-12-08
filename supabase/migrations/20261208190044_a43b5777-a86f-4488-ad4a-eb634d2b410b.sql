@@ -1,0 +1,1 @@
+DO $$ DECLARE d text; BEGIN d:=pg_get_functiondef('hub_private.connected_report(jsonb)'::regprocedure); d:=replace(d,'SELECT l->>''variation_id'' id,l->>''sku'' name','SELECT (l->>''variation_id'')||'':''||(l->>''sku'') id,l->>''sku'' name'); EXECUTE d; END $$;

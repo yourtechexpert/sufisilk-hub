@@ -208,3 +208,23 @@
 - Done: channel prices (retail, wholesale, Amazon, Flipkart, Myntra) per variation with quantity tiers, draft→approve (catalog.publish), revision checks, audit; page Catalog → Channel prices. Anonymous table read and RPC call verified denied.
 - Not yet: orders do not use channel prices automatically.
 - `src/pages/NotFound.tsx` error: file absent; real not-found screen is in __root.tsx. Stale.
+
+## Complete-all-remaining request — 2026-12-08
+- Latest source retained verbatim in docs/complete-all-remaining-requirements.md; continue from e80a9ed. User personally confirmed manufacturing /m/ placeholders and disconnected channel pricing.
+- Mandatory repository-wide audit includes all navigation, routes, placeholders, inert controls, hardcoded metrics, permissions and disconnected workflows. Consolidate only genuine duplicates; do not hide unfinished features or remove badges to imply completion.
+- Current implementation connects approved channel tiers and order price/tax provenance; replaces the three manufacturing placeholders using existing authoritative materials, ledgers, supplier quotes, lots, formulations and batch costs. Record partial QC output without changing planned quantities.
+- Full application acceptance, external actions and live signed-in verification remain unconfirmed; no deployment or storefront change authorized.
+
+## Complete-all-remaining implementation result — 2026-12-08
+- Full static audit: before work 100 entries / 52 concrete links / 48 placeholders; after work 100 / 76 / 24, concrete links represent 59 distinct private pages. 69 route registrations include root/public pages, three APIs, hub layout and shared /m route. docs/navigation-audit.json generated from source; strict audit intentionally fails while placeholders remain.
+- Added three connected manufacturing pages; existing material identity/reference/compatibility fields; supplier/purchase/lot/recipe projections with independent price/cost redaction; warehouse-weighted estimates and immutable batch cost reporting. Material documents/allocation, variable consumption and componentized overheads remain incomplete.
+- QC supports partial rejected output; accepted units alone update finished stock and immutable movements. Planned output and original costs retained; no approved historical batches rewritten.
+- Approved channel quantity tiers now feed existing orders, with retail approved-base fallback and nonretail missing-tier refusal. Price/tax references and revisions preserved and visible. No new POS or provider connection claimed.
+- Added five connected report routes (sales/products/customers/channels/current inventory), domain permissions, exact decimal money and audited CSV exports. Order-outstanding totals are not credit-adjusted accounting balances, profit or provider settlements.
+- Prepared public CMS read contract: only published-visible reviewed text/display fields; no draft/private-source/review data. No production storefront edit or cutover.
+- Genuine duplicate menus consolidated into existing product/taxonomy/CMS/stock/batch pages; old /m destinations permanently redirect. Printing uses inventory.print; health labels state access evidence, not comprehensive security assurance; stale staff/material text corrected.
+- Reported src/App.tsx/cn iterator error absent: file does not exist; actual cn uses typed class values. Current compile errors encountered during edits corrected, no dummy file/suppression.
+- Local isolated tests and signed-out browser coverage only; external backend refuses sandbox sessions. No personal password requested. Live query confirms zero orders, batches, materials or invoices, no fake commercial records.
+- Approved SS monogram is referenced in historical storefront source but its binary is absent here; current icon retained, not redrawn. Full unresolved work remains on roadmap.md.
+
+- Final checks: 192 tests/31 files; fourteen isolated SQL suites plus concurrent-stock test; Workers and Node production builds pass. Node start/login 200; 83 unique signed-out navigation checks plus desktop/phone new-page boundaries/404 pass; actual shared CSV download and real empty public CMS/invalid-query checks pass. Current platform build OK. Full app unfinished; detailed report docs/complete-all-remaining-report.md.

@@ -102,7 +102,7 @@ Current verification details: `docs/complete-application-report.md`. Historical 
 
 ### Actual deployment requirements — not configured
 
-This is **TanStack Start with SSR and server functions**, not a conventional static Vite SPA. `bun run build` invokes `vite build`; the current Lovable Vite configuration defaults to a Nitro/Cloudflare Worker target. Do not copy only static assets to Hostinger and assume authenticated server calls work. A Node-compatible Nitro target/entry and its actual output must be built and verified for an approved Hostinger plan supporting persistent Node SSR before deployment; no such adapter or hosting change was made here. Vite's installed engine requirement is Node `^20.19.0 || >=22.12.0` (use a supported LTS meeting it).
+This is **TanStack Start with SSR and server functions**, not a conventional static Vite SPA. `bun run build` invokes `vite build`; the current Lovable Vite configuration defaults to a Nitro/Cloudflare Worker target. Do not copy only static assets to Hostinger and assume authenticated server calls work. The Node-compatible Nitro target and start command are now verified locally; Hostinger plan compatibility, production environment and deployment rehearsal remain unverified. Vite's installed engine requirement is Node `^20.19.0 || >=22.12.0` (use a supported LTS meeting it).
 
 Required browser values: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`. Authenticated server functions require `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`; supplier capability/private administration paths also require server-only `SUPABASE_SERVICE_ROLE_KEY`. Never expose the private key under `VITE_` or in Git. Preserve the approved external project. Deep-link SSR, reset URLs, cache/security headers, CDN/font portability, runtime environment, migration recovery and application rollback require deployment rehearsal and explicit approval. Database migrations are applied; source changes require the new Git checkpoint. This is not production-ready.
 
@@ -110,3 +110,13 @@ Required browser values: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`. A
 - `npm run build:node` builds a standalone Node.js server into `.output-node/` (preset `node-server`); `npm run start:node` runs it (`PORT`, `HOST` env vars). Requires Node `^20.19.0 || >=22.12.0` and the same `VITE_SUPABASE_*` / server env vars as the preview.
 - Inside the Lovable sandbox the build tooling always pins the Workers target, so the Node output is produced only in an outside environment (GitHub CI / Hostinger). Verified 2026-12-08 outside sandbox settings: build succeeded and `/login` returned 200 with the Hub title.
 - Default `npm run build` (Workers/Lovable preview) is unchanged.
+
+
+## Complete-all-remaining continuation — 8 December 2026
+The latest brief is preserved verbatim in `docs/complete-all-remaining-requirements.md`. The complete static navigation has 100 entries: 76 concrete links to 59 distinct Hub pages and 24 visible unfinished entries; 69 file-route registrations include public pages, three APIs, the layout and shared availability route. Concrete pages remain workflow slices, not complete module acceptance.
+
+The three confirmed manufacturing placeholders now provide authoritative fragrance/packaging records, warehouse stock, supplier quotes/purchases, lot QC and recipe connections; materials gained internal codes and supplier/compatibility/product references. Cost estimates use current warehouse moving weighted-average values, and saved batches retain actual material-cost snapshots. QC accepted output, rejected quantity and per-sellable-unit costing now agree with finished-stock movements. No weight-volume conversion is invented.
+
+Orders select approved channel quantity tiers and preserve price/tax provenance. Sales/product/customer/channel/current-inventory reports read real records with exact decimal monetary text and audited page CSV export. Genuine duplicate catalogue/CMS/inventory entries use existing working pages; old `/m/` destinations permanently redirect. The public content contract `/api/public/content?key=&page=0` exposes only reviewed, published, visible text/display metadata, with no draft/source/approval information; the storefront remains untouched.
+
+Run `bun scripts/audit-navigation.ts --save` for the quantified navigation audit, or `--strict` to intentionally fail when unfinished entries remain. Latest verification and limitations are in `docs/complete-all-remaining-report.md`. Both Workers and Node build targets are retained; nothing is deployed.

@@ -17,7 +17,7 @@ export const MATERIAL_CATEGORIES = ["fragrance_oil","perfume_base","alcohol","ca
 export const MATERIAL_UNITS = ["kg","g","l","ml","pcs","pack","box"] as const;
 /** Units stay as recorded: weight and volume are never converted into each other here. */
 export const materialSchema = z.object({
-  ...base, category: z.enum(MATERIAL_CATEGORIES, { message: "Choose a listed category" }), unit: z.enum(MATERIAL_UNITS, { message: "Unit must be kg, g, l, ml, pcs, pack or box" }),
+  ...base, internal_code: z.string().trim().max(80).default(""), supplier_reference: z.string().max(500).default(""), perfume_product_id: z.union([z.uuid(),z.literal("")]).nullable().optional(), compatibility: z.string().max(10000).default(""), category: z.enum(MATERIAL_CATEGORIES, { message: "Choose a listed category" }), unit: z.enum(MATERIAL_UNITS, { message: "Unit must be kg, g, l, ml, pcs, pack or box" }),
   reorder_level: z.string().regex(/^([0-9]{1,9}(\.[0-9]{1,3})?)?$/, "Reorder level must be a number with up to 3 decimals"), notes: z.string().max(10000),
 });
 export const recordInput = z.discriminatedUnion("kind", [

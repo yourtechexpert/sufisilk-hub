@@ -33,17 +33,18 @@ export type NavItem = {
     | "/admin/backup"
     | "/admin/imports"
     | "/admin/business" | "/admin/automation"
-    | "/reports/gst"
+    | "/reports/gst" | "/reports/sales" | "/reports/products" | "/reports/customers" | "/reports/channels" | "/reports/inventory"
     | "/sales/support" | "/catalog/artwork" | "/purchasing/catalogue" | "/purchasing/purchase-requests" | "/channels/mappings" | "/marketing/email"
     | "/catalog/products"
     | "/purchasing/suppliers"
     | "/website/content"
     | "/inventory/printing"
-    | "/manufacturing/materials"
+    | "/manufacturing/materials" | "/manufacturing/fragrance-oils" | "/manufacturing/bottles-and-packaging" | "/manufacturing/manufacturing-costs"
     | "/website/media"
     | "/sales/customers" | "/inventory/warehouses" | "/inventory/stock" | "/inventory/movements" | "/purchasing/quotations" | "/purchasing/orders" | "/finance/expenses" | "/catalog/variations" | "/catalog/channel-prices" | "/manufacturing/formulations" | "/manufacturing/batches" | "/sales/orders" | "/reports/overview" | "/inventory/finished" | "/catalog/publication" | "/purchasing/comparison" | "/purchasing/requests" | "/purchasing/reconciliation" | "/inventory/trace" | "/catalog/tools" | "/purchasing/history" | "/sales/documents" | "/sales/aftercare" | "/finance/summary";
   phase?: string;
   permission?: Permission;
+  requires?: readonly Permission[];
 };
 export type NavGroup = { title: string; slug: string; icon: LucideIcon; items: NavItem[] };
 
@@ -97,7 +98,7 @@ export const NAV: NavGroup[] = [
       "Fragrance notes",
       "Attributes",
       "Bundles and gift sets",
-    ].map<NavItem>((t) => t === "Packaging and artwork" ? {title:t,slug:"packaging-and-artwork",to:"/catalog/artwork",permission:"catalog.edit"} : t === "Enrichment and bulk tools" ? {title:t,slug:"enrichment-and-bulk-tools",to:"/catalog/tools",permission:"catalog.view"} : t === "All products" ? { title: t, slug: "all-products", to: "/catalog/products", permission: "catalog.view" } : t === "Publication controls" ? {title:t,slug:"publication-controls",to:"/catalog/publication",permission:"catalog.view"} : t === "Variations" ? {title:t,slug:"variations",to:"/catalog/variations",permission:"catalog.view"} : f(t, "Phase 5B")).concat([{title:"Channel prices",slug:"channel-prices",to:"/catalog/channel-prices",permission:"catalog.view"} as NavItem]),
+    ].map<NavItem>((t) => t === "Add product" ? {title:t,slug:"add-product",to:"/catalog/products",permission:"catalog.create"} : ["Categories","Collections","Fragrance families","Fragrance notes","Attributes"].includes(t) ? {title:t,slug:f(t,"").slug,to:"/catalog/tools",permission:"catalog.view"} : t === "Packaging and artwork" ? {title:t,slug:"packaging-and-artwork",to:"/catalog/artwork",permission:"catalog.edit"} : t === "Enrichment and bulk tools" ? {title:t,slug:"enrichment-and-bulk-tools",to:"/catalog/tools",permission:"catalog.view"} : t === "All products" ? { title: t, slug: "all-products", to: "/catalog/products", permission: "catalog.view" } : t === "Publication controls" ? {title:t,slug:"publication-controls",to:"/catalog/publication",permission:"catalog.view"} : t === "Variations" ? {title:t,slug:"variations",to:"/catalog/variations",permission:"catalog.view"} : f(t, "Phase 5B")).concat([{title:"Channel prices",slug:"channel-prices",to:"/catalog/channel-prices",permission:"catalog.view"} as NavItem]),
   },
   {
     title: "Inventory",
@@ -112,7 +113,7 @@ export const NAV: NavGroup[] = [
       "Material lots and counts",
       "Batches",
       "Low-stock alerts",
-    ].map<NavItem>((t) => t === "Material lots and counts" ? {title:t,slug:"material-lots-and-counts",to:"/inventory/trace",permission:"inventory.view"} : t === "Finished stock" ? {title:t,slug:"finished-stock",to:"/inventory/finished",permission:"inventory.view"} : t === "Warehouses" ? {title:t,slug:"warehouses",to:"/inventory/warehouses",permission:"inventory.view"} : t === "Stock overview" ? {title:t,slug:"stock-overview",to:"/inventory/stock",permission:"inventory.view"} : t === "Stock movements" ? {title:t,slug:"stock-movements",to:"/inventory/movements",permission:"inventory.view"} : f(t, "Phase 5B")).concat([{ title: "Barcode & printing", slug: "printing", to: "/inventory/printing", permission: "inventory.view" }]),
+    ].map<NavItem>((t) => t === "Stock adjustments" ? {title:t,slug:"stock-adjustments",to:"/inventory/stock",permission:"inventory.manage"} : t === "Batches" ? {title:t,slug:"batches",to:"/manufacturing/batches",permission:"manufacturing.manage"} : t === "Material lots and counts" ? {title:t,slug:"material-lots-and-counts",to:"/inventory/trace",permission:"inventory.view"} : t === "Finished stock" ? {title:t,slug:"finished-stock",to:"/inventory/finished",permission:"inventory.view"} : t === "Warehouses" ? {title:t,slug:"warehouses",to:"/inventory/warehouses",permission:"inventory.view"} : t === "Stock overview" ? {title:t,slug:"stock-overview",to:"/inventory/stock",permission:"inventory.view"} : t === "Stock movements" ? {title:t,slug:"stock-movements",to:"/inventory/movements",permission:"inventory.view"} : f(t, "Phase 5B")).concat([{ title: "Barcode & printing", slug: "printing", to: "/inventory/printing", permission: "inventory.print" }]),
   },
   {
     title: "Manufacturing",
@@ -125,7 +126,7 @@ export const NAV: NavGroup[] = [
       "Product formulations",
       "Production batches",
       "Manufacturing costs",
-    ].map((t) => t === "Raw materials" ? { title: t, slug: "raw-materials", to: "/manufacturing/materials", permission: "inventory.view" } : t === "Product formulations" ? {title:t,slug:"product-formulations",to:"/manufacturing/formulations",permission:"manufacturing.manage"} : t === "Production batches" ? {title:t,slug:"production-batches",to:"/manufacturing/batches",permission:"manufacturing.manage"} : f(t, "Phase 5B")),
+    ].map((t) => t === "Fragrance oils" ? {title:t,slug:"fragrance-oils",to:"/manufacturing/fragrance-oils",permission:"inventory.view"} : t === "Bottles and packaging" ? {title:t,slug:"bottles-and-packaging",to:"/manufacturing/bottles-and-packaging",permission:"inventory.view"} : t === "Manufacturing costs" ? {title:t,slug:"manufacturing-costs",to:"/manufacturing/manufacturing-costs",permission:"manufacturing.costs.view"} : t === "Raw materials" ? { title: t, slug: "raw-materials", to: "/manufacturing/materials", permission: "inventory.view" } : t === "Product formulations" ? {title:t,slug:"product-formulations",to:"/manufacturing/formulations",permission:"manufacturing.manage"} : t === "Production batches" ? {title:t,slug:"production-batches",to:"/manufacturing/batches",permission:"manufacturing.manage"} : f(t, "Phase 5B")),
   },
   {
     title: "Purchasing",
@@ -152,7 +153,7 @@ export const NAV: NavGroup[] = [
       "Media Library",
       "Branding",
       "SEO",
-    ].map((t) => t === "Pages" ? { title: t, slug: "pages", to: "/website/content", permission: "content.manage" } : t === "Media Library" ? { title: t, slug: "media-library", to: "/website/media", permission: "content.manage" } : f(t, "Phase 5B")),
+    ].map((t) => ["Pages","Homepage","Navigation","Mega menu","Announcement bar","Footer","Journal","FAQs","Policies"].includes(t) ? {title:t,slug:f(t,"").slug,to:"/website/content",permission:"content.manage"} : t === "Media Library" ? { title: t, slug: "media-library", to: "/website/media", permission: "content.manage" } : f(t, "Phase 5B")),
   },
   {
     title: "Marketing",
@@ -208,7 +209,7 @@ export const NAV: NavGroup[] = [
       "Inventory reports",
       "Customer reports",
       "Channel reports",
-    ].map((t) => t === "Business reports" ? {title:t,slug:"business-reports",to:"/reports/overview",permission:"reports.view"} : f(t, "Phase 6")),
+    ].map((t) => t === "Business reports" ? {title:t,slug:"business-reports",to:"/reports/overview",permission:"reports.view"} : {title:t,slug:f(t,"").slug,to:({"Sales reports":"/reports/sales","Product reports":"/reports/products","Inventory reports":"/reports/inventory","Customer reports":"/reports/customers","Channel reports":"/reports/channels"} as const)[t as "Sales reports"|"Product reports"|"Inventory reports"|"Customer reports"|"Channel reports"],permission:"reports.view",requires:t==="Inventory reports"?["inventory.view"]:t==="Customer reports"?["orders.view","customers.view"]:["orders.view"]}),
   },
   {
     title: "Administration",
@@ -288,7 +289,7 @@ export function visibleNav(
     ...group,
     items: group.items.filter((item) => {
       const permission = navPermission(group, item);
-      return !configured || (staff?.status === "active" && (!permission || can(staff, permission)));
+      return !configured || (staff?.status === "active" && (!permission || can(staff, permission)) && (item.requires??[]).every(p=>can(staff,p)));
     }),
   })).filter((group) => group.items.length > 0);
 }

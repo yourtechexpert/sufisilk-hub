@@ -44,7 +44,7 @@ function Security() {
       "Reset form: 12+ characters, one letter and one number · provider policy not verified",
     ],
     ["Session timeout", "Configured value is not an enforced inactivity timeout"],
-    ["Database authorization", live("Row level security")],
+    ["Database authorization", live("Authorized audit access")],
     ["Permission checks", live("Permission functions")],
     ["Privileged accounts", "Live account inventory not verified"],
     ["Security events and advisors", "Unavailable until database inspection"],

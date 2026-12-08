@@ -2,6 +2,21 @@
 
 ## Current cycle — consolidated remaining Phase 5B + Phase 6
 
+### Complete-all-remaining continuation (8 December 2026)
+- [x] Audit all 100 sidebar entries, registered routes, placeholder pages, inert controls, hardcoded metrics, permission gaps and disconnected workflows; preserve findings in docs/complete-all-remaining-report.md and generated docs/navigation-audit.json
+- [x] Replace the three confirmed manufacturing availability pages with authoritative material/packaging/lot/purchasing/recipe views and warehouse-weighted recipe estimates/recorded batch costs
+- [x] Add internal material codes, supplier references, linked products and compatibility notes without duplicate stock records
+- [x] Record actual QC sellable/rejected output; finished balance and movement ledger use accepted units; historical planned quantities and material costs remain unchanged
+- [x] Connect approved channel quantity tiers to order creation; retain price and effective tax-rule snapshots and show them on orders
+- [x] Add connected sales, product, customer-account, channel and current-stock reports, exact monetary text and permission-audited page exports
+- [x] Prepare explicit published-visible CMS read contract without changing the storefront or exposing drafts/private revision data
+- [x] Consolidate 16 genuine duplicate catalogue/CMS/inventory menus; keep old /m/ links as permanent redirects, not deleted paths
+- [x] Add navigation completeness checks, dedicated printing permission, report domain visibility and accurate infrastructure labels
+- [ ] Finish all 24 remaining placeholder entries and all recorded incomplete workflows below; implementation work, not solely credential blockers
+- [ ] Finish fragrance SDS/IFRA/allergen association, allocation/reserved materials, actual variable consumption, componentized overheads and finished-cost provenance
+- [ ] Live signed-in browser acceptance unavailable: external backend cannot mint isolated sandbox sessions; never request a personal password
+
+
 ### Completed operational slice (not complete modules)
 - [x] Preserve latest full brief and superseding execution/business requirements
 - [x] Shared customer, warehouse, supplier quotation and expense registers; protected saves and revision checks
@@ -42,7 +57,7 @@
 ### Unfinished independent implementation — resume here, not an external blocker
 - [ ] Complete supplier catalogue/quotation/PO linkage and receipt-quality approval workflows (catalogue fields and purchase-request review registers now implemented)
 - [ ] Historical-stock lot onboarding, warehouse/bin locations, batch-traced finished operations, wastage classifications and complete end-to-end valuation (untracked finished transfers/adjustments/counts now implemented)
-- [ ] Dedicated taxonomy management, channel prices, gift-set composition, Media Library assignment, variation/bundle bulk import/export and original-storefront source import execution
+- [ ] Dedicated taxonomy entities, gift-set composition, Media Library assignment, variation/bundle bulk import/export and original-storefront source import execution
 - [ ] Statutory GST credit-note tax allocations, place-of-supply/reverse-charge edge cases, digital signature/e-invoice integration, handover manifests and printer-specific physical acceptance
 - [ ] Channel-specific costs/profitability, marketplace settlements, input GST/credit-adjusted filing reports, historical cash-flow and complete analytical exports
 - [ ] Complete structured CMS/homepage/navigation/journal/SEO, artwork file assignment/compliance and storefront consumer integration (typed CMS lifecycle and artwork version register now implemented)
@@ -142,4 +157,5 @@ Genuine external inputs remain accountant approvals, real bank/contact/signature
 - [x] Hostinger deployment guide (docs/hostinger-deployment.md)
 - [ ] Remaining areas of docs/continue-e7647f9-requirements.md
 - [x] Channel price lists (retail/wholesale/marketplace) with approval
-- [ ] Apply approved channel prices to orders/POS
+- [x] Apply approved channel prices to existing order creation, with historical price/tax snapshots
+- [ ] Complete POS with the same approved pricing and customer-account rules

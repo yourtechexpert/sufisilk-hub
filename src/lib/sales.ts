@@ -9,7 +9,7 @@ export const orderActionSchema=z.discriminatedUnion("action",[
  z.object({...base,action:z.literal("payment"),operation_key:z.uuid(),kind:z.enum(["receipt","refund"]),amount_minor:minorMoney.refine(v=>v>0,"Amount must be positive"),reference:z.string().trim().min(1).max(160)}),
 ]);
 export const orderListInput=z.object({q:z.string().max(100).default(""),page:z.number().int().min(0).max(10000).default(0)});
-export type OrderRow={id:string;name:string;status:string;revision:number;total_minor:number;paid_minor:number;payment_method:string;channel:string;courier:string;awb:string;tracking_url:string;lines:{sku:string;barcode:string;quantity:number}[]};
+export type OrderRow={id:string;name:string;status:string;revision:number;total_minor:number;paid_minor:number;payment_method:string;channel:string;courier:string;awb:string;tracking_url:string;lines:{sku:string;barcode:string;quantity:number;unit_price_minor?:number|null;tax_minor?:number|null;price_channel?:string;channel_price_revision?:number|null;tax_rule_revision?:number|null}[]};
 export function taxAmount(subtotal:number,bps:number):number {
  minorMoney.parse(subtotal);z.number().int().min(0).max(10000).parse(bps);
  const tax=(BigInt(subtotal)*BigInt(bps)+5000n)/10000n;

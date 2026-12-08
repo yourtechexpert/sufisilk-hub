@@ -1,0 +1,1 @@
+DO $$ DECLARE d text; BEGIN d:=pg_get_functiondef('hub_private.manufacturing_material_page(text,text,integer)'::regprocedure); d:=replace(d,'THEN val.value_minor ELSE NULL END','THEN round(val.value_minor) ELSE NULL END'); EXECUTE d; END $$;

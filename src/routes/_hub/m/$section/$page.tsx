@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { Construction } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/page-head";
@@ -8,7 +8,8 @@ import { findNav, navPermission } from "@/lib/nav";
 export const Route = createFileRoute("/_hub/m/$section/$page")({
   loader: ({ params }) => {
     const hit = findNav(params.section, params.page);
-    if (!hit || hit.item.to) throw notFound();
+    if (!hit) throw notFound();
+    if (hit.item.to) throw redirect({href:hit.item.to,statusCode:301});
     return {
       group: hit.group.title,
       title: hit.item.title,
