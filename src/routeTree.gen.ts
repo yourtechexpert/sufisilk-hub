@@ -39,6 +39,7 @@ import { Route as HubChannelsMappingsRouteImport } from './routes/_hub/channels/
 import { Route as HubFinanceExpensesRouteImport } from './routes/_hub/finance/expenses'
 import { Route as HubFinanceSummaryRouteImport } from './routes/_hub/finance/summary'
 import { Route as HubInventoryFinishedRouteImport } from './routes/_hub/inventory/finished'
+import { Route as HubInventoryLowStockRouteImport } from './routes/_hub/inventory/low-stock'
 import { Route as HubInventoryMovementsRouteImport } from './routes/_hub/inventory/movements'
 import { Route as HubInventoryPrintingRouteImport } from './routes/_hub/inventory/printing'
 import { Route as HubInventoryStockRouteImport } from './routes/_hub/inventory/stock'
@@ -226,6 +227,11 @@ const HubFinanceSummaryRoute = HubFinanceSummaryRouteImport.update({
 const HubInventoryFinishedRoute = HubInventoryFinishedRouteImport.update({
   id: '/inventory/finished',
   path: '/inventory/finished',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubInventoryLowStockRoute = HubInventoryLowStockRouteImport.update({
+  id: '/inventory/low-stock',
+  path: '/inventory/low-stock',
   getParentRoute: () => HubRoute,
 } as any)
 const HubInventoryMovementsRoute = HubInventoryMovementsRouteImport.update({
@@ -461,6 +467,7 @@ export interface FileRoutesByFullPath {
   '/finance/expenses': typeof HubFinanceExpensesRoute
   '/finance/summary': typeof HubFinanceSummaryRoute
   '/inventory/finished': typeof HubInventoryFinishedRoute
+  '/inventory/low-stock': typeof HubInventoryLowStockRoute
   '/inventory/movements': typeof HubInventoryMovementsRoute
   '/inventory/printing': typeof HubInventoryPrintingRoute
   '/inventory/stock': typeof HubInventoryStockRoute
@@ -531,6 +538,7 @@ export interface FileRoutesByTo {
   '/finance/expenses': typeof HubFinanceExpensesRoute
   '/finance/summary': typeof HubFinanceSummaryRoute
   '/inventory/finished': typeof HubInventoryFinishedRoute
+  '/inventory/low-stock': typeof HubInventoryLowStockRoute
   '/inventory/movements': typeof HubInventoryMovementsRoute
   '/inventory/printing': typeof HubInventoryPrintingRoute
   '/inventory/stock': typeof HubInventoryStockRoute
@@ -603,6 +611,7 @@ export interface FileRoutesById {
   '/_hub/finance/expenses': typeof HubFinanceExpensesRoute
   '/_hub/finance/summary': typeof HubFinanceSummaryRoute
   '/_hub/inventory/finished': typeof HubInventoryFinishedRoute
+  '/_hub/inventory/low-stock': typeof HubInventoryLowStockRoute
   '/_hub/inventory/movements': typeof HubInventoryMovementsRoute
   '/_hub/inventory/printing': typeof HubInventoryPrintingRoute
   '/_hub/inventory/stock': typeof HubInventoryStockRoute
@@ -675,6 +684,7 @@ export interface FileRouteTypes {
     | '/finance/expenses'
     | '/finance/summary'
     | '/inventory/finished'
+    | '/inventory/low-stock'
     | '/inventory/movements'
     | '/inventory/printing'
     | '/inventory/stock'
@@ -745,6 +755,7 @@ export interface FileRouteTypes {
     | '/finance/expenses'
     | '/finance/summary'
     | '/inventory/finished'
+    | '/inventory/low-stock'
     | '/inventory/movements'
     | '/inventory/printing'
     | '/inventory/stock'
@@ -816,6 +827,7 @@ export interface FileRouteTypes {
     | '/_hub/finance/expenses'
     | '/_hub/finance/summary'
     | '/_hub/inventory/finished'
+    | '/_hub/inventory/low-stock'
     | '/_hub/inventory/movements'
     | '/_hub/inventory/printing'
     | '/_hub/inventory/stock'
@@ -1079,6 +1091,13 @@ declare module '@tanstack/react-router' {
       path: '/inventory/finished'
       fullPath: '/inventory/finished'
       preLoaderRoute: typeof HubInventoryFinishedRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/inventory/low-stock': {
+      id: '/_hub/inventory/low-stock'
+      path: '/inventory/low-stock'
+      fullPath: '/inventory/low-stock'
+      preLoaderRoute: typeof HubInventoryLowStockRouteImport
       parentRoute: typeof HubRoute
     }
     '/_hub/inventory/movements': {
@@ -1382,6 +1401,7 @@ interface HubRouteChildren {
   HubFinanceExpensesRoute: typeof HubFinanceExpensesRoute
   HubFinanceSummaryRoute: typeof HubFinanceSummaryRoute
   HubInventoryFinishedRoute: typeof HubInventoryFinishedRoute
+  HubInventoryLowStockRoute: typeof HubInventoryLowStockRoute
   HubInventoryMovementsRoute: typeof HubInventoryMovementsRoute
   HubInventoryPrintingRoute: typeof HubInventoryPrintingRoute
   HubInventoryStockRoute: typeof HubInventoryStockRoute
@@ -1445,6 +1465,7 @@ const HubRouteChildren: HubRouteChildren = {
   HubFinanceExpensesRoute: HubFinanceExpensesRoute,
   HubFinanceSummaryRoute: HubFinanceSummaryRoute,
   HubInventoryFinishedRoute: HubInventoryFinishedRoute,
+  HubInventoryLowStockRoute: HubInventoryLowStockRoute,
   HubInventoryMovementsRoute: HubInventoryMovementsRoute,
   HubInventoryPrintingRoute: HubInventoryPrintingRoute,
   HubInventoryStockRoute: HubInventoryStockRoute,

@@ -2827,6 +2827,7 @@ export type Database = {
       hub_finished_input_guard: { Args: { p: Json }; Returns: boolean }
       inventory_trace_action: { Args: { p: Json }; Returns: string }
       is_active_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      low_stock_page: { Args: { p_page: number; p_q: string }; Returns: Json }
       manufacturing_cost_page: {
         Args: { p_page: number; p_q: string }
         Returns: Json

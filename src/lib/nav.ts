@@ -38,7 +38,7 @@ export type NavItem = {
     | "/catalog/products"
     | "/purchasing/suppliers"
     | "/website/content"
-    | "/inventory/printing"
+    | "/inventory/printing" | "/inventory/low-stock"
     | "/manufacturing/materials" | "/manufacturing/fragrance-oils" | "/manufacturing/bottles-and-packaging" | "/manufacturing/manufacturing-costs"
     | "/website/media"
     | "/sales/customers" | "/inventory/warehouses" | "/inventory/stock" | "/inventory/movements" | "/purchasing/quotations" | "/purchasing/orders" | "/finance/expenses" | "/catalog/variations" | "/catalog/channel-prices" | "/manufacturing/formulations" | "/manufacturing/batches" | "/sales/orders" | "/reports/overview" | "/inventory/finished" | "/catalog/publication" | "/purchasing/comparison" | "/purchasing/requests" | "/purchasing/reconciliation" | "/inventory/trace" | "/catalog/tools" | "/purchasing/history" | "/sales/documents" | "/sales/aftercare" | "/finance/summary";
@@ -113,7 +113,7 @@ export const NAV: NavGroup[] = [
       "Material lots and counts",
       "Batches",
       "Low-stock alerts",
-    ].map<NavItem>((t) => t === "Stock adjustments" ? {title:t,slug:"stock-adjustments",to:"/inventory/stock",permission:"inventory.manage"} : t === "Batches" ? {title:t,slug:"batches",to:"/manufacturing/batches",permission:"manufacturing.manage"} : t === "Material lots and counts" ? {title:t,slug:"material-lots-and-counts",to:"/inventory/trace",permission:"inventory.view"} : t === "Finished stock" ? {title:t,slug:"finished-stock",to:"/inventory/finished",permission:"inventory.view"} : t === "Warehouses" ? {title:t,slug:"warehouses",to:"/inventory/warehouses",permission:"inventory.view"} : t === "Stock overview" ? {title:t,slug:"stock-overview",to:"/inventory/stock",permission:"inventory.view"} : t === "Stock movements" ? {title:t,slug:"stock-movements",to:"/inventory/movements",permission:"inventory.view"} : f(t, "Phase 5B")).concat([{ title: "Barcode & printing", slug: "printing", to: "/inventory/printing", permission: "inventory.print" }]),
+    ].map<NavItem>((t) => t === "Low-stock alerts" ? {title:t,slug:"low-stock-alerts",to:"/inventory/low-stock",permission:"inventory.view"} : t === "Stock adjustments" ? {title:t,slug:"stock-adjustments",to:"/inventory/stock",permission:"inventory.manage"} : t === "Batches" ? {title:t,slug:"batches",to:"/manufacturing/batches",permission:"manufacturing.manage"} : t === "Material lots and counts" ? {title:t,slug:"material-lots-and-counts",to:"/inventory/trace",permission:"inventory.view"} : t === "Finished stock" ? {title:t,slug:"finished-stock",to:"/inventory/finished",permission:"inventory.view"} : t === "Warehouses" ? {title:t,slug:"warehouses",to:"/inventory/warehouses",permission:"inventory.view"} : t === "Stock overview" ? {title:t,slug:"stock-overview",to:"/inventory/stock",permission:"inventory.view"} : t === "Stock movements" ? {title:t,slug:"stock-movements",to:"/inventory/movements",permission:"inventory.view"} : f(t, "Phase 5B")).concat([{ title: "Barcode & printing", slug: "printing", to: "/inventory/printing", permission: "inventory.print" }]),
   },
   {
     title: "Manufacturing",
