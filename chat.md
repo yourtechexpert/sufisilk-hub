@@ -228,3 +228,8 @@
 - Approved SS monogram is referenced in historical storefront source but its binary is absent here; current icon retained, not redrawn. Full unresolved work remains on roadmap.md.
 
 - Final checks: 192 tests/31 files; fourteen isolated SQL suites plus concurrent-stock test; Workers and Node production builds pass. Node start/login 200; 83 unique signed-out navigation checks plus desktop/phone new-page boundaries/404 pass; actual shared CSV download and real empty public CMS/invalid-query checks pass. Current platform build OK. Full app unfinished; detailed report docs/complete-all-remaining-report.md.
+
+## Remaining-implementation request — 2026-12-08 (from checkpoint 26d2b7b)
+- Brief preserved verbatim: `docs/remaining-implementation-requirements.md` (procurement/costing, manufacturing, POS/wholesale, bundles, fulfillment, accounting/GST, central printing, CMS/SEO, and the 24 remaining placeholders).
+- Status: brief recorded only; no new module built in this turn. All items remain open in roadmap.md.
+- Reported `src/pages/Index.tsx` error: file absent (stale template diagnostic); nothing to fix.

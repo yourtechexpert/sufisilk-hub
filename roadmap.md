@@ -159,3 +159,5 @@ Genuine external inputs remain accountant approvals, real bank/contact/signature
 - [x] Channel price lists (retail/wholesale/marketplace) with approval
 - [x] Apply approved channel prices to existing order creation, with historical price/tax snapshots
 - [ ] Complete POS with the same approved pricing and customer-account rules
+
+- [ ] Remaining-implementation brief (docs/remaining-implementation-requirements.md): all sections open
