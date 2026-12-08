@@ -286,6 +286,57 @@ export type Database = {
           },
         ]
       }
+      channel_listings: {
+        Row: {
+          category_mapping: string
+          channel: string
+          channel_sku: string
+          created_at: string
+          description: string
+          id: string
+          revision: number
+          status: string
+          title: string
+          updated_at: string
+          variation_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_mapping?: string
+          channel: string
+          channel_sku?: string
+          created_at?: string
+          description?: string
+          id?: string
+          revision?: number
+          status?: string
+          title?: string
+          updated_at?: string
+          variation_id: string
+        }
+        Update: {
+          category_mapping?: string
+          channel?: string
+          channel_sku?: string
+          created_at?: string
+          description?: string
+          id?: string
+          revision?: number
+          status?: string
+          title?: string
+          updated_at?: string
+          variation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "channel_listings_variation_id_fkey"
+            columns: ["variation_id"]
+            isOneToOne: false
+            referencedRelation: "product_variations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cms_entries: {
         Row: {
           approval_reference: string
@@ -2784,6 +2835,7 @@ export type Database = {
       catalogue_bulk_details: { Args: { p: Json }; Returns: Json }
       catalogue_export_audit: { Args: { p_ids: string[] }; Returns: undefined }
       catalogue_lifecycle: { Args: { p: Json }; Returns: string }
+      channel_listing_action: { Args: { p: Json }; Returns: string }
       channel_price_action: { Args: { p: Json }; Returns: string }
       cms_action: { Args: { p: Json }; Returns: string }
       compare_supplier_quotes: {

@@ -35,6 +35,7 @@ import { Route as HubCatalogProductsRouteImport } from './routes/_hub/catalog/pr
 import { Route as HubCatalogPublicationRouteImport } from './routes/_hub/catalog/publication'
 import { Route as HubCatalogToolsRouteImport } from './routes/_hub/catalog/tools'
 import { Route as HubCatalogVariationsRouteImport } from './routes/_hub/catalog/variations'
+import { Route as HubChannelsListingsRouteImport } from './routes/_hub/channels/listings'
 import { Route as HubChannelsMappingsRouteImport } from './routes/_hub/channels/mappings'
 import { Route as HubFinanceExpensesRouteImport } from './routes/_hub/finance/expenses'
 import { Route as HubFinanceSummaryRouteImport } from './routes/_hub/finance/summary'
@@ -207,6 +208,11 @@ const HubCatalogToolsRoute = HubCatalogToolsRouteImport.update({
 const HubCatalogVariationsRoute = HubCatalogVariationsRouteImport.update({
   id: '/catalog/variations',
   path: '/catalog/variations',
+  getParentRoute: () => HubRoute,
+} as any)
+const HubChannelsListingsRoute = HubChannelsListingsRouteImport.update({
+  id: '/channels/listings',
+  path: '/channels/listings',
   getParentRoute: () => HubRoute,
 } as any)
 const HubChannelsMappingsRoute = HubChannelsMappingsRouteImport.update({
@@ -463,6 +469,7 @@ export interface FileRoutesByFullPath {
   '/catalog/publication': typeof HubCatalogPublicationRoute
   '/catalog/tools': typeof HubCatalogToolsRoute
   '/catalog/variations': typeof HubCatalogVariationsRoute
+  '/channels/listings': typeof HubChannelsListingsRoute
   '/channels/mappings': typeof HubChannelsMappingsRoute
   '/finance/expenses': typeof HubFinanceExpensesRoute
   '/finance/summary': typeof HubFinanceSummaryRoute
@@ -534,6 +541,7 @@ export interface FileRoutesByTo {
   '/catalog/publication': typeof HubCatalogPublicationRoute
   '/catalog/tools': typeof HubCatalogToolsRoute
   '/catalog/variations': typeof HubCatalogVariationsRoute
+  '/channels/listings': typeof HubChannelsListingsRoute
   '/channels/mappings': typeof HubChannelsMappingsRoute
   '/finance/expenses': typeof HubFinanceExpensesRoute
   '/finance/summary': typeof HubFinanceSummaryRoute
@@ -607,6 +615,7 @@ export interface FileRoutesById {
   '/_hub/catalog/publication': typeof HubCatalogPublicationRoute
   '/_hub/catalog/tools': typeof HubCatalogToolsRoute
   '/_hub/catalog/variations': typeof HubCatalogVariationsRoute
+  '/_hub/channels/listings': typeof HubChannelsListingsRoute
   '/_hub/channels/mappings': typeof HubChannelsMappingsRoute
   '/_hub/finance/expenses': typeof HubFinanceExpensesRoute
   '/_hub/finance/summary': typeof HubFinanceSummaryRoute
@@ -680,6 +689,7 @@ export interface FileRouteTypes {
     | '/catalog/publication'
     | '/catalog/tools'
     | '/catalog/variations'
+    | '/channels/listings'
     | '/channels/mappings'
     | '/finance/expenses'
     | '/finance/summary'
@@ -751,6 +761,7 @@ export interface FileRouteTypes {
     | '/catalog/publication'
     | '/catalog/tools'
     | '/catalog/variations'
+    | '/channels/listings'
     | '/channels/mappings'
     | '/finance/expenses'
     | '/finance/summary'
@@ -823,6 +834,7 @@ export interface FileRouteTypes {
     | '/_hub/catalog/publication'
     | '/_hub/catalog/tools'
     | '/_hub/catalog/variations'
+    | '/_hub/channels/listings'
     | '/_hub/channels/mappings'
     | '/_hub/finance/expenses'
     | '/_hub/finance/summary'
@@ -1063,6 +1075,13 @@ declare module '@tanstack/react-router' {
       path: '/catalog/variations'
       fullPath: '/catalog/variations'
       preLoaderRoute: typeof HubCatalogVariationsRouteImport
+      parentRoute: typeof HubRoute
+    }
+    '/_hub/channels/listings': {
+      id: '/_hub/channels/listings'
+      path: '/channels/listings'
+      fullPath: '/channels/listings'
+      preLoaderRoute: typeof HubChannelsListingsRouteImport
       parentRoute: typeof HubRoute
     }
     '/_hub/channels/mappings': {
@@ -1397,6 +1416,7 @@ interface HubRouteChildren {
   HubCatalogPublicationRoute: typeof HubCatalogPublicationRoute
   HubCatalogToolsRoute: typeof HubCatalogToolsRoute
   HubCatalogVariationsRoute: typeof HubCatalogVariationsRoute
+  HubChannelsListingsRoute: typeof HubChannelsListingsRoute
   HubChannelsMappingsRoute: typeof HubChannelsMappingsRoute
   HubFinanceExpensesRoute: typeof HubFinanceExpensesRoute
   HubFinanceSummaryRoute: typeof HubFinanceSummaryRoute
@@ -1461,6 +1481,7 @@ const HubRouteChildren: HubRouteChildren = {
   HubCatalogPublicationRoute: HubCatalogPublicationRoute,
   HubCatalogToolsRoute: HubCatalogToolsRoute,
   HubCatalogVariationsRoute: HubCatalogVariationsRoute,
+  HubChannelsListingsRoute: HubChannelsListingsRoute,
   HubChannelsMappingsRoute: HubChannelsMappingsRoute,
   HubFinanceExpensesRoute: HubFinanceExpensesRoute,
   HubFinanceSummaryRoute: HubFinanceSummaryRoute,

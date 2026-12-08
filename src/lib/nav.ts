@@ -38,7 +38,7 @@ export type NavItem = {
     | "/catalog/products"
     | "/purchasing/suppliers"
     | "/website/content"
-    | "/inventory/printing" | "/inventory/low-stock"
+    | "/inventory/printing" | "/inventory/low-stock" | "/channels/listings"
     | "/manufacturing/materials" | "/manufacturing/fragrance-oils" | "/manufacturing/bottles-and-packaging" | "/manufacturing/manufacturing-costs"
     | "/website/media"
     | "/sales/customers" | "/inventory/warehouses" | "/inventory/stock" | "/inventory/movements" | "/purchasing/quotations" | "/purchasing/orders" | "/finance/expenses" | "/catalog/variations" | "/catalog/channel-prices" | "/manufacturing/formulations" | "/manufacturing/batches" | "/sales/orders" | "/reports/overview" | "/inventory/finished" | "/catalog/publication" | "/purchasing/comparison" | "/purchasing/requests" | "/purchasing/reconciliation" | "/inventory/trace" | "/catalog/tools" | "/purchasing/history" | "/sales/documents" | "/sales/aftercare" | "/finance/summary";
@@ -180,7 +180,7 @@ export const NAV: NavGroup[] = [
         f(t, "Phase 6"),
       ),
       {title:"Channel mapping drafts",slug:"channel-mappings",to:"/channels/mappings",permission:"channels.manage"},
-      f("Product listings", "Phase 6"),
+      {title:"Product listings",slug:"product-listings",to:"/channels/listings",permission:"catalog.view"} as NavItem,
       f("Channel inventory", "Phase 6"),
       f("Synchronization logs", "Phase 6"),
     ],
