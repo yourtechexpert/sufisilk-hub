@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EmptyState, PageHeader } from "./States";
-import { barcodeProblem, labelProblem, scannerValue, type LabelSettings } from "@/lib/barcodes";
+import { LABEL_PRESETS, barcodeProblem, labelPreset, labelProblem, scannerValue, type LabelSettings } from "@/lib/barcodes";
 
 type PreparedLabel = { code: string; title: string; svg: string; settings: LabelSettings; paper: string };
 const papers: Record<string, string> = { thermal: "", a4: "A4", a5: "A5", shipping: "101.6mm 152.4mm" };
@@ -17,6 +17,7 @@ export function BarcodePrinting() {
   const [height, setHeight] = useState("30");
   const [copies, setCopies] = useState("1");
   const [paper, setPaper] = useState("thermal");
+  const [preset, setPreset] = useState("product-barcode");
   const [prepared, setPrepared] = useState<PreparedLabel | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -76,9 +77,13 @@ export function BarcodePrinting() {
             <Label htmlFor="label-name">Label name (optional)</Label>
             <Input id="label-name" value={title} maxLength={80} onChange={(event) => { invalidate(); setTitle(event.target.value); }} />
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="label-preset">Label type</Label>
+            <Select value={preset} onValueChange={(value) => { invalidate(); setPreset(value); const size = labelPreset(value); if (size) { setWidth(String(size.width)); setHeight(String(size.height)); } }}><SelectTrigger id="label-preset"><SelectValue /></SelectTrigger><SelectContent>{LABEL_PRESETS.map((item) => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}</SelectContent></Select>
+          </div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-2"><Label htmlFor="label-width">Width (mm)</Label><Input id="label-width" type="number" min={25} max={210} step="0.1" value={width} onChange={(event) => { invalidate(); setWidth(event.target.value); }} /></div>
-            <div className="space-y-2"><Label htmlFor="label-height">Height (mm)</Label><Input id="label-height" type="number" min={15} max={297} step="0.1" value={height} onChange={(event) => { invalidate(); setHeight(event.target.value); }} /></div>
+            <div className="space-y-2"><Label htmlFor="label-width">Width (mm)</Label><Input id="label-width" type="number" min={25} max={210} step="0.1" value={width} onChange={(event) => { invalidate(); setPreset("custom"); setWidth(event.target.value); }} /></div>
+            <div className="space-y-2"><Label htmlFor="label-height">Height (mm)</Label><Input id="label-height" type="number" min={15} max={297} step="0.1" value={height} onChange={(event) => { invalidate(); setPreset("custom"); setHeight(event.target.value); }} /></div>
           </div>
           <div className="space-y-2">
             <Label htmlFor="label-copies">Copies</Label><Input id="label-copies" type="number" min={1} max={100} value={copies} onChange={(event) => { invalidate(); setCopies(event.target.value); }} />

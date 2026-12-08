@@ -137,3 +137,7 @@ All modules below remain **partially implemented**, unless explicitly marked oth
 | Hosting / deployment | External authorization required | Current output targets Workers; Hostinger runtime adapter/build-output verification, secrets, callbacks/headers/caches and migration/rollback rehearsal before deployment |
 
 Genuine external inputs remain accountant approvals, real bank/contact/signature information, public-media configuration, authorized providers/seller/courier accounts, personal staff acceptance, hardware testing and backup-restore evidence. They do not block the independent implementation listed above. No production deployment or storefront modification is authorized.
+
+- [x] Printing: approved sticker sizes and label presets
+- [x] Hostinger deployment guide (docs/hostinger-deployment.md)
+- [ ] Remaining areas of docs/continue-e7647f9-requirements.md

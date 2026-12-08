@@ -196,3 +196,9 @@
 - Added Hostinger-compatible Node.js build: `build:node` / `start:node`, gated by `HUB_BUILD_TARGET=node`; locally verified server start and `/login` 200. Not deployed. Default Workers build untouched.
 - Diagnostic `src/lib/utils.ts(2,18)` is stale: line 2 is the tailwind-merge import; no change needed.
 - All other modules from the brief remain open (see roadmap.md).
+
+## Continuation from e7647f9 (2026-12-08)
+- Brief saved: docs/continue-e7647f9-requirements.md (15 areas; no deployment).
+- Done: printing page label types incl. approved perfume stickers 100 ML 62×80 mm and 50 ML 48×65 mm, batch and warehouse labels (tests in src/test/label-presets.test.ts); Hostinger guide docs/hostinger-deployment.md.
+- `src/main.tsx` error: file does not exist; stale template message.
+- Remaining: everything else in the brief (see roadmap.md).
