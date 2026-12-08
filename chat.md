@@ -191,3 +191,8 @@
 - Reported src/pages/Index.tsx/HTMLElement.variant is absent from current source. Typed Button/Badge/Alert consume appearance variants before passing HTML properties; no DOM variant-property access was found. No fake file or suppression added.
 
 - Consolidated checkpoint tests: 175/175 in 26 files; thirteen isolated SQL suites plus concurrent reservation protection pass. Thirty browser boundary checks plus three actual 404 screens pass. Current compiler passes via fallback; the platform log subsequently became available with build OK at 19:09:11 and 19:10:24 UTC. Hostinger runtime/output remains unverified. Full application is still incomplete.
+
+## 2026-12-08 continuation (from 7018c2c)
+- Added Hostinger-compatible Node.js build: `build:node` / `start:node`, gated by `HUB_BUILD_TARGET=node`; locally verified server start and `/login` 200. Not deployed. Default Workers build untouched.
+- Diagnostic `src/lib/utils.ts(2,18)` is stale: line 2 is the tailwind-merge import; no change needed.
+- All other modules from the brief remain open (see roadmap.md).

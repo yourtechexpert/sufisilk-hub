@@ -9,7 +9,11 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// HUB_BUILD_TARGET=node selects a standalone Node.js server (Hostinger); default stays Workers.
+const nodeTarget = process.env["HUB_BUILD_TARGET"] === "node";
+
 export default defineConfig({
+  ...(nodeTarget ? { nitro: { preset: "node-server", output: { dir: ".output-node" } } } : {}),
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

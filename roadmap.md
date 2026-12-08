@@ -35,6 +35,7 @@
 - [x] Real cron ran at 19:00 UTC; four jobs succeeded initially, low-stock text/numeric comparison failed, both low-stock paths corrected and that actual failed job retried successfully. Zero affected production business records; historical failure retained
 - [x] 175 automated tests / thirteen isolated SQL suites plus concurrent protection pass; thirty signed-out browser boundaries and three real 404 checks pass
 - [x] Current compiler and latest platform build check pass (build OK); Hostinger runtime output remains untested
+- [x] Hostinger-compatible Node.js production build (`build:node`, verified locally, not deployed)
 - [ ] Live signed-in acceptance and deployment-target verification
 - [ ] Full remaining module acceptance and production readiness; see requirement classifications below
 

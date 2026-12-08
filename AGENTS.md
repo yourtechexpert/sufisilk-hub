@@ -75,3 +75,4 @@ use the editor.
 - WorkRecordsPage uses typed per-kind schemas mirrored by checked SQL guards and immutable prior versions; approval changes require a draft. Why: reusable private workflows must not bypass review or leak other domains.
 - Finished count posting compares balance revision, quantity and reservations; all finished list projections are inventory-authorized RPCs. Why: no stale overwrite or unrelated catalogue permission dependency.
 - Internal automation uses an hourly pg_cron dispatcher and durable transaction-locked queue with dedupe keys, bounded retries and sanitized retained failures. Why: jobs survive closed browsers without invented provider outcomes.
+- Node hosting uses `HUB_BUILD_TARGET=node` (`build:node`, output `.output-node/`) while the default build stays Workers. Why: Hostinger needs Node without breaking the Lovable preview.
